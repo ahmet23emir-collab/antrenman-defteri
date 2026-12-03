@@ -664,6 +664,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .gd { display: grid; gap: 14px; }
 .gd-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
 .gd-top h2 { margin: 0; align-self: center; }
+.gd-ex { display: grid; gap: 14px; }
+.gd-ex + .gd-ex { border-top: 1px solid var(--line); padding-top: 14px; }
+.gd-part { margin: 0; font-size: 1.05rem; font-weight: 700; }
 .gd-sec { display: grid; gap: 6px; }
 .gd-sec p { margin: 0; line-height: 1.45; }
 .gd-sec ol, .gd-sec ul { margin: 0; padding-left: 1.3rem; display: grid; gap: 6px; line-height: 1.4; }
@@ -3090,25 +3093,48 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 "Dumbbell Hip Thrust": {"hazir":"Sırtının üstünü banka yasla, dambılı kalça kıvrımına koy, iki elle tut.","adim":["Kalçanı yukarı it.","Üstte sık.","Kontrollü in."],"hata":["Belle itmek","Dizlerin içe çökmesi"],"kas":"Kalça"},
 "Dumbbell Calf Raise": {"hazir":"Basamakta, iki dambıl yanlarda. Topuklar boşta.","adim":["Topukları aşağı bırak.","Parmak uçlarına yüksel.","Yavaş in."],"hata":["Yaylanmak","Yarım hareket"],"kas":"Baldır"},
 "Plank": {"hazir":"Ön kollar yerde, dirsekler omuz altında, vücut baştan topuğa düz çizgi.","adim":["Karnını ve kalçanı sık.","Düz çizgiyi koru.","Süre bitene kadar nefes al."],"hata":["Belin çökmesi","Kalçanın yukarı kalkması"],"kas":"Karın, kor"},
+"Tek Kol Kablo Overhead Extension": {"hazir":"Kablo makinesi, tek tutamak veya ip. Makaraya sırtını dön, tutamağı başının arkasında tek elle tut, dirsek yukarıyı göstersin. Her kolu ayrı yap.","adim":["Dirseğini kulağının yanında sabit tut.","Kolunu yukarı doğru uzat.","Yavaşça başının arkasına geri indir, triceps'te gerilmeyi hisset."],"hata":["Dirseği yana açmak","Belin aşırı kavislenmesi"],"kas":"Triceps"},
+"Barfiks (Pull-up)": {"hazir":"Barı omuz genişliğinden biraz geniş kavra, avuçlar ileri baksın. Tam asılma ile başla. Zorlanıyorsan asist makinesi veya lastik kullan.","adim":["Kürek kemiklerini aşağı çek.","Çeneni bar hizasının üstüne çıkar.","Kontrollü in, kolların tam uzansın."],"hata":["Sallanarak çıkmak","Yarım hareket","Omuzları kulağa çekmek"],"kas":"Sırt (lat), biceps"},
+"Plate Loaded Wide Grip Row": {"hazir":"Plakalı makine. Göğsün yastığa dayalı olsun, kollar uzayınca tutacaklar göğüs hizasında kalsın. Geniş tutacakları kavra.","adim":["Kürek kemiklerini birleştirerek tutacakları göğsünün yanına çek.","1 saniye sık.","Kontrollü bırak, göğsün yastıktan ayrılmasın."],"hata":["Gövdeyi sallamak","Omuzları kulağa çekmek"],"kas":"Üst ve orta sırt, arka omuz, biceps"},
+"Incline Dumbbell Curl": {"hazir":"Bankı 45-60 derece eğime getir, sırtını yasla, kollar yanlarda aşağıda sarksın, avuçlar ileri baksın.","adim":["Dirsekleri sabit tutup dambılları omuza kıvır.","Üstte sık.","Yavaşça in, kolların tam uzasın."],"hata":["Dirsekleri öne kaydırmak","Omuzları öne çekmek","Çok ağır seçip sallamak"],"kas":"Biceps"},
+"Hammer Curl": {"hazir":"Ayakta, iki dambıl, avuçlar birbirine baksın (çekiç tutuşu). Dirsekler gövdede.","adim":["Dambılları omuza kıvır, avuçlar birbirine baksın.","Üstte 1 saniye sık.","Yavaşça indir."],"hata":["Gövdeyi sallamak","Dirsekleri öne almak"],"kas":"Biceps, ön kol"},
+"Reverse Barbell Curl": {"hazir":"Barı avuçlar aşağı bakacak şekilde (üstten) omuz genişliğinde kavra. Hafif ağırlıkla başla.","adim":["Dirsekler gövdede, barı omuza kıvır.","Bileğini düz tut.","Yavaşça indir."],"hata":["Bileği bükmek","Gövdeyi sallamak"],"kas":"Ön kol, biceps"},
+"Hanging Leg Raise": {"hazir":"Bara asıl, kürek kemiklerini aşağı çek. Zorlanıyorsan dizlerini bükerek başla.","adim":["Bacaklarını kalça hizasına veya üstüne kaldır.","Üstte karnını sık, kalçanı hafif yukarı kıvır.","Sallanmadan yavaşça indir."],"hata":["Sallanarak momentum almak","Sadece bacağı atıp karnı kullanmamak"],"kas":"Karın, kalça fleksörleri, ön kol"},
+"Dips": {"hazir":"Paralel barlarda kollarını uzat. Hafif öne eğilirsen göğüs, dik kalırsan triceps daha çok çalışır. Zorlanıyorsan asist makinesi kullan.","adim":["Dirseklerin yaklaşık 90 derece olana kadar in.","Kontrollü it, dirsekleri üstte kilitleme.","Omuzlarını kulağa çekme."],"hata":["Omuzların öne çökmesi","Çok derin inmek (omuz zorlanır)","Dirsekleri çok açmak"],"kas":"Göğüs, triceps, ön omuz"},
+"Cable Rear Delt Fly": {"hazir":"İki üst makara, omuz hizasında. Çapraz tutamakları kavra (sağ elin sol kabloyu tutar). Dirsekler hafif bükülü.","adim":["Kolları çapraz başlangıçtan yanlara ve geriye aç, omuz hizasında dur.","Kürek kemiklerini sık.","Yavaşça başlangıca dön."],"hata":["Çok ağır seçip sırtla çekmek","Omuzları kaldırmak"],"kas":"Arka omuz, üst sırt"},
 "_genel": "Keskin ağrı hissedersen (kas yorgunluğu değil) o setin hareketini bırak, geçmeyen ağrıda bir doktora veya antrenöre danış."
 };
   /* match by name only: case, extra spaces and anything in parentheses are ignored */
   function normGuide(n) { return String(n || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(); }
   var GUIDE_IDX = {};
   Object.keys(GUIDE).forEach(function (k) { if (k.charAt(0) !== '_') { GUIDE_IDX[normGuide(k)] = k; } });
-  function guideKey(name) { return GUIDE_IDX[normGuide(name)] || null; }
-  function guideBtn(name) {
-    var k = guideKey(name);
-    return k ? '<button type="button" class="gd-b" data-act="guide" data-g="' + esc(k) + '" aria-label="' + esc(k) + ': nasıl yapılır"><span aria-hidden="true">?</span></button>' : '';
+  /* names that mean the same movement under another name */
+  var GUIDE_ALIAS = { 'cable row': 'Seated Cable Row', 'dumbbell lateral raise': 'Lateral Raise' };
+  function guideKey(name) { var n = normGuide(name); return GUIDE_IDX[n] || GUIDE_ALIAS[n] || null; }
+  /* "A & B" (superset): the guide of each part that has one, in order */
+  function guideKeys(name) {
+    var out = [];
+    String(name || '').split(' & ').forEach(function (part) { var k = guideKey(part); if (k && out.indexOf(k) < 0) { out.push(k); } });
+    return out;
   }
-  function openGuide(key, btn) {
+  function guideBtn(name) {
+    var ks = guideKeys(name);
+    return ks.length ? '<button type="button" class="gd-b" data-act="guide" data-g="' + esc(ks.join('|')) + '" aria-label="' + esc(ks.join(' ve ')) + ': nasıl yapılır"><span aria-hidden="true">?</span></button>' : '';
+  }
+  function guideBlock(key, multi) {
     var g = GUIDE[key];
-    if (!g) { return; }
-    var h = '<div class="gd"><div class="gd-top"><h2>' + esc(key) + '</h2><button type="button" class="btn ghost sm" data-sheet="close">Kapat</button></div>' +
+    return '<div class="gd-ex">' + (multi ? '<h3 class="gd-part">' + esc(key) + '</h3>' : '') +
       '<section class="gd-sec"><span class="lbl">Hazırlık</span><p>' + esc(g.hazir) + '</p></section>' +
       '<section class="gd-sec"><span class="lbl">Nasıl yapılır</span><ol>' + g.adim.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></section>' +
       '<section class="gd-sec"><span class="lbl">Sık hatalar</span><ul>' + g.hata.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' +
-      '<section class="gd-sec"><span class="lbl">Çalışan kaslar</span><div class="gd-chips">' + g.kas.split(',').map(function (x) { x = x.trim(); return '<span>' + esc(x.charAt(0).toLocaleUpperCase('tr') + x.slice(1)) + '</span>'; }).join('') + '</div></section>' +
+      '<section class="gd-sec"><span class="lbl">Çalışan kaslar</span><div class="gd-chips">' + g.kas.split(',').map(function (x) { x = x.trim(); return '<span>' + esc(x.charAt(0).toLocaleUpperCase('tr') + x.slice(1)) + '</span>'; }).join('') + '</div></section></div>';
+  }
+  function openGuide(keyStr, btn) {
+    var keys = String(keyStr).split('|').filter(function (k) { return GUIDE[k]; });
+    if (!keys.length) { return; }
+    var key = keys.join(' & ');
+    var h = '<div class="gd"><div class="gd-top"><h2>' + esc(key) + '</h2><button type="button" class="btn ghost sm" data-sheet="close">Kapat</button></div>' +
+      keys.map(function (k) { return guideBlock(k, keys.length > 1); }).join('') +
       '<p class="gd-gen">' + esc(GUIDE._genel) + '</p></div>';
     openSheet(h, key + ': nasıl yapılır', {});
     if (btn) { sheetBack = btn; }
@@ -3955,12 +3981,15 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   window.AD.setActiveProgram = setActiveProgram;
   window.AD.obOpen = obOpen;
   window.AD.guideKey = guideKey;
+  window.AD.guideKeys = guideKeys;
   /* every exercise name the app can show (Emir's program plus both pools), for finding names without a guide */
   window.AD.guideMissing = function () {
     var names = {};
     OWN_DAYS.forEach(function (d) { d.ex.forEach(function (e) { names[e.name] = 1; }); });
     Object.keys(POOL).forEach(function (k) { names[POOL[k].salon.name] = 1; names[POOL[k].ev.name] = 1; });
-    return Object.keys(names).filter(function (n) { return !guideKey(n); });
+    var miss = [];
+    Object.keys(names).forEach(function (n) { n.split(' & ').forEach(function (part) { if (!guideKey(part)) { miss.push(part); } }); });
+    return miss;
   };
 
   /* ================= start ================= */

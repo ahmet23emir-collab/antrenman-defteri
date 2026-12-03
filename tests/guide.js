@@ -17,13 +17,20 @@
     ok(AD.guideKey('Chin-up (avuç içi sana bakan)') === 'Chin-up', 'parantez eki: Chin-up');
     ok(AD.guideKey('Lateral Raise (kablo)') === 'Lateral Raise', 'parantez eki: Lateral Raise');
     ok(AD.guideKey('  LATERAL   raise ') === 'Lateral Raise', 'büyük/küçük harf ve boşluk');
-    ok(AD.guideKey('Cable Row') === null && AD.guideKey('Barfiks (Pull-up)') === null, 'eşleşmeyen ad null');
+    ok(AD.guideKey('Cable Row') === 'Seated Cable Row', 'alias: Cable Row');
+    ok(AD.guideKey('Dumbbell Lateral Raise') === 'Lateral Raise', 'alias: Dumbbell Lateral Raise');
+    ok(AD.guideKey('Barfiks (Pull-up)') === 'Barfiks (Pull-up)' && AD.guideKey('Tek Kol Kablo Overhead Extension (her kol)') === 'Tek Kol Kablo Overhead Extension', 'yeni girişler eşleşir');
+    ok(AD.guideKey('Bilinmeyen Hareket') === null, 'eşleşmeyen ad null');
+    ok(JSON.stringify(AD.guideKeys('Hammer Curl & Reverse Barbell Curl')) === '["Hammer Curl","Reverse Barbell Curl"]', 'süperset iki anahtar');
+    ok(JSON.stringify(AD.guideKeys('Hammer Curl & Bilinmeyen')) === '["Hammer Curl"]', 'süperset: bir parça yoksa olan');
+    ok(AD.guideKeys('Bilinmeyen & Başka').length === 0, 'süperset: ikisi de yoksa boş');
     out.missing = AD.guideMissing();
+    ok(out.missing.length === 0, 'eşleşmeyen hareket adı: ' + out.missing.join(', '));
     /* 2. antrenman: find a day with guided and unguided exercises */
     await tabBtn('antrenman');
     var g = $('[data-act="land-grid"]'); if (g) { g.click(); await wait(100); }
     var days = $$('.land .wk').map(function (b) { return b.getAttribute('data-i'); });
-    var seenWith = 0, seenWithout = 0, rowShift = 0, sample = null;
+    var seenWith = 0, seenWithout = 0, rowShift = 0, sample = null, supSeen = 0;
     for (var di = 0; di < days.length; di++) {
       if (!$('.land')) { await tabBtn('gecmis'); await tabBtn('antrenman'); }
       var g2 = $('[data-act="land-grid"]'); if (g2 && !$('.land .wk')) { g2.click(); await wait(100); }
@@ -32,7 +39,7 @@
       var st = $('[data-act="start"]'); if (!st) { continue; }
       st.click(); await wait(300);
       $$('#day .ex').forEach(function (card) {
-        var name = txt($('h3', card)), b = $('.gd-b', card), has = !!AD.guideKey(name);
+        var name = txt($('h3', card)), b = $('.gd-b', card), has = AD.guideKeys(name).length > 0;
         ok(has === !!b, name + ': ? butonu ' + (b ? 'var' : 'yok') + ', rehber ' + (has ? 'var' : 'yok'));
         if (b) {
           seenWith++;
@@ -47,11 +54,24 @@
           if (hh !== h2 || Math.abs(top - top2) > 0.5) { rowShift++; out.shift = name + ' ' + hh + '/' + h2; }
         } else { seenWithout++; }
       });
-      var back = $('[data-act="edit-exit"]') || null;
+      /* superset: both parts in one panel, one after the other */
+      var sup = $$('#day .ex').filter(function (c) { return /&/.test(txt($('h3', c))); })[0];
+      if (sup) {
+        supSeen++;
+        var sb = $('.gd-b', sup); ok(!!sb, 'süpersette ? butonu yok');
+        if (sb) {
+          sb.click(); await wait(250);
+          var pt = txt($('.sheet-guide'));
+          ok($$('.sheet-guide .gd-part').length === 2 && /Hammer Curl/.test(pt) && /Reverse Barbell Curl/.test(pt), 'süperset paneli iki parça göstermiyor');
+          ok($$('.sheet-guide .gd-gen').length === 1, 'genel uyarı bir kez olmalı');
+          $('.sheet-guide [data-sheet="close"]').click(); await wait(100);
+        }
+      }
       await tabBtn('gecmis'); await tabBtn('antrenman');
     }
     out.counts = { withGuide: seenWith, without: seenWithout };
-    ok(seenWith > 0 && seenWithout > 0, 'hem rehberli hem rehbersiz hareket görülmedi');
+    ok(seenWith > 0 && seenWithout === 0, 'her hareketin rehberi olmalı: rehbersiz ' + seenWithout);
+    ok(supSeen > 0, 'süperset hareketi görülmedi');
     ok(rowShift === 0, 'başlık/set satırı kaydı: ' + out.shift);
     /* 3. panel on a real day: pick the first day that has a guided exercise */
     var started = false;
