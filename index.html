@@ -651,6 +651,29 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .ob-day b { font-weight: 700; }
 .ob-foot { position: sticky; bottom: 0; padding-bottom: 4px; background: var(--bg); }
 .ob-foot .btn { transition: transform .1s ease-out; }
+/* hesap (GÖREV 13) */
+.acct-lead { margin: 0; line-height: 1.45; }
+.acct-form { display: grid; gap: 10px; }
+.card .acct-form .fld { max-width: none; }
+.acct-err { margin: 0; min-height: 1.2em; color: var(--bad); font-size: .85rem; }
+.acct-err:empty { min-height: 0; }
+.acct-msg { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); color: var(--ink); font-size: .9rem; line-height: 1.4; }
+.acct-who { display: grid; gap: 2px; }
+.acct-who b { font-weight: 700; overflow-wrap: anywhere; }
+.acct-status { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: .9rem; }
+.acct-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-2); flex: none; }
+.acct-status[data-s="ok"]::before { background: var(--done); }
+.acct-status[data-s="busy"]::before { background: var(--water); }
+.acct-status[data-s="error"]::before, .acct-status[data-s="snap"]::before { background: var(--warn); }
+.acct-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.acct-safe { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.acct-del { appearance: none; justify-self: start; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--bad); font: inherit; font-weight: 600; font-size: .9rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.acct-priv { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+.acct-priv p { margin: 0; color: var(--ink-2); font-size: .8rem; line-height: 1.4; }
+.snap-list { display: grid; }
+.snap-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+.snap-row b { display: block; font-weight: 700; }
+.snap-row span { color: var(--ink-2); font-size: .85rem; }
 /* alet dolu (GÖREV 12d) */
 .alt-b { appearance: none; margin: -12px 40px -12px auto; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
 .alt-b span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 600; line-height: 1.2; }
@@ -1558,6 +1581,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     syncState = 'idle';
     clearTimeout(syncTimer); clearTimeout(retryTimer);
     syncUI();
+    if (tab === 'vucut') { softRender(); }
   }
   /* a token that is good for at least another minute; refreshed in one shared request */
   function freshToken(force) {
@@ -1799,6 +1823,93 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     if (el) { el.textContent = syncText(); el.setAttribute('data-s', syncState); }
     var se = document.getElementById('sync');
     if (se) { se.textContent = auth ? 'Bu cihazda ve hesabında kayıtlı' : 'Bu cihazda kayıtlı'; }
+  }
+  /* ---- Vücut > Hesap (GÖREV 13) ---- */
+  var acctPw = false;
+  function snapListHTML() {
+    var a = readSnaps().slice().reverse();
+    if (!a.length) { return '<p class="muted">Henüz kopya yok. İlk eşitlemeden önce kendiliğinden alınır.</p>'; }
+    return '<div class="snap-list">' + a.map(function (x) {
+      var d = new Date(x.at), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      return '<div class="snap-row"><div><b>' + shortDate(x.day) + ' · ' + hm + '</b><span>' + (x.first ? 'İlk eşitleme öncesi' : 'Günlük kopya') + ' · ' + Object.keys(x.data.workouts || {}).length + ' antrenman</span></div>' +
+        '<button type="button" class="btn ghost sm" data-sheet="restore" data-at="' + x.at + '">Geri yükle</button></div>';
+    }).join('') + '</div>';
+  }
+  function acctHTML() {
+    var h = '<section class="card acct" id="acct"><span class="lbl">Hesap</span>';
+    if (!auth) {
+      h += '<p class="acct-lead">Giriş yaparsan kayıtların telefonunla bilgisayarın arasında eşitlenir. Uygulama internetsiz de aynen çalışır.</p>' +
+        (sessionEnded ? '<p class="acct-msg" role="status">Oturum süresi doldu, tekrar giriş yap. Kayıtların bu cihazda duruyor.</p>' : '') +
+        '<form class="acct-form" id="acct-form" novalidate>' +
+        '<label class="fld"><input id="acct-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="E-posta" aria-label="E-posta"></label>' +
+        '<label class="fld"><input id="acct-pass" type="password" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre"></label>' +
+        '<p class="acct-err" id="acct-err" role="status"></p>' +
+        '<button type="submit" class="btn" id="acct-go">Giriş yap</button></form>' +
+        '<p class="muted">Hesap açma kapalı; hesabını sana verilen e-posta ile kullan.</p>';
+    } else {
+      h += '<div class="acct-who"><b>' + esc(auth.email) + '</b><p class="acct-status" id="acct-status" data-s="' + syncState + '" role="status">' + esc(syncText()) + '</p></div>' +
+        '<button type="button" class="btn" data-act="acct-sync">Şimdi eşitle</button>';
+      if (acctPw) {
+        h += '<form class="acct-form" id="acct-pw-form" novalidate><label class="fld"><input id="acct-newpw" type="password" autocomplete="new-password" placeholder="Yeni şifre (en az 6 karakter)" aria-label="Yeni şifre"></label>' +
+          '<p class="acct-err" id="acct-err" role="status"></p>' +
+          '<div class="acct-row"><button type="button" class="btn ghost sm" data-act="acct-pw">Vazgeç</button><button type="submit" class="btn sm">Şifreyi kaydet</button></div></form>';
+      } else {
+        h += '<div class="acct-row"><button type="button" class="btn ghost sm" data-act="acct-pw">Şifre değiştir</button><button type="button" class="btn ghost sm" data-act="acct-out">Çıkış yap</button></div>';
+      }
+    }
+    h += '<div class="acct-safe"><span class="lbl">Güvenlik ağı</span>' +
+      '<div class="acct-row"><button type="button" class="btn ghost sm" data-act="export">Önce yedek dosyası indir</button>' +
+      (readSnaps().length ? '<button type="button" class="btn ghost sm" data-act="acct-snaps">Eşitleme öncesi kopyayı geri yükle</button>' : '') + '</div></div>';
+    if (auth) { h += '<button type="button" class="acct-del" data-act="acct-del">Hesabımı ve bulut verilerimi sil</button>'; }
+    h += '<div class="acct-priv"><p>Saklananlar: antrenman, beslenme, kilo ve takviye kayıtların, profil ayarların.</p>' +
+      '<p>Yer: Supabase, Avrupa Birliği (Frankfurt).</p>' +
+      '<p>Kim görebilir: yalnızca sen; her kayıt hesabına kilitli.</p>' +
+      '<p>Silme: “Hesabımı ve bulut verilerimi sil” buluttakilerin hepsini siler, bu cihazdakiler kalır.</p></div></section>';
+    return h;
+  }
+  function acctLogin() {
+    var em = document.getElementById('acct-email'), pw = document.getElementById('acct-pass'), er = document.getElementById('acct-err'), go = document.getElementById('acct-go');
+    var e = (em.value || '').trim(), p2 = pw.value || '';
+    if (!e || !p2) { er.textContent = 'E-posta ve şifreni yaz.'; (e ? pw : em).focus(); return; }
+    if (navigator.onLine === false) { er.textContent = 'İnternet yok. Bağlanınca tekrar dene.'; return; }
+    go.disabled = true; go.textContent = 'Giriş yapılıyor'; er.textContent = '';
+    sbLogin(e, p2).then(function () {
+      pw.value = '';
+      if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
+      render();
+      toast('Giriş yaptın. Kayıtların eşitleniyor.');
+    }, function (x) {
+      go.disabled = false; go.textContent = 'Giriş yap';
+      er.textContent = x && x.status === 400 ? 'E-posta veya şifre yanlış.' : (x && x.status ? 'Giriş yapılamadı, biraz sonra tekrar dene.' : 'Bağlantı kurulamadı. İnternetini kontrol et.');
+    });
+  }
+  function acctSavePw() {
+    var i = document.getElementById('acct-newpw'), er = document.getElementById('acct-err'), v = i.value || '';
+    if (v.length < 6) { er.textContent = 'Şifre en az 6 karakter olmalı.'; i.focus(); return; }
+    er.textContent = '';
+    sbChangePassword(v).then(function () { acctPw = false; i.value = ''; render(); toast('Şifren değişti.'); }, function (x) {
+      er.textContent = x && x.status === 422 ? 'Bu şifre kabul edilmedi; daha uzun bir şifre dene.' : 'Şifre değiştirilemedi, biraz sonra tekrar dene.';
+    });
+  }
+  function acctSnaps() {
+    openSheet('<div class="gd"><div class="gd-top"><h2>Kopyayı geri yükle</h2><button type="button" class="btn ghost sm" data-sheet="close">Kapat</button></div>' +
+      '<p class="alt-why">Seçtiğin kopyadaki kayıtlar geri gelir ve sonraki eşitlemede buluta da yazılır. Kopyadan sonra eklediğin kayıtlar silinmez.</p>' + snapListHTML() + '</div>',
+      'Kopyayı geri yükle', {
+        restore: function (b) {
+          var at = +b.getAttribute('data-at');
+          confirmSheet('Bu kopya geri yüklensin mi? Aynı tarihli kayıtlar kopyadaki hâline döner.', 'Vazgeç', 'Geri yükle', function () {
+            if (restoreSnap(at)) { toast('Kopya geri yüklendi.'); }
+          });
+        }
+      });
+  }
+  function acctDelete() {
+    confirmSheet('Buluttaki tüm verilerin silinir. Bu cihazdaki kayıtların kalır.', 'Vazgeç', 'Devam et', function () {
+      confirmSheet('Emin misin? Hesabın ve buluttaki veriler kalıcı olarak silinecek.', 'Vazgeç', 'Hesabımı sil', function () {
+        sbDeleteAccount().then(function () { render(); toast('Hesabın ve bulut verilerin silindi. Bu cihazdaki kayıtların duruyor.'); },
+          function () { toast('Hesap silinemedi. İnternetini kontrol edip tekrar dene.'); });
+      });
+    });
   }
   function syncBoot() {
     var kick = function () { if (auth && document.visibilityState === 'visible') { scheduleSync(300); } };
@@ -2830,6 +2941,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     h += '<section class="card"><span class="lbl">Titreşim</span><p class="muted">iPhone’da iOS 18 ve sonrası gerekir; Ayarlar › Ses ve Dokunuş › Sistem Dokunuşları açık olmalı.</p><button type="button" class="btn ghost sm" data-act="haptic-test">Titreşimi dene</button></section>';
     h += programCardHTML();
     h += termsHTML();
+    h += acctHTML();
     h += '<p class="ver" id="app-ver">' + (appVer ? 'Sürüm ' + esc(appVer) : '') + '</p>';
     view.innerHTML = h;
     loadVer();
@@ -3798,6 +3910,10 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     toast(name + ' eklendi.');
   });
 
+  view.addEventListener('submit', function (ev) {
+    if (ev.target.id === 'acct-form') { ev.preventDefault(); acctLogin(); }
+    else if (ev.target.id === 'acct-pw-form') { ev.preventDefault(); acctSavePw(); }
+  });
   view.addEventListener('toggle', function (ev) { if (ev.target && ev.target.id === 'terms') { termsOpen = ev.target.open; } }, true);
   /* first time a beginner touches an exercise with no earlier record: its guide opens once by itself */
   view.addEventListener('focusin', function (ev) {
@@ -3857,6 +3973,11 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     }
     else if (act === 'alt-open') { openAlt(b.getAttribute('data-ex'), b); }
     else if (act === 'alt-undo') { undoSwap(b.getAttribute('data-ex')); }
+    else if (act === 'acct-sync') { if (navigator.onLine === false) { toast('İnternet yok. Bağlanınca kendiliğinden eşitlenir.'); } runSync(); }
+    else if (act === 'acct-pw') { acctPw = !acctPw; render(); var np = document.getElementById('acct-newpw'); if (np) { np.focus(); } }
+    else if (act === 'acct-out') { sbLogout(); acctPw = false; render(); toast('Çıkış yaptın. Kayıtların bu cihazda duruyor.'); }
+    else if (act === 'acct-del') { acctDelete(); }
+    else if (act === 'acct-snaps') { acctSnaps(); }
     else if (act === 'al-off') { profile.plan.alisma = 'off'; touchProfile(); render(); }
     else if (act === 'tips-off') { profile.firstTips = true; touchProfile(); render(); }
     else if (act === 'term-rir') {
