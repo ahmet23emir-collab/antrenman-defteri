@@ -518,6 +518,7 @@ button, summary, label, a, input, select, textarea, .chk { touch-action: manipul
 .bm-fig span { font-size: .8rem; font-weight: 600; color: var(--ink-2); }
 .bm-sil { fill: var(--figure); stroke: var(--figure-line); stroke-width: 1.2; }
 .bm-spine { fill: none; stroke: var(--figure-line); stroke-width: 1.2; stroke-linecap: round; }
+.bm-still .bm-m { animation: none; }
 .bm-m { fill: var(--heat); stroke: transparent; stroke-width: 12; cursor: pointer; paint-order: stroke; animation: bm-in .7s ease backwards; }
 @keyframes bm-in { from { opacity: 0; } }
 .bm-m.sel { stroke: var(--ink); stroke-width: 2.4; }
@@ -2681,7 +2682,9 @@ html.ob-open, html.ob-open body { overflow: hidden; }
   var bmSel = 'gogus';
   function halfSet(v) { return fmt(Math.round(v * 2) / 2); }
   function bmRatio(wm, i) { return wm.plan[i] ? Math.min(1, wm.done[i] / wm.plan[i]) : 0; }
+  var bmShown = false;
   function bodyMapHTML() {
+    var still = bmShown; bmShown = true;
     var wm = weekMuscle(), sx = profile.sex === 'k' ? 'f' : 'm';
     var h = '<section class="card" id="bm-card"><span class="lbl">Bu hafta çalışan kaslar · set / hedef</span>';
     if (!sexKnown) {
@@ -2693,7 +2696,7 @@ html.ob-open, html.ob-open body { overflow: hidden; }
       var i = BM[id];
       return '<g class="bm-m' + (id === bmSel ? ' sel' : '') + '" data-m="' + id + '" style="opacity:' + (0.14 + 0.86 * bmRatio(wm, i)).toFixed(2) + ';animation-delay:' + (60 + (k++) * 45) + 'ms">';
     }).split('|');
-    h += '<div class="bm-figs"><div class="bm-fig">' + figs[0] + '<span>Ön</span></div><div class="bm-fig">' + figs[1] + '<span>Arka</span></div></div>';
+    h += '<div class="bm-figs' + (still ? ' bm-still' : '') + '"><div class="bm-fig">' + figs[0] + '<span>Ön</span></div><div class="bm-fig">' + figs[1] + '<span>Arka</span></div></div>';
     h += '<div class="bm-legend"><span>0</span><i></i><span>Hedef</span></div>';
     var si = BM[bmSel];
     h += '<div class="bm-info" aria-live="polite"><b id="bm-name">' + MUS_NAMES[si] + '</b><em id="bm-val">' + halfSet(wm.done[si]) + ' / ' + halfSet(wm.plan[si]) + ' set</em><div class="bar2"><i id="bm-bar" style="transform:scaleX(' + bmRatio(wm, si).toFixed(3) + ')"></i></div></div>';
@@ -3044,15 +3047,21 @@ html.ob-open, html.ob-open body { overflow: hidden; }
     setTimeout(function () { if (needsRender && !editing()) { render(); } }, 0);
   });
 
+  var tabAt = 0;
   function goTab(t, push) {
     if (TABS.indexOf(t) < 0) { t = 'antrenman'; }
+    if (t === tab && push) { return; }
     tab = t; vd = today; pickMeal = null;
     if (t !== 'antrenman') { editKey = null; }
     if (t === 'antrenman') { todayMode = null; landGrid = false; landPicked = false; }
     closeSheet();
     if (push) { try { history.replaceState(null, '', '#' + t); } catch (e) { try { location.hash = t; } catch (e2) {} } }
     render();
-    view.classList.remove('tab-in'); void view.offsetWidth; view.classList.add('tab-in');
+    /* fade only when taps are calm: a tap during a running fade stops it, so the last tab shows fully at once */
+    var now = Date.now(), calm = now - tabAt > 300;
+    tabAt = now;
+    view.classList.remove('tab-in');
+    if (calm) { void view.offsetWidth; view.classList.add('tab-in'); }
     window.scrollTo(0, 0);
     if (t === 'antrenman') { revealNextSet(false); }
   }
@@ -3187,8 +3196,8 @@ html.ob-open, html.ob-open body { overflow: hidden; }
       var gi = document.getElementById(b.getAttribute('data-id'));
       if (gi) { gi.scrollIntoView({ block: 'center' }); gi.focus(); }
     }
-    else if (act === 'hview') { histView = b.getAttribute('data-v'); render(); window.scrollTo(0, 0); }
-    else if (act === 'prange') { progRange = b.getAttribute('data-v'); render(); }
+    else if (act === 'hview') { if (histView === b.getAttribute('data-v')) { return; } histView = b.getAttribute('data-v'); render(); window.scrollTo(0, 0); }
+    else if (act === 'prange') { if (progRange === b.getAttribute('data-v')) { return; } progRange = b.getAttribute('data-v'); render(); }
     else if (act === 'prog-pick') {
       progKey = b.getAttribute('data-k'); render();
       var pc = document.getElementById('prog-card');
