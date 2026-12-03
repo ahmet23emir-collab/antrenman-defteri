@@ -651,6 +651,18 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .ob-day b { font-weight: 700; }
 .ob-foot { position: sticky; bottom: 0; padding-bottom: 4px; background: var(--bg); }
 .ob-foot .btn { transition: transform .1s ease-out; }
+/* alet dolu (GÖREV 12d) */
+.alt-b { appearance: none; margin: -12px 40px -12px auto; min-height: 44px; padding: 0 6px; border: 0; background: transparent; color: var(--ink-2); cursor: pointer; display: grid; place-items: center; }
+.alt-b span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 600; line-height: 1.2; }
+.alt-b:active span { background: var(--surface-2); }
+.sw-lbl { margin: 4px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-size: .85rem; color: var(--ink-2); }
+.sw-undo { appearance: none; margin: -10px 0; min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--ink); font-weight: 600; font-size: .85rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.alt-why { margin: 0; color: var(--ink-2); line-height: 1.45; }
+.alt-list { display: grid; }
+.alt-row { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+.alt-n { font-weight: 700; font-size: 1.05rem; }
+.alt-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.alt-act .btn.sm { flex: 1 1 auto; }
 /* yeni başlayan modu (GÖREV 12c) */
 .al-strip { display: grid; gap: 4px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
 .al-strip b { font-weight: 700; }
@@ -1075,6 +1087,18 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
         });
       });
     });
+    /* exercises done only as a swap ("Alet dolu") still get their own progress line */
+    liveDocs().forEach(function (doc) {
+      if (!doc.sw) { return; }
+      var di = idxOfSid(doc.s);
+      if (di < 0) { return; }
+      exList(PROGRAM[di], doc).forEach(function (e) {
+        if (!e.swOf || seen[e.id + '|0']) { return; }
+        if (!(doc.sets[e.id] || []).some(function (x) { return x.d; })) { return; }
+        seen[e.id + '|0'] = true;
+        ALL_EX.push({ key: e.id + '|0', id: e.id, p: 0, name: e.name, bw: e.bw, type: PROGRAM[di].type, ex: e });
+      });
+    });
   }
 
   /* ================= supplements ================= */
@@ -1180,6 +1204,11 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     });
     if (d.add && typeof d.add === 'object') {
       Object.keys(d.add).forEach(function (k) { var n = d.add[k] | 0; if (n > 0 && n < 10) { o.add[k] = n; } });
+    }
+    /* today's swaps ("Alet dolu", GÖREV 12d): original exercise id -> alternative id */
+    o.sw = {};
+    if (d.sw && typeof d.sw === 'object') {
+      Object.keys(d.sw).forEach(function (k) { var v = d.sw[k]; if (typeof v === 'string' && v && v !== k && k.length <= 40 && v.length <= 40) { o.sw[k] = v; } });
     }
     return o;
   }
@@ -1353,7 +1382,87 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     });
     return d;
   }
+  /* ---- "Alet dolu" (GÖREV 12d): the exercises a session really used, with today's swaps applied ---- */
+  var ALT_GROUPS = [
+    ['Plate Loaded Chest Press', 'Dumbbell Bench Press'],
+    ['Smith Machine Low Incline Press', 'Dumbbell Incline Press'],
+    ['Shoulder Press Machine', 'Dumbbell Shoulder Press'],
+    ['Lateral Raise', 'Dumbbell Lateral Raise'],
+    ['Chest Fly Machine', 'Dumbbell Fly'],
+    ['Triceps Pushdown', 'Tek Kol Kablo Overhead Extension', 'Dumbbell Overhead Triceps Extension'],
+    ['Lat Pulldown', 'Chin-up', 'Barfiks (Pull-up)'],
+    ['Seated Cable Row', 'Cable Row', 'Plate Loaded Wide Grip Row', 'One-Arm Dumbbell Row', 'Chest-Supported Dumbbell Row'],
+    ['Reverse Pec Deck', 'Cable Rear Delt Fly', 'Dumbbell Rear Delt Raise'],
+    ['Cable Curl', 'Dumbbell Curl', 'Incline Dumbbell Curl', 'Hammer Curl'],
+    ['Smith Machine Squat', 'Leg Press', 'Goblet Squat', 'Bulgarian Split Squat', 'Reverse Lunge'],
+    ['Romanian Deadlift', 'Dumbbell Romanian Deadlift', 'Single-Leg Romanian Deadlift'],
+    ['Leg Extension', 'Reverse Lunge'],
+    ['Seated Leg Curl', 'Single-Leg Romanian Deadlift'],
+    ['Hip Thrust', 'Dumbbell Hip Thrust'],
+    ['Standing Calf Raise', 'Dumbbell Calf Raise'],
+    ['Cable Crunch', 'Plank', 'Hanging Leg Raise']
+  ];
+  /* every single exercise the app knows, by normalized name and by id: Emir's program, then both pools */
+  var ALT_CAT = { byName: {}, byId: {} }, ALT_BW = { chinup: 1, pullup: 1, 'hanging-leg-raise': 1, plank: 1, dips: 1 }, ALT_DB = { 'incline-curl': 1, 'hammer-curl': 1 };
+  function catAdd(o) {
+    var n = normGuide(o.name);
+    if (!ALT_CAT.byName[n]) { ALT_CAT.byName[n] = o; }
+    if (!ALT_CAT.byId[o.id]) { ALT_CAT.byId[o.id] = o; }
+  }
+  function buildAltCat() {
+    OWN_DAYS.forEach(function (d) { d.ex.forEach(function (e) {
+      if (e.parts.length > 1) { return; }
+      catAdd({ id: e.id, name: e.name, bw: !!e.bw, lower: !!e.lower, equip: ALT_BW[e.id] ? 'bw' : (ALT_DB[e.id] ? 'db' : 'gym') });
+    }); });
+    Object.keys(POOL).forEach(function (k) {
+      var c = POOL[k];
+      catAdd({ id: c.salon.id, name: c.salon.name, bw: false, lower: c.lower, inc: c.lower ? 5 : 2.5, step: 2.5, equip: 'gym' });
+      catAdd({ id: c.ev.id, name: c.ev.name, bw: c.ev.id === 'plank', lower: c.lower, inc: 2, step: 2, unit: c.ev.id === 'plank' ? 'sn' : undefined, equip: c.ev.id === 'plank' ? 'bw' : 'db' });
+    });
+    if (!MUS['hammer-curl']) { MUS['hammer-curl'] = [[3, 1]]; }
+    catAdd({ id: 'hammer-curl', name: 'Hammer Curl', bw: false, lower: false, equip: 'db' });
+  }
+  function catOf(e) { return ALT_CAT.byName[normGuide(e.name)] || ALT_CAT.byId[e.id] || null; }
+  /* the alternative takes sets, rep range, rest and RIR from the original; a timed hold (plank) keeps seconds */
+  var altCache = {};
+  function altEx(orig, altId) {
+    var key = orig.id + '>' + altId + '>' + orig.sets + '>' + JSON.stringify(orig.reps);
+    if (altCache[key]) { return altCache[key]; }
+    var c = ALT_CAT.byId[altId];
+    if (!c) { return null; }
+    var reps = orig.reps;
+    if (c.unit === 'sn' && orig.unit !== 'sn') { reps = [30, 60]; } else if (orig.unit === 'sn' && c.unit !== 'sn') { reps = [10, 15]; }
+    var o = { id: c.id, name: c.name, sets: orig.sets, reps: reps, eff: orig.eff, rest: orig.rest, parts: [c.name], bw: c.bw, lower: c.lower, swOf: orig };
+    if (c.unit) { o.unit = c.unit; }
+    if (c.inc) { o.inc = c.inc; o.step = c.step; }
+    altCache[key] = o;
+    return o;
+  }
+  function exList(day, doc) {
+    if (!doc || !doc.sw || !Object.keys(doc.sw).length) { return day.ex; }
+    return day.ex.map(function (e) { var a = doc.sw[e.id] ? altEx(e, doc.sw[e.id]) : null; return a || e; });
+  }
+  /* up to three alternatives: same equipment first, never one already in today's session */
+  function altsFor(e, day, doc) {
+    if (e.swOf || e.parts.length > 1 || / & /.test(e.name)) { return []; }
+    var me = catOf(e), n = normGuide(e.name), used = {}, out = [];
+    exList(day, doc).forEach(function (x) { used[x.id] = 1; });
+    used[e.id] = 1;
+    ALT_GROUPS.forEach(function (g) {
+      if (!g.some(function (x) { return normGuide(x) === n; })) { return; }
+      g.forEach(function (x) {
+        var c = ALT_CAT.byName[normGuide(x)];
+        if (!c || used[c.id]) { return; }
+        used[c.id] = 1; out.push(c);
+      });
+    });
+    var eq = me ? me.equip : 'gym';
+    out = out.filter(function (c) { return c.equip === eq; }).concat(out.filter(function (c) { return c.equip !== eq; }));
+    return out.slice(0, 3);
+  }
+  var altCatReady = false;
   function installProgram() {
+    if (!altCatReady) { buildAltCat(); altCatReady = true; }
     var auto = profile.autoProgram;
     var autoDays = auto ? auto.days.map(function (d) {
       var o = clone(d);
@@ -1471,15 +1580,15 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     });
     return arr.slice(0, n);
   }
-  function totalSets(day, doc) { return day.ex.reduce(function (a, e) { return a + setCount(doc, e); }, 0); }
+  function totalSets(day, doc) { return exList(day, doc).reduce(function (a, e) { return a + setCount(doc, e); }, 0); }
   function doneCount(doc, day) {
     var n = 0;
-    day.ex.forEach(function (e) { setsOf(doc, e).forEach(function (s) { if (s.d) { n++; } }); });
+    exList(day, doc).forEach(function (e) { setsOf(doc, e).forEach(function (s) { if (s.d) { n++; } }); });
     return n;
   }
   function docStats(doc, day) {
     var sets = 0, vol = 0, moves = 0;
-    day.ex.forEach(function (e) {
+    exList(day, doc).forEach(function (e) {
       var a = setsOf(doc, e).filter(function (s) { return s.d; });
       if (a.length) { moves++; }
       a.forEach(function (s) {
@@ -1491,8 +1600,8 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     return { sets: sets, vol: vol, moves: moves, dur: dur };
   }
   function exById(id) {
-    var day = PROGRAM[sel];
-    for (var i = 0; i < day.ex.length; i++) { if (day.ex[i].id === id) { return day.ex[i]; } }
+    var list = cur ? exList(PROGRAM[sel], cur) : PROGRAM[sel].ex;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } }
     return null;
   }
   function liveDocs() { return Object.keys(log).map(function (k) { return log[k]; }).filter(function (d) { return d.u > 0; }); }
@@ -2085,13 +2194,20 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       '</div></details>';
   }
 
+  function altBtnHTML(e, doc) {
+    if (e.swOf || !altsFor(e, PROGRAM[sel], doc).length) { return ''; }
+    var any = setsOf(doc, e).some(function (x) { return x.d; });
+    return '<button type="button" class="alt-b" data-act="alt-open" data-ex="' + e.id + '"' + (any ? ' hidden' : '') + '><span>Alet dolu</span></button>';
+  }
   function exHTML(e, idx, doc, first) {
     var arr = setsOf(doc, e);
     var last = lastFor(e.id, doc);
     var tgt = e.sets + ' × ' + (e.reps ? (e.reps[0] + '–' + e.reps[1] + (e.unit === 'sn' ? ' sn' : ' tekrar')) : 'maksimum tekrar');
     var h = '<article class="ex" data-ex="' + e.id + '" data-n="' + (idx + 1) + '">' +
       '<div class="ex-h"><span class="ex-n">' + (idx + 1) + '</span><div><h3>' + e.name + '</h3>' + guideBtn(e.name) +
-      '<div class="sub"><span class="tgt">' + tgt + '</span>' + (e.eff ? '<span class="eff">' + e.eff + '</span>' : '') + '</div></div></div>';
+      '<div class="sub"><span class="tgt">' + tgt + '</span>' + (e.eff ? '<span class="eff">' + e.eff + '</span>' : '') + altBtnHTML(e, doc) + '</div>' +
+      (e.swOf ? '<p class="sw-lbl"><span>Bugünlük: ' + esc(e.swOf.name) + ' yerine</span><button type="button" class="sw-undo" data-act="alt-undo" data-ex="' + e.swOf.id + '"' + (arr.some(function (x) { return x.d; }) ? ' hidden' : '') + '><span>Geri al</span></button></p>' : '') +
+      '</div></div>';
     if (first) { h += warmLine(e, last); }
     if (profile.notes[e.id]) { h += '<p class="last"><b>Ayarım</b> ' + esc(profile.notes[e.id]) + '</p>'; }
     if (last) { h += '<p class="last"><b>Geçen sefer</b> ' + setsLine(e, last) + '</p>'; }
@@ -2118,6 +2234,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   function updateCard(card, e, doc) {
     var arr = setsOf(doc, e);
     var all = arr.every(function (s) { return s.d; });
+    /* once a set is done the exercise stays: no "Alet dolu", no "Geri al" */
+    var anyDone = arr.some(function (s) { return s.d; });
+    var ab = card.querySelector('.alt-b, .sw-undo'); if (ab) { ab.hidden = anyDone; }
     card.classList.toggle('done', all);
     card.querySelector('.ex-n').innerHTML = all ? CHECK : card.getAttribute('data-n');
     /* personal records: a done set whose estimated 1RM beats every earlier session */
@@ -2223,7 +2342,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       var total = totalSets(day, doc);
       h += '<p class="meta">' + day.ex.length + ' hareket · ' + total + ' set' + (day.extra ? ' · ' + day.extra : '') + '</p>' +
         '<div class="prog"><span class="track"><i class="fill" id="fill"></i></span><span id="plabel"></span></div></section>';
-      day.ex.forEach(function (e, i) { h += exHTML(e, i, doc, i === 0); });
+      exList(day, doc).forEach(function (e, i) { h += exHTML(e, i, doc, i === 0); });
       h += '<input class="tin" id="sess-note" type="text" maxlength="200" autocomplete="off" aria-label="Seans notu" placeholder="Seans notu (ör. omuz hafif ağrıdı, enerji düşüktü)" value="' + esc(doc.note) + '">';
       h += doc.fin ? summaryHTML(doc, day) : '<button type="button" class="btn" data-act="finish">Antrenmanı bitir</button>';
     }
@@ -2231,7 +2350,8 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     dayEl.innerHTML = h;
     if (day.type !== 'rest') {
       var cards = dayEl.querySelectorAll('.ex');
-      for (var i = 0; i < cards.length; i++) { updateCard(cards[i], day.ex[i], doc); }
+      var effL = exList(day, doc);
+      for (var i = 0; i < cards.length; i++) { updateCard(cards[i], effL[i], doc); }
       updateProgress(doc);
     }
   }
@@ -2537,7 +2657,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     } else {
       var st = docStats(d, day);
       h += '<p class="muted">' + st.sets + ' set · ' + Math.round(st.vol).toLocaleString('tr-TR') + ' kg hacim' + (st.dur ? ' · ' + st.dur + ' dk' : '') + '</p>';
-      day.ex.forEach(function (e) {
+      exList(day, d).forEach(function (e) {
         var list = setsOf(d, e);
         if (!list.some(function (s) { return s.d; })) { return; }
         h += '<div class="dx"><b>' + e.name + '</b><ol>';
@@ -2714,7 +2834,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       PROGRAM[i].ex.forEach(function (e) { (MUS[e.id] || []).forEach(function (m) { plan[m[0]] += e.sets * m[1]; }); });
     });
     histDocs().filter(function (d) { return PROGRAM[idxOfSid(d.s)].type !== 'rest' && d.date >= weekStart && d.date <= weekEnd; }).forEach(function (d) {
-      PROGRAM[idxOfSid(d.s)].ex.forEach(function (e) {
+      exList(PROGRAM[idxOfSid(d.s)], d).forEach(function (e) {
         var n = setsOf(d, e).filter(function (s) { return s.d; }).length;
         (MUS[e.id] || []).forEach(function (m) { done[m[0]] += n * m[1]; });
       });
@@ -2814,6 +2934,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     return (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString('tr-TR') + (unit || '') + ' geçen haftaya göre';
   }
   function progressHTML() {
+    buildAllEx(); /* swaps done since the last build get their own line */
     var lifts = histDocs().filter(function (d) { return PROGRAM[idxOfSid(d.s)].type !== 'rest'; });
     if (!lifts.length) {
       return '<p class="empty">Henüz kayıtlı antrenman yok. Set işaretledikçe her hareketin kilo ve tekrar gelişimi burada çizilir.</p>';
@@ -2933,7 +3054,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     return h + '</div><div class="wrow"><b>Bu hafta ' + weekDoneN() + '/' + liftTarget() + '</b><span>' + (st ? st + ' hafta üst üste' : 'Hedefi tutturduğun hafta seriye eklenir') + '</span></div>';
   }
   function sessionMinutes(day, doc) {
-    var sec = day.ex.reduce(function (a, e) { return a + setCount(doc, e) * ((e.rest || 90) + 40); }, 0);
+    var sec = exList(day, doc).reduce(function (a, e) { return a + setCount(doc, e) * ((e.rest || 90) + 40); }, 0);
     return Math.max(5, Math.round(sec / 300) * 5);
   }
   /* last finished (not running) session of this type, before `doc` */
@@ -2950,7 +3071,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   /* "Bugün hazır": exercises whose last session hit the top of the range (double progression), else last volume */
   function readyHTML(day, doc) {
     var out = [];
-    day.ex.forEach(function (e) {
+    exList(day, doc).forEach(function (e) {
       var last = statusLast(e.id, today);
       if (!last) { return; }
       e.parts.forEach(function (pn, p) {
@@ -3060,7 +3181,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   /* records broken in one session: same rule as the set card's Rekor tag (estimated 1RM beats every other session) */
   function sessionRecords(doc, day) {
     var key = keyOf(doc.date, doc.s), out = [];
-    day.ex.forEach(function (e) {
+    exList(day, doc).forEach(function (e) {
       if (e.bw) { return; }
       e.parts.forEach(function (pn, p) {
         var before = bestSet(e.id, p, key).v, top = null;
@@ -3198,6 +3319,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     openSheet(h, key + ': nasıl yapılır', {});
     if (btn) { sheetBack = btn; }
     sheetEl.classList.add('sheet-guide');
+    guideSwipe();
+  }
+  function guideSwipe() {
     /* swipe down closes when the panel is scrolled to the top */
     var box = sheetEl.querySelector('.sheet-in'), y0 = null, dy = 0;
     box.addEventListener('touchstart', function (ev) { y0 = box.scrollTop <= 0 ? ev.touches[0].clientY : null; dy = 0; }, { passive: true });
@@ -3210,6 +3334,55 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       if (y0 !== null && dy > 90) { closeSheet(); } else { box.style.transform = ''; }
       y0 = null; dy = 0;
     }, { passive: true });
+  }
+  function openAlt(origId, btn) {
+    var day = PROGRAM[sel], e = null;
+    day.ex.forEach(function (x) { if (x.id === origId) { e = x; } });
+    if (!e || !cur) { return; }
+    var alts = altsFor(e, day, cur);
+    if (!alts.length) { return; }
+    var h = '<div class="gd"><div class="gd-top"><h2>Aleti bekleme</h2><button type="button" class="btn ghost sm" data-sheet="close">Kapat</button></div>' +
+      '<p class="alt-why">Bugünlük ' + esc(e.name) + ' yerine aynı kası çalıştıran bir hareket seç. Set, tekrar ve dinlenme aynı kalır; programın değişmez.</p>' +
+      '<div class="alt-list">' + alts.map(function (c) {
+        var gk = guideKey(c.name), g = gk ? GUIDE[gk] : null;
+        return '<div class="alt-row"><b class="alt-n">' + esc(c.name) + '</b>' +
+          (g ? '<div class="gd-chips">' + g.kas.split(',').map(function (x) { x = x.trim(); return '<span>' + esc(x.charAt(0).toLocaleUpperCase('tr') + x.slice(1)) + '</span>'; }).join('') + '</div>' : '') +
+          '<div class="alt-act">' + (gk ? '<button type="button" class="mini" data-sheet="guide" data-g="' + esc(gk) + '">Nasıl yapılır</button>' : '') +
+          '<button type="button" class="btn sm" data-sheet="use" data-v="' + esc(c.id) + '">Bugünlük bununla yap</button></div></div>';
+      }).join('') + '</div></div>';
+    openSheet(h, 'Aleti bekleme', {
+      use: function (b) { doSwap(e, b.getAttribute('data-v')); },
+      guide: function (b) { openGuide(b.getAttribute('data-g'), null); }
+    });
+    if (btn) { sheetBack = btn; }
+    sheetEl.classList.add('sheet-guide');
+    guideSwipe();
+  }
+  function doSwap(e, altId) {
+    if (!cur || !ALT_CAT.byId[altId]) { return; }
+    if (setsOf(cur, e).some(function (x) { return x.d; })) { return; }
+    cur.sw[e.id] = altId;
+    touch(cur);
+    buildAllEx();
+    renderDay();
+    var a = altEx(e, altId);
+    toast('Bugünlük ' + a.name + ' yapılıyor.');
+    /* beginner mode: a first-time alternative shows its guide by itself */
+    if (beginnerOn() && !lastFor(a.id, cur)) {
+      var gk = guideKeys(a.name).join('|');
+      if (gk && !profile.guideSeen[gk]) { profile.guideSeen[gk] = true; touchProfile(); openGuide(gk, null); }
+    }
+  }
+  function undoSwap(origId) {
+    if (!cur || !cur.sw[origId]) { return; }
+    var altId = cur.sw[origId];
+    if ((cur.sets[altId] || []).some(function (x) { return x.d; })) { return; }
+    delete cur.sw[origId];
+    delete cur.sets[altId];
+    delete cur.add[altId];
+    touch(cur);
+    buildAllEx();
+    renderDay();
   }
 
   /* ================= render dispatcher ================= */
@@ -3410,6 +3583,8 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       if (beginnerOn() && !profile.guideSeen[gk]) { profile.guideSeen[gk] = true; touchProfile(); }
       openGuide(gk, b);
     }
+    else if (act === 'alt-open') { openAlt(b.getAttribute('data-ex'), b); }
+    else if (act === 'alt-undo') { undoSwap(b.getAttribute('data-ex')); }
     else if (act === 'al-off') { profile.plan.alisma = 'off'; touchProfile(); render(); }
     else if (act === 'tips-off') { profile.firstTips = true; touchProfile(); render(); }
     else if (act === 'term-rir') {
@@ -4069,6 +4244,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   window.AD.obOpen = obOpen;
   window.AD.guideKey = guideKey;
   window.AD.guideKeys = guideKeys;
+  window.AD.weekMuscle = weekMuscle;
   /* every exercise name the app can show (Emir's program plus both pools), for finding names without a guide */
   window.AD.guideMissing = function () {
     var names = {};

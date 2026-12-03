@@ -186,3 +186,10 @@ Yeni görevler buraya eklenir, biten görev işaretlenir.
   - Hiç antrenman kaydı yokken Bugün ekranında kapatılabilir "İlk antrenmanın için 3 ipucu" kartı.
   - Vücut > Terimler: açılır liste, 9 giriş (Set, Tekrar, RIR, Dinlenme, Isınma, Kilo artır, Bileşik hareket, İzolasyon, Süperset).
   - Test: `tests/beginner.js`. sw.js 'v12d'.
+- [x] GÖREV 12d: "Alet dolu" (bugünlük alternatif). Geri dönüş noktası: `alet-dolu-oncesi` etiketi. Program kalıcı değişmez.
+  - Antrenman ekranında tek hareketlerde, hedef satırının sağında "Alet dolu" (44 px, "?" ile çakışmaz, set satırları değişmez); hareketin bir seti işaretlenince gizlenir; süpersette yok.
+  - Panel "Aleti bekleme": en çok 3 alternatif (aynı gruptan, önce aynı ekipman: makine/kablo, dambıl, vücut ağırlığı; o gün zaten yapılan hareket önerilmez); her birinde ad, kas etiketleri (rehberden), "Nasıl yapılır", "Bugünlük bununla yap". Gruplar `ALT_GROUPS` içinde.
+  - Değişen hareket: set sayısı, tekrar aralığı, dinlenme ve RIR orijinalden; zamanlı tutuşa (Plank) geçişte 30–60 sn, Plank'tan geçişte 10–15 tekrar. Kilo boş başlar, alternatifin geçmişi varsa yer tutucu olarak önerilir. Altında "Bugünlük: <orijinal> yerine" ve "Geri al" (alternatifin seti işaretlenmemişse).
+  - Veri: antrenman belgesinde opsiyonel `sw: { orijinalId: alternatifId }` (normalize eksikse {}; yedekte yazılır). Setler alternatifin kimliği altında; rekor, geçmiş, İlerleme (kendi satırı), haftalık kas setleri, seans tamamlanma ve "Bu hafta x/y" gerçekte yapılan hareketten (`exList`). Koç kuralları ve program değişmez; koç metinleri önce/sonra birebir aynı (Emir'in yedeğiyle doğrulandı).
+  - Yeni başlayan modunda ilk kez yapılan alternatifin rehberi kendiliğinden açılır.
+  - Test: `tests/alt-swap.js`. sw.js 'v12e'.
