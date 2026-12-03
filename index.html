@@ -1498,45 +1498,317 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     reloadProgram();
   }
 
-  /* ================= cloud sync (falls back to this device) ================= */
-  var DB = null, UID = null;
-  var wq = { inflight: {}, pending: {}, timers: {}, retried: {} };
-  var syncEl = document.getElementById('sync');
-  function setSync(kind) {
-    if (!syncEl) { return; }
-    syncEl.setAttribute('data-s', kind);
-    syncEl.textContent = 'Bu cihazda kayıtlı';
+  /* ================= hesap ve eşitleme (GÖREV 13) =================
+     Local-first: every save stays on this device first; a background round trip keeps the account in step.
+     Per document "last writer wins" by u (ms). Nothing is ever deleted, here or in the cloud.
+     The publishable key goes only in the apikey header; Authorization carries only the user's access token. */
+  var SB = (function () {
+    var c = { url: 'https://pmqhkiwdtqhgmrnmazpp.supabase.co', key: 'sb_publishable_l8FiLhbKBvARUGmNYGMhOw_gbyT9NcH' };
+    /* tests only: a local mock server, honoured on 127.0.0.1/localhost and nowhere else */
+    try {
+      if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {
+        var t = JSON.parse(localStorage.getItem('antrenman-defteri-sbtest') || 'null');
+        if (t && typeof t.url === 'string' && typeof t.key === 'string') { c = { url: t.url, key: t.key }; }
+      }
+    } catch (e) {}
+    return c;
+  })();
+  var AUTH_KEY = 'antrenman-defteri-auth-v1', SYNC_KEY = 'antrenman-defteri-sync-v1', SNAP_KEY = 'antrenman-defteri-snap-v1';
+  var KIND = { w: 'workouts', d: 'daily', p: 'profile' }, KIND_BACK = { workouts: 'w', daily: 'd', profile: 'p' };
+  function normAuth(a) { return a && typeof a.access === 'string' && typeof a.refresh === 'string' && typeof a.uid === 'string' && a.uid ? { access: a.access, refresh: a.refresh, exp: +a.exp || 0, uid: a.uid, email: String(a.email || '') } : null; }
+  function normSync(s) {
+    s = s && typeof s === 'object' ? s : {};
+    var d = {};
+    if (s.dirty && typeof s.dirty === 'object') { Object.keys(s.dirty).forEach(function (k) { if (/^[wdp]:/.test(k)) { d[k] = +s.dirty[k] || 0; } }); }
+    return { uid: typeof s.uid === 'string' ? s.uid : '', first: !!s.first, cursor: typeof s.cursor === 'string' ? s.cursor : '', dirty: d, lastOk: +s.lastOk || 0 };
   }
-  function pathFor(kind, key) {
-    if (kind === 'w') { return 'data/users/' + UID + '/' + key; }
-    if (kind === 'p') { return 'data/users/' + UID + '/profile'; }
-    return 'data/users/' + UID + '/profile/daily/' + key;
-  }
+  var auth = normAuth(readLS(AUTH_KEY)), sync = normSync(readLS(SYNC_KEY));
+  var syncState = 'idle', sessionEnded = false, syncRunning = false, syncAgain = false, syncTimer = null, retryTimer = null, retryMs = 0, refreshing = null;
+  function saveAuth() { try { if (auth) { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } else { localStorage.removeItem(AUTH_KEY); } } catch (e) {} }
+  function saveSync() { writeLS(SYNC_KEY, sync); }
   function dataFor(kind, key) { return kind === 'w' ? log[key] : (kind === 'p' ? profile : daily[key]); }
-  function flush(kind, key) {
-    if (!DB || !UID) { return; }
-    var data = dataFor(kind, key);
-    if (!data || !data.u) { return; }
-    var path = pathFor(kind, key);
-    if (wq.inflight[path]) { wq.pending[path] = true; return; }
-    wq.inflight[path] = true;
-    DB.doc(path).set(clone(data)).then(function () {
-      wq.inflight[path] = false; wq.retried[path] = false; setSync('cloud');
-      if (wq.pending[path]) { wq.pending[path] = false; flush(kind, key); }
-    }, function (err) {
-      wq.inflight[path] = false; setSync('local');
-      if (err && err.code === 'quota_exceeded') { toast('Hesap depolaması dolu. Kayıt bu cihazda duruyor.'); }
-      if (err && err.code === 'unavailable' && !wq.retried[path]) {
-        wq.retried[path] = true;
-        setTimeout(function () { flush(kind, key); }, 1500 + Math.random() * 1000);
-      } else if (wq.pending[path]) { wq.pending[path] = false; }
+
+  /* ---- http ---- */
+  function sbFetch(path, o) {
+    o = o || {};
+    var h = { apikey: SB.key };
+    if (o.body !== undefined) { h['Content-Type'] = 'application/json'; }
+    if (o.token) {
+      if (o.token === SB.key || /^sb_/.test(o.token)) { return Promise.reject(new Error('key-in-auth')); }
+      h.Authorization = 'Bearer ' + o.token;
+    }
+    if (o.prefer) { h.Prefer = o.prefer; }
+    return fetch(SB.url + path, { method: o.method || 'GET', headers: h, body: o.body !== undefined ? JSON.stringify(o.body) : undefined, cache: 'no-store' }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) { var err = new Error('http ' + r.status); err.status = r.status; err.body = j; throw err; }
+        return j;
+      });
     });
   }
-  function queueWrite(kind, key) {
-    var t = kind + ':' + key;
-    clearTimeout(wq.timers[t]);
-    wq.timers[t] = setTimeout(function () { flush(kind, key); }, 500);
+  function setSession(j) {
+    var prev = auth;
+    auth = normAuth({ access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (+j.expires_in || 3600) * 1000, uid: (j.user && j.user.id) || (prev && prev.uid), email: (j.user && j.user.email) || (prev && prev.email) });
+    saveAuth();
   }
+  function endSession(expired) {
+    auth = null; saveAuth();
+    sessionEnded = !!expired;
+    syncState = 'idle';
+    clearTimeout(syncTimer); clearTimeout(retryTimer);
+    syncUI();
+  }
+  /* a token that is good for at least another minute; refreshed in one shared request */
+  function freshToken(force) {
+    if (!auth) { return Promise.reject(new Error('noauth')); }
+    if (!force && auth.exp - Date.now() > 60000) { return Promise.resolve(auth.access); }
+    if (refreshing) { return refreshing; }
+    var rt = auth.refresh;
+    refreshing = sbFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: rt } }).then(function (j) {
+      refreshing = null; setSession(j); return auth.access;
+    }, function (e) {
+      refreshing = null;
+      if (e.status >= 400 && e.status < 500) { endSession(true); }
+      throw e;
+    });
+    return refreshing;
+  }
+  function authed(path, o, retried) {
+    o = o || {};
+    return freshToken(false).then(function (tok) {
+      return sbFetch(path, { method: o.method, body: o.body, prefer: o.prefer, token: tok });
+    }).catch(function (e) {
+      if (e.status === 401 && !retried && auth) { return freshToken(true).then(function () { return authed(path, o, true); }); }
+      throw e;
+    });
+  }
+
+  /* ---- local copy before syncing (30 days; the account's first copy is required) ---- */
+  function snapAll() {
+    var w = {}, d = {};
+    Object.keys(log).forEach(function (k) { if (log[k].u > 0) { w[k] = log[k]; } });
+    Object.keys(daily).forEach(function (k) { if (daily[k].u > 0) { d[k] = daily[k]; } });
+    return { workouts: w, daily: d, profile: profile };
+  }
+  function readSnaps() {
+    var a = readLS(SNAP_KEY), now = Date.now();
+    return (Array.isArray(a) ? a : []).filter(function (x) { return x && x.at > 0 && x.data && now - x.at < 30 * 86400000; }).sort(function (a, b) { return a.at - b.at; });
+  }
+  function writeSnaps(a) { try { localStorage.setItem(SNAP_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
+  /* drops the oldest daily copies when space runs out; first copies stay. false = could not be saved */
+  function fitSnaps(a) {
+    while (!writeSnaps(a)) {
+      var i = -1;
+      for (var k = 0; k < a.length; k++) { if (!a[k].first) { i = k; break; } }
+      if (i < 0) { return false; }
+      a.splice(i, 1);
+    }
+    return true;
+  }
+  function takeSnapshots() {
+    var a = readSnaps(), now = Date.now();
+    if (!a.some(function (x) { return x.first && x.uid === auth.uid; })) {
+      a.push({ at: now, day: today, uid: auth.uid, first: true, data: snapAll() });
+      if (!fitSnaps(a)) { return false; }
+      return readSnaps().some(function (x) { return x.first && x.uid === auth.uid; });
+    }
+    if (!a.some(function (x) { return x.day === today; })) {
+      a.push({ at: now, day: today, uid: auth.uid, first: false, data: snapAll() });
+      fitSnaps(a);
+    } else { writeSnaps(a); }
+    return true;
+  }
+  /* restored documents get the current time, so the next sync also takes them to the cloud; later records stay */
+  function restoreSnap(at) {
+    var s = readSnaps().filter(function (x) { return x.at === at; })[0];
+    if (!s) { return false; }
+    var now = Date.now(), i = 0;
+    Object.keys(s.data.workouts || {}).forEach(function (k) {
+      var src = s.data.workouts[k]; if (!src || !src.date) { return; }
+      var n = normalize(src), key = keyOf(n.date, n.s);
+      n.u = now + (i++); log[key] = n; markDirty('w', key, true);
+    });
+    Object.keys(s.data.daily || {}).forEach(function (k) {
+      var src = s.data.daily[k]; if (!src || !src.date) { return; }
+      var n = normDaily(src); n.u = now + (i++); daily[n.date] = n; markDirty('d', n.date, true);
+    });
+    if (s.data.profile) { profile = normProfile(s.data.profile); profile.u = now + (i++); markDirty('p', 'main', true); }
+    saveLocal(); saveDaily(); saveProfile(); saveSync();
+    reloadProgram();
+    scheduleSync(500);
+    return true;
+  }
+
+  /* ---- the queue: every save marks its document; a sync follows ~3 s later ---- */
+  function markDirty(kind, key, quiet) {
+    var d = dataFor(kind, kind === 'p' ? 'main' : key);
+    if (!d || !(d.u > 0)) { return; }
+    sync.dirty[kind + ':' + (kind === 'p' ? 'main' : key)] = d.u;
+    if (!quiet) { saveSync(); scheduleSync(3000); }
+  }
+  function queueWrite(kind, key) { markDirty(kind, key, false); }
+  function scheduleSync(ms) {
+    if (!auth) { return; }
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(runSync, ms);
+  }
+
+  /* ---- one round: copy, pull, push ---- */
+  function applyRow(r, changed, remote) {
+    var kind = KIND_BACK[r.kind];
+    if (!kind || r.deleted || !r.doc || typeof r.doc !== 'object') { return; }
+    var key = kind === 'p' ? 'main' : String(r.doc_key), id = kind + ':' + key, ru = +r.u || 0;
+    remote[id] = ru;
+    var local = dataFor(kind, key), lu = local ? (+local.u || 0) : 0;
+    if (ru > lu) {
+      if (kind === 'w') { var n = normalize(r.doc); if (keyOf(n.date, n.s) !== key) { return; } n.u = ru; log[key] = n; }
+      else if (kind === 'd') { var nd = normDaily(r.doc); if (nd.date !== key) { return; } nd.u = ru; daily[key] = nd; }
+      else { profile = normProfile(r.doc); profile.u = ru; if (r.doc.sex === 'e' || r.doc.sex === 'k') { sexKnown = true; } }
+      changed[kind] = true;
+      if (sync.dirty[id] !== undefined && sync.dirty[id] <= ru) { delete sync.dirty[id]; }
+    } else if (lu > ru) { sync.dirty[id] = lu; }
+  }
+  function pull(changed) {
+    var first = !sync.first, since = '', remote = {}, maxTs = sync.cursor;
+    if (!first && sync.cursor) { since = new Date(Date.parse(sync.cursor) - 10000).toISOString(); }
+    function page(off) {
+      var q = '/rest/v1/user_docs?select=kind,doc_key,doc,u,server_ts,deleted&order=server_ts.asc,kind.asc,doc_key.asc&limit=500&offset=' + off +
+        (since ? '&server_ts=gt.' + encodeURIComponent(since) : '');
+      return authed(q).then(function (rows) {
+        rows = Array.isArray(rows) ? rows : [];
+        rows.forEach(function (r) {
+          applyRow(r, changed, remote);
+          if (r.server_ts && (!maxTs || Date.parse(r.server_ts) > Date.parse(maxTs))) { maxTs = r.server_ts; }
+        });
+        if (rows.length === 500) { return page(off + 500); }
+      });
+    }
+    return page(0).then(function () {
+      if (first) {
+        /* first sync on this account: everything only this device has goes up */
+        Object.keys(log).forEach(function (k) { if (log[k].u > 0 && remote['w:' + k] === undefined) { sync.dirty['w:' + k] = log[k].u; } });
+        Object.keys(daily).forEach(function (k) { if (daily[k].u > 0 && remote['d:' + k] === undefined) { sync.dirty['d:' + k] = daily[k].u; } });
+        if (profile.u > 0 && remote['p:main'] === undefined) { sync.dirty['p:main'] = profile.u; }
+      }
+      if (maxTs) { sync.cursor = maxTs; }
+      saveSync();
+    });
+  }
+  function push() {
+    var rows = [];
+    Object.keys(sync.dirty).forEach(function (id) {
+      var kind = id.charAt(0), key = id.slice(2), d = dataFor(kind, key);
+      if (!d || !(d.u > 0)) { delete sync.dirty[id]; return; }
+      rows.push({ user_id: auth.uid, kind: KIND[kind], doc_key: key, doc: clone(d), u: d.u, deleted: false });
+    });
+    saveSync();
+    var chunks = [];
+    for (var i = 0; i < rows.length; i += 200) { chunks.push(rows.slice(i, i + 200)); }
+    return chunks.reduce(function (p, ch) {
+      return p.then(function () {
+        return authed('/rest/v1/user_docs?on_conflict=user_id,kind,doc_key', { method: 'POST', body: ch, prefer: 'resolution=merge-duplicates,return=minimal' }).then(function () {
+          ch.forEach(function (r) {
+            var kind = KIND_BACK[r.kind], id = kind + ':' + r.doc_key, d = dataFor(kind, r.doc_key);
+            if (d && d.u === r.u) { delete sync.dirty[id]; }
+          });
+          saveSync();
+        });
+      });
+    }, Promise.resolve());
+  }
+  function applyChanged(changed, prevActive) {
+    if (changed.w) { saveLocal(); }
+    if (changed.d) { saveDaily(); }
+    if (changed.p) {
+      saveProfile();
+      installProgram();
+      if (profile.activeProgram !== prevActive) { editKey = null; todayMode = null; sel = startSel(); }
+    }
+    if (changed.w || changed.d || changed.p) { softRender(); }
+  }
+  function runSync() {
+    clearTimeout(syncTimer);
+    if (!auth) { return Promise.resolve(); }
+    if (syncRunning) { syncAgain = true; return Promise.resolve(); }
+    if (navigator.onLine === false) { syncState = 'offline'; syncUI(); return Promise.resolve(); }
+    syncRunning = true; syncState = 'busy'; syncUI();
+    var changed = {}, prevActive = profile.activeProgram;
+    if (sync.uid !== auth.uid) { sync = normSync({ uid: auth.uid, dirty: sync.dirty }); saveSync(); }
+    return freshToken(false).then(function () {
+      /* the account's first sync never starts without a local copy */
+      if (!takeSnapshots()) { var se = new Error('snap'); se.snap = true; throw se; }
+      return pull(changed);
+    }).then(push).then(function () {
+      sync.first = true; sync.lastOk = Date.now(); saveSync();
+      retryMs = 0; syncState = 'ok';
+    }).catch(function (e) {
+      if (!auth) { return; }
+      syncState = e && e.snap ? 'snap' : (e && e.status ? 'error' : 'offline');
+      retryMs = Math.min(retryMs ? retryMs * 2 : 30000, 300000);
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(runSync, retryMs);
+    }).then(function () {
+      syncRunning = false;
+      applyChanged(changed, prevActive);
+      syncUI();
+      if (syncAgain) { syncAgain = false; runSync(); }
+    });
+  }
+
+  /* ---- account actions ---- */
+  function sbLogin(email, password) {
+    return sbFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email, password: password } }).then(function (j) {
+      setSession(j);
+      sessionEnded = false;
+      if (sync.uid !== auth.uid) { sync = normSync({ uid: auth.uid, dirty: sync.dirty }); saveSync(); }
+      syncUI();
+      return runSync();
+    });
+  }
+  function sbLogout() {
+    var tok = auth && auth.access;
+    if (tok) { sbFetch('/auth/v1/logout', { method: 'POST', token: tok }).catch(function () {}); }
+    endSession(false);
+  }
+  function sbChangePassword(pw) { return authed('/auth/v1/user', { method: 'PUT', body: { password: pw } }); }
+  function sbDeleteAccount() {
+    return authed('/rest/v1/rpc/delete_my_account', { method: 'POST', body: {} }).then(function () {
+      sync = normSync({}); saveSync();
+      endSession(false);
+    });
+  }
+  function agoText(t) {
+    var m = Math.floor((Date.now() - t) / 60000);
+    if (m < 1) { return 'az önce'; }
+    if (m < 60) { return m + ' dk önce'; }
+    if (m < 1440) { return Math.floor(m / 60) + ' sa önce'; }
+    return shortDate(new Date(t).toISOString().slice(0, 10));
+  }
+  function syncText() {
+    if (!auth) { return sessionEnded ? 'Oturum süresi doldu, tekrar giriş yap.' : ''; }
+    if (navigator.onLine === false || syncState === 'offline') { return 'Çevrimdışı, sonra eşitlenecek'; }
+    if (syncState === 'busy') { return 'Eşitleniyor'; }
+    if (syncState === 'snap') { return 'Yerel kopya alınamadı; eşitleme bekliyor. Biraz yer aç.'; }
+    if (syncState === 'error') { return 'Eşitlenemedi, tekrar denenecek'; }
+    return sync.lastOk ? 'Eşitlendi · ' + agoText(sync.lastOk) : 'Henüz eşitlenmedi';
+  }
+  /* the status line updates in place; the backup card says where the data lives */
+  function syncUI() {
+    var el = document.getElementById('acct-status');
+    if (el) { el.textContent = syncText(); el.setAttribute('data-s', syncState); }
+    var se = document.getElementById('sync');
+    if (se) { se.textContent = auth ? 'Bu cihazda ve hesabında kayıtlı' : 'Bu cihazda kayıtlı'; }
+  }
+  function syncBoot() {
+    var kick = function () { if (auth && document.visibilityState === 'visible') { scheduleSync(300); } };
+    document.addEventListener('visibilitychange', kick);
+    window.addEventListener('online', function () { syncState = 'idle'; syncUI(); scheduleSync(200); });
+    window.addEventListener('offline', function () { syncState = 'offline'; syncUI(); });
+    syncUI();
+    if (auth) { scheduleSync(800); }
+  }
+
   function touch(doc) {
     var key = keyOf(doc.date, doc.s);
     doc.u = Date.now();
@@ -3832,14 +4104,16 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       Object.keys(o.workouts || {}).forEach(function (k) {
         var src = o.workouts[k]; if (!src || !src.date) { return; }
         var n = normalize(src), key = keyOf(n.date, n.s);
+        if (!(n.u > 0)) { n.u = 1; }
         if (!log[key] || n.u > log[key].u) { log[key] = n; nw++; queueWrite('w', key); }
       });
       Object.keys(o.daily || {}).forEach(function (k) {
         var src = o.daily[k]; if (!src || !src.date) { return; }
         var n = normDaily(src);
+        if (!(n.u > 0)) { n.u = 1; }
         if (!daily[n.date] || n.u > daily[n.date].u) { daily[n.date] = n; nd++; queueWrite('d', n.date); }
       });
-      if (o.profile && (+o.profile.u || 0) > profile.u) { profile = normProfile(o.profile); if (o.profile.sex === 'e' || o.profile.sex === 'k') { sexKnown = true; } queueWrite('p', 'p'); }
+      if (o.profile && (+o.profile.u || 1) > profile.u) { var pu = +o.profile.u || 1; profile = normProfile(o.profile); profile.u = pu; if (o.profile.sex === 'e' || o.profile.sex === 'k') { sexKnown = true; } queueWrite('p', 'p'); }
       saveLocal(); saveDaily(); saveProfile();
       obClose(true);
       reloadProgram();
@@ -3953,77 +4227,6 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     if (refreshDates()) { vd = today; editKey = null; todayMode = null; sel = startSel(); softRender(); }
     if (wantAwake) { keepAwake(); }
   });
-
-  /* ================= account sync ================= */
-  function onCloudWorkouts(snap) {
-    var changed = false, seen = {}, oldest = '9999';
-    snap.docs.forEach(function (d) {
-      var data = d.data();
-      if (!data || !data.date) { return; }
-      var n = normalize(data), key = keyOf(n.date, n.s);
-      if (seen[key] === undefined || n.u > seen[key]) { seen[key] = n.u; }
-      if (n.date < oldest) { oldest = n.date; }
-      var have = log[key];
-      if (!have || n.u > have.u) { log[key] = n; changed = true; }
-    });
-    if (!snap.metadata.fromCache) { setSync('cloud'); }
-    if (changed) {
-      saveLocal();
-      if (tab === 'antrenman' && editing()) { cur = findDoc(PROGRAM[sel].sid); renderWeek(); }
-      else { softRender(); }
-    }
-    if (!onCloudWorkouts.first && !snap.metadata.fromCache) {
-      onCloudWorkouts.first = true;
-      Object.keys(log).forEach(function (k) {
-        var l = log[k];
-        if (!l.u) { return; }
-        var inWindow = snap.size < 400 || l.date >= oldest;
-        if (inWindow && (seen[k] === undefined || l.u > seen[k])) { flush('w', k); }
-      });
-    }
-  }
-  function onCloudDaily(snap) {
-    var changed = false, seen = {};
-    snap.docs.forEach(function (d) {
-      var data = d.data();
-      if (!data || !data.date) { return; }
-      var n = normDaily(data);
-      seen[n.date] = n.u;
-      if (!daily[n.date] || n.u > daily[n.date].u) { daily[n.date] = n; changed = true; }
-    });
-    if (changed) { saveDaily(); softRender(); }
-    if (!onCloudDaily.first && !snap.metadata.fromCache) {
-      onCloudDaily.first = true;
-      Object.keys(daily).forEach(function (k) { if (daily[k].u && (seen[k] === undefined || daily[k].u > seen[k])) { flush('d', k); } });
-    }
-  }
-  function onCloudProfile(snap) {
-    if (snap.exists) {
-      var n = normProfile(snap.data());
-      if (n.u > profile.u) { profile = n; saveProfile(); softRender(); return; }
-    }
-    if (!onCloudProfile.first && !snap.metadata.fromCache) {
-      onCloudProfile.first = true;
-      var remoteU = snap.exists ? (+snap.data().u || 0) : 0;
-      if (profile.u > remoteU) { flush('p', 'p'); }
-    }
-  }
-  function initCloud() {
-    if (!window.claude || !window.claude.use) { return; }
-    Promise.all([window.claude.use('db'), window.claude.use('user')]).then(function (r) {
-      var db = r[0], user = r[1];
-      if (!db || !user) { return null; }
-      return user.id().then(function (id) {
-        if (!id) { return; }
-        DB = db; UID = id;
-        var off = function () { setSync('local'); };
-        db.collection('data/users/' + id).orderBy('date', 'desc').limit(400).onSnapshot(onCloudWorkouts, off);
-        var pdoc = db.doc('data/users/' + id + '/profile');
-        pdoc.onSnapshot(onCloudProfile, off);
-        pdoc.collection('daily').orderBy('date', 'desc').limit(400).onSnapshot(onCloudDaily, off);
-      });
-    }).catch(function () {});
-  }
 
   /* ================= onboarding: first setup and "Programı yeniden kur" (GÖREV 11b) =================
      One question per screen. Answers live in a session draft, so the back key, a reload or a half-finished
@@ -4245,6 +4448,12 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   window.AD.guideKey = guideKey;
   window.AD.guideKeys = guideKeys;
   window.AD.weekMuscle = weekMuscle;
+  window.AD.sb = {
+    login: sbLogin, logout: sbLogout, run: runSync, changePassword: sbChangePassword, deleteAccount: sbDeleteAccount,
+    snaps: function () { return readSnaps().map(function (x) { return { at: x.at, day: x.day, first: x.first, uid: x.uid, n: Object.keys(x.data.workouts || {}).length }; }); },
+    restore: restoreSnap,
+    state: function () { return { in: !!auth, uid: auth ? auth.uid : '', email: auth ? auth.email : '', st: syncState, text: syncText(), dirty: Object.keys(sync.dirty), first: sync.first, lastOk: sync.lastOk, ended: sessionEnded }; }
+  };
   /* every exercise name the app can show (Emir's program plus both pools), for finding names without a guide */
   window.AD.guideMissing = function () {
     var names = {};
@@ -4263,7 +4472,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   render();
   if (tab === 'antrenman') { revealNextSet(false); }
   obBoot();
-  initCloud();
+  syncBoot();
 })();
 </script>
 <script>

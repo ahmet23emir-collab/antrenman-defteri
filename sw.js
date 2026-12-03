@@ -27,8 +27,10 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET') { return; }
   var url = new URL(req.url);
+  // Hesap ve eşitleme (Supabase): her zaman ağdan, hiç önbelleğe alınmaz.
+  if (/\.supabase\.co$/.test(url.hostname) || /^\/(auth|rest)\/v1\//.test(url.pathname)) { return; }
+  if (req.method !== 'GET') { return; }
 
   // Google Fonts: önbellekten ver, arkada yenile.
   if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
