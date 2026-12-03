@@ -651,6 +651,18 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .ob-day b { font-weight: 700; }
 .ob-foot { position: sticky; bottom: 0; padding-bottom: 4px; background: var(--bg); }
 .ob-foot .btn { transition: transform .1s ease-out; }
+/* yeni başlayan modu (GÖREV 12c) */
+.al-strip { display: grid; gap: 4px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
+.al-strip b { font-weight: 700; }
+.al-strip p { margin: 0; font-size: .9rem; line-height: 1.4; color: var(--ink-2); }
+.al-act { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.tips-card ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 8px; line-height: 1.4; }
+.tips-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.tips-top h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.terms summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; list-style-position: inside; }
+.terms dl { margin: 0; display: grid; gap: 12px; }
+.terms dt { font-weight: 700; }
+.terms dd { margin: 2px 0 0; color: var(--ink-2); line-height: 1.4; }
 /* hareket rehberi (GÖREV 12b) */
 html.sheet-open, html.sheet-open body { overflow: hidden; }
 .ex-h { position: relative; }
@@ -1231,6 +1243,10 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     if (!x || typeof x !== 'object') { return null; }
     var o = {}, okAll = true;
     Object.keys(PLAN_VALUES).forEach(function (k) { if (PLAN_VALUES[k].indexOf(x[k]) < 0) { okAll = false; } o[k] = x[k]; });
+    if (okAll) {
+      o.builtAt = typeof x.builtAt === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.builtAt) ? x.builtAt : '';
+      o.alisma = x.alisma === 'off' ? 'off' : 'on';
+    }
     return okAll ? o : null;
   }
   function str(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
@@ -1299,6 +1315,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
         }
       });
     }
+    o.guideSeen = {};
+    if (p && p.guideSeen && typeof p.guideSeen === 'object') { Object.keys(p.guideSeen).slice(0, 200).forEach(function (k) { if (p.guideSeen[k] === true) { o.guideSeen[k.slice(0, 120)] = true; } }); }
+    o.firstTips = !!(p && p.firstTips);
     o.plan = normPlan(p && p.plan);
     o.autoProgram = normAutoProgram(p && p.autoProgram);
     o.activeProgram = p && p.activeProgram === 'auto' && o.autoProgram ? 'auto' : 'own';
@@ -2418,6 +2437,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       '</select></section>';
     h += '<section class="card"><span class="lbl">Titreşim</span><p class="muted">iPhone’da iOS 18 ve sonrası gerekir; Ayarlar › Ses ve Dokunuş › Sistem Dokunuşları açık olmalı.</p><button type="button" class="btn ghost sm" data-act="haptic-test">Titreşimi dene</button></section>';
     h += programCardHTML();
+    h += termsHTML();
     h += '<p class="ver" id="app-ver">' + (appVer ? 'Sürüm ' + esc(appVer) : '') + '</p>';
     view.innerHTML = h;
     loadVer();
@@ -2968,12 +2988,49 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       '<p class="muted" style="align-self:end">Hafif yürüyüş toparlanmayı hızlandırır. 7.000–10.000 adım yeterli.</p></div></section>';
   }
   function greeting() { var h = new Date().getHours(); return h < 12 ? 'Günaydın' : (h < 18 ? 'İyi günler' : 'İyi akşamlar'); }
+  /* beginner mode (GÖREV 12c): only for a 'yeni' plan whose automatic program is the active one */
+  function beginnerOn() { return !!(profile.plan && profile.plan.level === 'yeni' && profile.activeProgram === 'auto'); }
+  function alismaWeek() {
+    if (!beginnerOn() || profile.plan.alisma === 'off' || !profile.plan.builtAt) { return 0; }
+    var d = Math.max(0, dayDiff(today, profile.plan.builtAt));
+    return d < 14 ? Math.floor(d / 7) + 1 : 0;
+  }
+  function alismaHTML() {
+    var w = alismaWeek();
+    if (!w) { return ''; }
+    return '<section class="al-strip" aria-label="Alışma haftası"><b>Alışma haftası ' + w + '/2</b>' +
+      '<p>Hafif ağırlıkla başla. Setin sonunda 3 tekrar daha yapabilecek gibi hissetmelisin (RIR 3).</p>' +
+      '<div class="al-act"><button type="button" class="mini" data-act="term-rir">RIR nedir?</button><button type="button" class="mini" data-act="al-off">Kapat</button></div></section>';
+  }
+  function tipsCardHTML() {
+    if (!beginnerOn() || profile.firstTips || liveDocs().length) { return ''; }
+    return '<section class="card tips-card"><div class="tips-top"><h2>İlk antrenmanın için 3 ipucu</h2><button type="button" class="mini" data-act="tips-off">Kapat</button></div>' +
+      '<ol><li>Ağırlığa başlamadan 5 dakika yürü ve ilk harekette hafif bir ısınma seti yap.</li>' +
+      '<li>Hafif başla; formu bozmadan 12 tekrar rahat gelsin.</li>' +
+      '<li>Aleti bilmiyorsan hareketin yanındaki ? butonuna bas.</li></ol></section>';
+  }
+  var TERMS = [
+    ['Set', 'Aynı hareketin arka arkaya yaptığın tekrar grubu. Örnek: 10 tekrar bir settir.'],
+    ['Tekrar', 'Hareketin bir kez yapılışı.'],
+    ['RIR', 'Setin sonunda kaç tekrar daha yapabileceğin. RIR 2 demek, 2 tekrar daha yapabilirdin demek.'],
+    ['Dinlenme', 'Setler arasındaki bekleme. Ağır hareketlerde 2-2,5 dakika, izolasyonda 1-1,5 dakika.'],
+    ['Isınma', 'Asıl ağırlıktan önce hafif ağırlıkla yapılan 1-2 set.'],
+    ['Kilo artır', 'Bir hareketin tüm setlerinde üst tekrara ulaştığında, sonraki antrenmanda ağırlığı artırma önerisi.'],
+    ['Bileşik hareket', 'Birden çok eklemin çalıştığı hareket (squat, press).'],
+    ['İzolasyon', 'Tek eklemin çalıştığı hareket (curl, leg extension).'],
+    ['Süperset', 'İki hareketi aralık vermeden arka arkaya yapmak.']
+  ];
+  var termsOpen = false;
+  function termsHTML() {
+    return '<details class="card terms" id="terms"' + (termsOpen ? ' open' : '') + '><summary>Terimler</summary><dl>' +
+      TERMS.map(function (t) { return '<div class="term" id="term-' + t[0].toLowerCase().replace(/[^a-z]/g, '') + '"><dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd></div>'; }).join('') + '</dl></details>';
+  }
   function landingHTML() {
     var day = PROGRAM[sel], doc = findDoc(day.sid), next = suggest();
     var doneToday = day.type !== 'rest' && doc.fin && doc.date === today && doneCount(doc, day) > 0;
     var weekDone = next < 0 && !doneToday && day.type !== 'rest' && !landPicked;
     var restDay = day.type === 'rest' || doneToday || weekDone;
-    var h = '<div class="land"><p class="greet">' + greeting() + '</p>';
+    var h = '<div class="land"><p class="greet">' + greeting() + '</p>' + alismaHTML();
     if (!restDay) {
       h += '<section class="today" data-type="' + day.type + '"><span class="lbl">Bugün</span><h1 class="today-t">' + titleCase(day.title) + '</h1>' +
         '<p class="today-m">' + day.ex.length + ' hareket · ~' + sessionMinutes(day, doc) + ' dk</p></section>';
@@ -2991,6 +3048,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       h += '<section class="today" data-type="rest"><span class="lbl">Bugün</span><h1 class="today-t">' + title + '</h1><p class="today-m">' + sub + '</p></section>';
       h += restCardHTML();
     }
+    h += tipsCardHTML();
     h += '<section class="card wkc">' + weekDotsHTML(false) + '</section>';
     h += '<button type="button" class="mini land-more" data-act="land-grid" aria-expanded="' + landGrid + '">' + (landGrid ? 'Listeyi kapat' : 'Başka antrenman seç') + '</button>' + landGridHTML();
     var go = '';
@@ -3135,6 +3193,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     var key = keys.join(' & ');
     var h = '<div class="gd"><div class="gd-top"><h2>' + esc(key) + '</h2><button type="button" class="btn ghost sm" data-sheet="close">Kapat</button></div>' +
       keys.map(function (k) { return guideBlock(k, keys.length > 1); }).join('') +
+      (beginnerOn() ? '<section class="gd-sec"><span class="lbl">Başlangıç kilosu</span><p>En hafif ağırlıkla başla, 12 tekrar rahat gelirse bir kademe artır; son tekrarlar zorlayıcı ama form bozulmadan yapılabilen kiloyu yaz.</p></section>' : '') +
       '<p class="gd-gen">' + esc(GUIDE._genel) + '</p></div>';
     openSheet(h, key + ': nasıl yapılır', {});
     if (btn) { sheetBack = btn; }
@@ -3294,6 +3353,20 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     toast(name + ' eklendi.');
   });
 
+  view.addEventListener('toggle', function (ev) { if (ev.target && ev.target.id === 'terms') { termsOpen = ev.target.open; } }, true);
+  /* first time a beginner touches an exercise with no earlier record: its guide opens once by itself */
+  view.addEventListener('focusin', function (ev) {
+    var inp = ev.target;
+    if (!beginnerOn() || !inp.matches || !inp.matches('.set input.in') || sheetEl) { return; }
+    var card = inp.closest('.ex'), e = card ? exById(card.getAttribute('data-ex')) : null;
+    if (!e) { return; }
+    var ks = guideKeys(e.name);
+    if (!ks.length) { return; }
+    var gk = ks.join('|');
+    if (profile.guideSeen[gk] || lastFor(e.id, cur)) { return; }
+    profile.guideSeen[gk] = true; touchProfile();
+    openGuide(gk, null);
+  });
   view.addEventListener('click', function (ev) {
     var bmg = ev.target.closest('.bm-m');
     if (bmg) { bmSelect(bmg.getAttribute('data-m')); return; }
@@ -3332,7 +3405,17 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     else if (act === 'start') { todayMode = 'workout'; render(); window.scrollTo(0, 0); revealNextSet(false); }
     else if (act === 'land-grid') { landGrid = !landGrid; render(); }
     else if (act === 'fin-open') { var fd = findDoc(PROGRAM[sel].sid); finishKey = keyOf(fd.date, fd.s); todayMode = 'finish'; finishFresh = false; render(); window.scrollTo(0, 0); }
-    else if (act === 'guide') { openGuide(b.getAttribute('data-g'), b); }
+    else if (act === 'guide') {
+      var gk = b.getAttribute('data-g');
+      if (beginnerOn() && !profile.guideSeen[gk]) { profile.guideSeen[gk] = true; touchProfile(); }
+      openGuide(gk, b);
+    }
+    else if (act === 'al-off') { profile.plan.alisma = 'off'; touchProfile(); render(); }
+    else if (act === 'tips-off') { profile.firstTips = true; touchProfile(); render(); }
+    else if (act === 'term-rir') {
+      termsOpen = true; goTab('vucut', true);
+      var tr = document.getElementById('term-rir'); if (tr) { tr.scrollIntoView({ block: 'center' }); }
+    }
     else if (act === 'prog-use') { var pv2 = b.getAttribute('data-v'); if (pv2 !== profile.activeProgram) { setActiveProgram(pv2); toast(pv2 === 'auto' ? 'Otomatik program etkin.' : 'Benim programım etkin.'); } }
     else if (act === 'prog-redo') { obOpen('redo'); }
     else if (act === 'fin-close') { todayMode = null; render(); window.scrollTo(0, 0); }
@@ -3944,6 +4027,10 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     if (!plan) { return; }
     var first = ob.mode === 'first';
     var prog = ob.prog && JSON.stringify(ob.prog.plan) === JSON.stringify(plan) ? ob.prog : buildProgram(plan);
+    var prevPlan = profile.plan;
+    var keep = prevPlan && prevPlan.level === 'yeni' && plan.level === 'yeni' && prevPlan.builtAt;
+    plan.builtAt = keep ? prevPlan.builtAt : today;
+    plan.alisma = keep ? prevPlan.alisma : 'on';
     profile.plan = plan;
     profile.autoProgram = normAutoProgram(prog);
     profile.activeProgram = 'auto';
@@ -3996,6 +4083,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   sel = startSel();
   var h0 = location.hash.slice(1);
   tab = TABS.indexOf(h0) >= 0 ? h0 : 'antrenman';
+  if (profile.plan && profile.plan.level === 'yeni' && !profile.plan.builtAt) { profile.plan.builtAt = today; touchProfile(); }
   render();
   if (tab === 'antrenman') { revealNextSet(false); }
   obBoot();
