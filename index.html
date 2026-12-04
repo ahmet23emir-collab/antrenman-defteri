@@ -651,6 +651,65 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .ob-day b { font-weight: 700; }
 .ob-foot { position: sticky; bottom: 0; padding-bottom: 4px; background: var(--bg); }
 .ob-foot .btn { transition: transform .1s ease-out; }
+/* GÖREV 15: Bugün ekranı v2 */
+.land.v2 { gap: 16px; }
+.lh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lh-t { display: grid; gap: 2px; min-width: 0; }
+.ldate { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1; }
+.lstreak { margin: 4px 0 0; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
+.wring { position: relative; width: 92px; height: 92px; flex: none; display: block; }
+.wring svg { width: 100%; height: 100%; display: block; }
+.wr-a { fill: none; stroke: var(--line); stroke-width: 7; stroke-linecap: round; }
+.wr-a.on { stroke: var(--accent); }
+.wr-a.now:not(.on) { stroke: var(--ink-2); }
+.wr-a.fut { opacity: .55; }
+.wr-n { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; line-height: 1; }
+.wr-n b { font-size: 1.9rem; }
+.wr-n small { font-size: 1rem; color: var(--ink-2); margin-left: 1px; }
+.wr-n { display: flex; align-items: baseline; justify-content: center; padding-top: 30px; }
+.today2 { gap: 14px; padding: 22px 18px 18px; }
+.t2-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
+.t2-txt { display: grid; gap: 4px; min-width: 0; }
+.t2-map { --figure: color-mix(in srgb, var(--ink-2) 16%, var(--surface)); --figure-line: color-mix(in srgb, var(--ink-2) 40%, transparent); display: flex; gap: 2px; height: 128px; }
+.t2-map > div { width: 56px; height: 100%; }
+.t2-map svg { width: 100%; height: 100%; display: block; }
+.mm-m { fill: color-mix(in srgb, var(--ink-2) 18%, transparent); }
+.mm-m.mid { fill: color-mix(in srgb, var(--day) 50%, transparent); }
+.mm-m.hi { fill: var(--day); }
+.t2-go { margin-top: 2px; }
+.t2-rec { display: grid; gap: 8px; }
+.today2 .gd-chips span { background: var(--surface-2); }
+.land.v2 .wb { margin: 0; }
+/* GÖREV 15: antrenman, tek odak */
+.focus { display: grid; gap: 12px; padding: 18px 16px 16px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
+.focus:empty { display: none; }
+.fx-top { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fx-bar { height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: -4px; }
+.fx-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.fx-name { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 2.1rem; line-height: 1; text-wrap: balance; }
+.fx-last { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font-size: .95rem; }
+.fx-last b { color: var(--ink); font-weight: 700; }
+.fx-part { margin: 4px 0 -4px; font-weight: 700; font-size: .9rem; }
+.fx-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.fx-st { display: grid; justify-items: center; gap: 2px; padding: 10px 6px 8px; border-radius: 18px; background: var(--surface-2); }
+.fx-l, .fx-u { font-size: .8rem; font-weight: 600; color: var(--ink-2); }
+.fx-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; width: 100%; }
+.fx-b { appearance: none; width: 44px; height: 52px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); font: inherit; font-size: 1.7rem; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.fx-b:active { background: var(--surface); }
+.fx-v { text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 2.9rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fx-v.ph { color: var(--ink-2); }
+.fx-err { margin: -4px 0 0; min-height: 0; color: var(--bad); font-size: .9rem; font-weight: 600; }
+.fx-err:empty { display: none; }
+.fx-check { appearance: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border: 0; border-radius: 20px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.fx-check svg { width: 26px; height: 26px; }
+.fx-done { display: grid; gap: 8px; }
+.fx-done b { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1; }
+.fx-done p { margin: 0; color: var(--ink-2); }
+.list-h { margin: 6px 2px -4px; font-size: .9rem; font-weight: 700; color: var(--ink-2); }
+.ex.is-active .ex-n { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+/* dinlenme halkası: daha belirgin, sakin */
+.rest-ring { width: 64px; height: 64px; }
+.rest-time { font-size: 2.5rem; }
 /* haftalık özet (GÖREV 14) */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 button.wsum-card { appearance: none; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; display: grid; gap: 8px; touch-action: manipulation; }
@@ -2790,6 +2849,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       var total = totalSets(day, doc);
       h += '<p class="meta">' + day.ex.length + ' hareket · ' + total + ' set' + (day.extra ? ' · ' + day.extra : '') + '</p>' +
         '<div class="prog"><span class="track"><i class="fill" id="fill"></i></span><span id="plabel"></span></div></section>';
+      if (!doc.fin) { h += '<section class="focus" id="focus" aria-label="Şimdiki set"></section><p class="list-h">Tüm hareketler</p>'; }
       exList(day, doc).forEach(function (e, i) { h += exHTML(e, i, doc, i === 0); });
       h += '<input class="tin" id="sess-note" type="text" maxlength="200" autocomplete="off" aria-label="Seans notu" placeholder="Seans notu (ör. omuz hafif ağrıdı, enerji düşüktü)" value="' + esc(doc.note) + '">';
       h += doc.fin ? summaryHTML(doc, day) : '<button type="button" class="btn" data-act="finish">Antrenmanı bitir</button>';
@@ -2801,7 +2861,80 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       var effL = exList(day, doc);
       for (var i = 0; i < cards.length; i++) { updateCard(cards[i], effL[i], doc); }
       updateProgress(doc);
+      renderFocus();
     }
+  }
+  /* GÖREV 15: the one set to do now. It writes into the real set row and presses its ✓, so validation,
+     auto-fill, rest timer, records and swaps all run exactly as before. */
+  var focusErr = '';
+  function focusRow() {
+    if (!cur) { return null; }
+    var list = exList(PROGRAM[sel], cur);
+    for (var i = 0; i < list.length; i++) {
+      var arr = setsOf(cur, list[i]);
+      for (var j = 0; j < arr.length; j++) { if (!arr[j].d) { return { i: i, j: j, e: list[i], n: list.length, row: document.querySelector('#day .set[data-ex="' + list[i].id + '"][data-j="' + j + '"]') }; } }
+    }
+    return null;
+  }
+  function renderFocus() {
+    var el = document.getElementById('focus');
+    if (!el || !cur) { return; }
+    var f = focusRow(), cards = document.querySelectorAll('#day .ex');
+    for (var c = 0; c < cards.length; c++) { cards[c].classList.toggle('is-active', !!f && c === f.i); }
+    if (!f || !f.row) {
+      el.innerHTML = '<div class="fx-done"><b>Bütün setler tamam</b><p>Güzel iş. Seansı kaydetmek için bitir.</p><button type="button" class="btn go" data-act="finish">Antrenmanı bitir</button></div>';
+      return;
+    }
+    var e = f.e, last = lastFor(e.id, cur), sn = e.unit === 'sn';
+    var lastTxt = last ? e.parts.map(function (pn, p) {
+      var lw = lastVal(last, f.j, p, 'w'), lr = lastVal(last, f.j, p, 'r');
+      return (e.parts.length > 1 ? pn.split(' ')[0] + ' ' : '') + (lw !== null ? (e.bw ? '+' : '') + fmt(lw) + ' kg × ' : '') + (lr !== null ? fmt(lr) : '–');
+    }).join(' · ') : '';
+    var h = '<div class="fx-top"><span>Hareket ' + (f.i + 1) + ' / ' + f.n + '</span><span>Set ' + (f.j + 1) + ' / ' + setsOf(cur, e).length + '</span></div>' +
+      '<div class="fx-bar" aria-hidden="true"><i style="width:' + Math.round(f.i / f.n * 100) + '%"></i></div>' +
+      '<h2 class="fx-name">' + esc(e.name) + '</h2>' +
+      '<p class="fx-last">' + (lastTxt ? '<span>Geçen: <b>' + lastTxt + '</b></span>' : '<span>İlk kez</span>') + '<span>Hedef ' + (e.reps ? e.reps[0] + '–' + e.reps[1] + (sn ? ' sn' : ' tekrar') : 'maksimum tekrar') + '</span></p>';
+    e.parts.forEach(function (pn, p) {
+      if (e.parts.length > 1) { h += '<p class="fx-part">' + esc(pn) + '</p>'; }
+      h += '<div class="fx-steps">' + ['w', 'r'].map(function (k) {
+        var inp = f.row.querySelector('input[data-k="' + k + '"][data-p="' + p + '"]');
+        var v = inp ? inp.value : '', ph = !v && inp && inp.getAttribute('data-ph');
+        var lab = k === 'w' ? (e.bw ? 'Ek kilo' : 'Kilo') : (sn ? 'Saniye' : 'Tekrar');
+        return '<div class="fx-st"><span class="fx-l">' + lab + '</span><div class="fx-row">' +
+          '<button type="button" class="fx-b" data-act="fx-step" data-k="' + k + '" data-p="' + p + '" data-d="-1" aria-label="' + lab + ' azalt">−</button>' +
+          '<b class="fx-v' + (ph ? ' ph' : '') + '">' + (v || ph || '–') + '</b>' +
+          '<button type="button" class="fx-b" data-act="fx-step" data-k="' + k + '" data-p="' + p + '" data-d="1" aria-label="' + lab + ' artır">+</button></div>' +
+          '<span class="fx-u">' + (k === 'w' ? 'kg' : (sn ? 'sn' : 'tekrar')) + '</span></div>';
+      }).join('') + '</div>';
+    });
+    h += '<p class="fx-err" role="status">' + esc(focusErr) + '</p>' +
+      '<button type="button" class="fx-check" data-act="fx-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Seti tamamla</button>';
+    el.innerHTML = h;
+    focusErr = '';
+  }
+  function focusStep(b) {
+    var f = focusRow();
+    if (!f || !f.row) { return; }
+    var k = b.getAttribute('data-k'), p = b.getAttribute('data-p'), d = +b.getAttribute('data-d');
+    var inp = f.row.querySelector('input[data-k="' + k + '"][data-p="' + p + '"]');
+    if (!inp) { return; }
+    var base = num(inp.value);
+    if (base === null || isNaN(base)) { base = num(inp.getAttribute('data-ph') || ''); }
+    if (base === null || isNaN(base)) { base = 0; }
+    var stp = k === 'w' ? stepOf(f.e) : (f.e.unit === 'sn' ? 5 : 1);
+    var nv = Math.max(0, Math.round((base + d * stp) * 100) / 100);
+    inp.value = nv ? fmt(nv) : (k === 'w' ? '' : '');
+    inp.dispatchEvent(new Event('input', { bubbles: true }));
+    renderFocus();
+  }
+  function focusCheck() {
+    var f = focusRow();
+    if (!f || !f.row) { return; }
+    var chk = f.row.querySelector('.chk');
+    if (!chk) { return; }
+    toggleSet(chk);
+    if (!f.row.classList.contains('done')) { focusErr = 'Tekrar sayısını yaz ya da + ile seç.'; }
+    renderFocus();
   }
 
   var finishFresh = false;
@@ -3820,36 +3953,80 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     return '<details class="card terms" id="terms"' + (termsOpen ? ' open' : '') + '><summary>Terimler</summary><dl>' +
       TERMS.map(function (t) { return '<div class="term" id="term-' + t[0].toLowerCase().replace(/[^a-z]/g, '') + '"><dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd></div>'; }).join('') + '</dl></details>';
   }
+  /* GÖREV 15: weekly ring — seven arcs, trained days lit, today outlined */
+  function weekRingHTML() {
+    var cx = 46, cy = 46, r = 38, n = 7, gap = 9, h = '', names = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], lit = [];
+    function pt(a) { var rad = (a - 90) * Math.PI / 180; return (cx + r * Math.cos(rad)).toFixed(2) + ' ' + (cy + r * Math.sin(rad)).toFixed(2); }
+    for (var i = 0; i < n; i++) {
+      var d = addDays(weekStart, i), on = d <= today && trainedOn(d), a0 = i * 360 / n + gap / 2, a1 = (i + 1) * 360 / n - gap / 2;
+      if (on) { lit.push(names[i]); }
+      h += '<path class="wr-a' + (on ? ' on' : '') + (d === today ? ' now' : '') + (d > today ? ' fut' : '') + '" d="M ' + pt(a0) + ' A ' + r + ' ' + r + ' 0 0 1 ' + pt(a1) + '"/>';
+    }
+    var dn = weekDoneN(), tg = liftTarget();
+    return '<div class="wring wkc"><svg viewBox="0 0 92 92" aria-hidden="true">' + h + '</svg>' +
+      '<span class="wr-n" aria-hidden="true"><b>' + dn + '</b><small>/' + tg + '</small></span>' +
+      '<span class="vh">Bu hafta ' + dn + '/' + tg + ' seans' + (lit.length ? ', antrenman günleri: ' + lit.join(', ') : '') + '</span></div>';
+  }
+  /* the day's muscles on a small figure: primary in the day colour, secondary half-tone */
+  function miniMapHTML(day) {
+    var w = MUS_NAMES.map(function () { return 0; });
+    day.ex.forEach(function (e) { (MUS[e.id] || []).forEach(function (m) { if (m[1] > w[m[0]]) { w[m[0]] = m[1]; } }); });
+    var sx = profile.sex === 'k' ? 'f' : 'm';
+    function paint(svg) {
+      return svg.replace(/<g class="bm-m" data-m="([a-z]+)">/g, function (all, id) {
+        var i = BM[id], v = i === undefined ? 0 : w[i];
+        return '<g class="mm-m' + (v >= 1 ? ' hi' : (v > 0 ? ' mid' : '')) + '">';
+      }).replace(/id="bmc/g, 'id="mmc').replace(/url\(#bmc/g, 'url(#mmc');
+    }
+    return '<div class="t2-map" aria-hidden="true"><div>' + paint(figure(sx, 'front')) + '</div><div>' + paint(figure(sx, 'back')) + '</div></div>';
+  }
+  /* muscles worked in the last 48 hours (they are recovering today) */
+  function recoveringHTML() {
+    var w = {}, from = addDays(today, -1);
+    liveDocs().forEach(function (d) {
+      if (d.date < from || d.date > today) { return; }
+      var i = idxOfSid(d.s);
+      if (i < 0 || PROGRAM[i].type === 'rest') { return; }
+      exList(PROGRAM[i], d).forEach(function (e) {
+        if (!((d.sets[e.id] || []).some(function (x) { return x && x.d; }))) { return; }
+        (MUS[e.id] || []).forEach(function (m) { if (m[1] >= 1) { w[m[0]] = 1; } });
+      });
+    });
+    var names = Object.keys(w).map(Number).sort(function (a, b) { return a - b; }).map(function (i) { return MUS_NAMES[i]; });
+    if (!names.length) { return '<p class="today-m">Kasların dinlenmiş. İstersen 20–30 dakika tempolu yürüyüş ya da hafif esneme yap.</p>'; }
+    return '<div class="t2-rec"><span class="lbl">Toparlanan kaslar · son 48 saat</span><div class="gd-chips">' + names.map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>' +
+      '<p class="today-m">Bugün onları dinlendir. İstersen 20–30 dakika tempolu yürüyüş ya da hafif esneme yap.</p></div>';
+  }
   function landingHTML() {
     var day = PROGRAM[sel], doc = findDoc(day.sid), next = suggest();
     var doneToday = day.type !== 'rest' && doc.fin && doc.date === today && doneCount(doc, day) > 0;
     var weekDone = next < 0 && !doneToday && day.type !== 'rest' && !landPicked;
     var restDay = day.type === 'rest' || doneToday || weekDone;
-    var h = '<div class="land"><p class="greet">' + greeting() + '</p>' + alismaHTML();
+    var st0 = weekStreak();
+    var h = '<div class="land v2"><header class="lh"><div class="lh-t"><p class="greet">' + greeting() + '</p><p class="ldate">' + longDate(today) + '</p>' +
+      (st0 ? '<p class="lstreak">' + st0 + ' hafta üst üste</p>' : '') + '</div>' + weekRingHTML() + '</header>' + alismaHTML();
     if (!restDay) {
-      h += '<section class="today" data-type="' + day.type + '"><span class="lbl">Bugün</span><h1 class="today-t">' + titleCase(day.title) + '</h1>' +
-        '<p class="today-m">' + day.ex.length + ' hareket · ~' + sessionMinutes(day, doc) + ' dk</p></section>';
+      var started = !doc.fin && doneCount(doc, day) > 0;
+      h += '<section class="today today2" data-type="' + day.type + '"><div class="t2-head"><div class="t2-txt"><span class="lbl">Bugünün antrenmanı</span><h1 class="today-t">' + titleCase(day.title) + '</h1>' +
+        '<p class="today-m">' + day.ex.length + ' hareket · ~' + sessionMinutes(day, doc) + ' dk' + (started ? ' · ' + doneCount(doc, day) + '/' + totalSets(day, doc) + ' set yapıldı' : '') + '</p></div>' + miniMapHTML(day) + '</div>' +
+        '<button type="button" class="btn go t2-go" data-act="start">' + (started ? 'Devam et' : 'Antrenmana başla') + '</button></section>';
       h += readyHTML(day, doc);
+    } else if (doneToday) {
+      var st = docStats(doc, day);
+      h += '<section class="today today2" data-type="' + day.type + '"><span class="lbl">Bugün</span><h1 class="today-t">Bugün tamam</h1>' +
+        '<p class="today-m">' + titleCase(day.title) + (st.dur ? ' · ' + st.dur + ' dk' : '') + ' · ' + Math.round(st.vol).toLocaleString('tr-TR') + ' kg. Toparlanma başladı.</p>' + recoveringHTML() +
+        '<button type="button" class="btn go t2-go" data-act="fin-open">Özeti aç</button></section>';
     } else {
-      var title, sub;
-      if (doneToday) {
-        var st = docStats(doc, day);
-        title = 'Bugün tamam';
-        sub = titleCase(day.title) + (st.dur ? ' · ' + st.dur + ' dk' : '') + ' · ' + Math.round(st.vol).toLocaleString('tr-TR') + ' kg. Toparlanma başladı, kaslar bugün büyüyor.';
-      } else {
-        title = day.type === 'rest' ? titleCase(day.title) : 'Toparlanma günü';
-        sub = (day.type === 'rest' ? 'Toparlanma günü. ' : '') + 'Kaslar bugün büyüyor.';
-      }
-      h += '<section class="today" data-type="rest"><span class="lbl">Bugün</span><h1 class="today-t">' + title + '</h1><p class="today-m">' + sub + '</p></section>';
-      h += restCardHTML();
+      var cardio = day.sid === 'cardio' || day.kind === 'cardio';
+      h += '<section class="today today2" data-type="rest"><span class="lbl">Bugün</span><h1 class="today-t">' + (day.type === 'rest' && !weekDone ? (cardio ? titleCase(day.title) : 'Dinlenme günü') : 'Dinlenme günü') + '</h1>' +
+        (weekDone ? '<p class="today-m">Haftanın antrenmanları tamam. Kaslar bugün büyüyor.</p>' : '') + recoveringHTML() +
+        (cardio ? '<button type="button" class="btn go t2-go" data-act="start">Başla</button>' : '') + '</section>';
     }
     h += tipsCardHTML();
-    h += '<section class="card wkc">' + weekDotsHTML(false) + '</section>';
+    h += weekCardHTML();
+    var dd = daily[today];
+    h += bottleHTML(dd ? dd.water : 0, waterGoal(today));
     h += '<button type="button" class="mini land-more" data-act="land-grid" aria-expanded="' + landGrid + '">' + (landGrid ? 'Listeyi kapat' : 'Başka antrenman seç') + '</button>' + landGridHTML();
-    var go = '';
-    if (doneToday) { go = '<button type="button" class="btn go" data-act="fin-open">Özeti aç</button>'; }
-    else if (!restDay || day.sid === 'cardio' || day.kind === 'cardio') { go = '<button type="button" class="btn go" data-act="start">Başla</button>'; }
-    if (go) { h += '<div class="go-wrap">' + go + '</div>'; }
     return h + '</div>';
   }
   /* records broken in one session: same rule as the set card's Rekor tag (estimated 1RM beats every other session) */
@@ -4228,7 +4405,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       renderDay(); renderWeek(); revealNextSet(false); return;
     }
     var chk = ev.target.closest('.set .chk');
-    if (chk) { toggleSet(chk); return; }
+    if (chk) { toggleSet(chk); renderFocus(); return; }
     var b = ev.target.closest('[data-act]');
     if (!b) { return; }
     var act = b.getAttribute('data-act');
@@ -4268,9 +4445,11 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     else if (act === 'acct-out') { sbLogout(); acctPw = false; render(); toast('Çıkış yaptın. Kayıtların bu cihazda duruyor.'); }
     else if (act === 'acct-del') { acctDelete(); }
     else if (act === 'acct-snaps') { acctSnaps(); }
-    else if (act === 'sum-open') { sumOpen = true; sumWeek = 'this'; render(); window.scrollTo(0, 0); }
+    else if (act === 'sum-open') { sumOpen = true; sumWeek = 'this'; if (tab !== 'gecmis') { histView = 'ilerleme'; goTab('gecmis', true); } else { render(); } window.scrollTo(0, 0); }
     else if (act === 'sum-close') { sumOpen = false; render(); window.scrollTo(0, 0); }
     else if (act === 'sum-week') { if (sumWeek === b.getAttribute('data-v')) { return; } sumWeek = b.getAttribute('data-v'); render(); }
+    else if (act === 'fx-step') { focusStep(b); }
+    else if (act === 'fx-check') { focusCheck(); }
     else if (act === 'al-off') { profile.plan.alisma = 'off'; touchProfile(); render(); }
     else if (act === 'tips-off') { profile.firstTips = true; touchProfile(); render(); }
     else if (act === 'term-rir') {
@@ -4457,6 +4636,12 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   /* keep the next unfinished set in view, above the tab bar and the rest bar */
   function revealNextSet(smooth) {
     var go = function () {
+      var fo = document.getElementById('focus');
+      if (fo && fo.firstChild) {
+        var fr = fo.getBoundingClientRect();
+        if (fr.top < 0 || fr.top > window.innerHeight * 0.45) { window.scrollTo({ top: Math.max(0, window.scrollY + fr.top - 12), behavior: 'auto' }); }
+        return;
+      }
       var row = document.querySelector('#day .set:not(.done)');
       if (!row) { return; }
       var r = row.getBoundingClientRect();
