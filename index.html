@@ -651,6 +651,10 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .ob-day b { font-weight: 700; }
 .ob-foot { position: sticky; bottom: 0; padding-bottom: 4px; background: var(--bg); }
 .ob-foot .btn { transition: transform .1s ease-out; }
+/* karşılamada giriş (GÖREV 13b) */
+.ob-have { display: flex; justify-content: center; padding: 4px 0 2px; }
+.ob-link { appearance: none; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; touch-action: manipulation; }
+.ob .acct-form .fld input { min-height: 3.5rem; font-size: 1.1rem; }
 /* hesap (GÖREV 13) */
 .acct-lead { margin: 0; line-height: 1.45; }
 .acct-form { display: grid; gap: 10px; }
@@ -1679,22 +1683,40 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   }
 
   /* ---- one round: copy, pull, push ---- */
-  function applyRow(r, changed, remote) {
+  /* A device with nothing of its own yet: no done set or cardio, and no daily entry beyond the single weight the
+     welcome screen writes. On the account's first sync such a device takes the cloud profile whatever its u. */
+  function localIsFresh() {
+    var real = liveDocs().some(function (d) {
+      return (d.cardio && d.cardio.d) || Object.keys(d.sets || {}).some(function (id) { return (d.sets[id] || []).some(function (x) { return x && x.d; }); });
+    });
+    if (real) { return false; }
+    var bwDays = 0;
+    var keys = Object.keys(daily).filter(function (k) { return daily[k].u > 0; });
+    for (var i = 0; i < keys.length; i++) {
+      var x = daily[keys[i]];
+      if (x.water || x.prot || x.waist || x.sleep || x.steps || Object.keys(x.s || {}).length || (x.meals && x.meals.length)) { return false; }
+      if (x.bw) { bwDays++; }
+    }
+    return bwDays <= 1;
+  }
+  function applyRow(r, changed, remote, freshProfile) {
     var kind = KIND_BACK[r.kind];
     if (!kind || r.deleted || !r.doc || typeof r.doc !== 'object') { return; }
     var key = kind === 'p' ? 'main' : String(r.doc_key), id = kind + ':' + key, ru = +r.u || 0;
     remote[id] = ru;
     var local = dataFor(kind, key), lu = local ? (+local.u || 0) : 0;
-    if (ru > lu) {
+    var force = kind === 'p' && freshProfile;
+    if (ru > lu || force) {
       if (kind === 'w') { var n = normalize(r.doc); if (keyOf(n.date, n.s) !== key) { return; } n.u = ru; log[key] = n; }
       else if (kind === 'd') { var nd = normDaily(r.doc); if (nd.date !== key) { return; } nd.u = ru; daily[key] = nd; }
       else { profile = normProfile(r.doc); profile.u = ru; if (r.doc.sex === 'e' || r.doc.sex === 'k') { sexKnown = true; } }
       changed[kind] = true;
-      if (sync.dirty[id] !== undefined && sync.dirty[id] <= ru) { delete sync.dirty[id]; }
+      if (sync.dirty[id] !== undefined && (force || sync.dirty[id] <= ru)) { delete sync.dirty[id]; }
     } else if (lu > ru) { sync.dirty[id] = lu; }
   }
   function pull(changed) {
     var first = !sync.first, since = '', remote = {}, maxTs = sync.cursor;
+    var freshProfile = first && localIsFresh();
     if (!first && sync.cursor) { since = new Date(Date.parse(sync.cursor) - 10000).toISOString(); }
     function page(off) {
       var q = '/rest/v1/user_docs?select=kind,doc_key,doc,u,server_ts,deleted&order=server_ts.asc,kind.asc,doc_key.asc&limit=500&offset=' + off +
@@ -1702,7 +1724,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       return authed(q).then(function (rows) {
         rows = Array.isArray(rows) ? rows : [];
         rows.forEach(function (r) {
-          applyRow(r, changed, remote);
+          applyRow(r, changed, remote, freshProfile);
           if (r.server_ts && (!maxTs || Date.parse(r.server_ts) > Date.parse(maxTs))) { maxTs = r.server_ts; }
         });
         if (rows.length === 500) { return page(off + 500); }
@@ -1840,11 +1862,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     if (!auth) {
       h += '<p class="acct-lead">Giriş yaparsan kayıtların telefonunla bilgisayarın arasında eşitlenir. Uygulama internetsiz de aynen çalışır.</p>' +
         (sessionEnded ? '<p class="acct-msg" role="status">Oturum süresi doldu, tekrar giriş yap. Kayıtların bu cihazda duruyor.</p>' : '') +
-        '<form class="acct-form" id="acct-form" novalidate>' +
-        '<label class="fld"><input id="acct-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="E-posta" aria-label="E-posta"></label>' +
-        '<label class="fld"><input id="acct-pass" type="password" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre"></label>' +
-        '<p class="acct-err" id="acct-err" role="status"></p>' +
-        '<button type="submit" class="btn" id="acct-go">Giriş yap</button></form>' +
+        loginFormHTML('acct', 'acct-form', '<button type="submit" class="btn" id="acct-go">Giriş yap</button>') +
         '<p class="muted">Hesap açma kapalı; hesabını sana verilen e-posta ile kullan.</p>';
     } else {
       h += '<div class="acct-who"><b>' + esc(auth.email) + '</b><p class="acct-status" id="acct-status" data-s="' + syncState + '" role="status">' + esc(syncText()) + '</p></div>' +
@@ -1867,8 +1885,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       '<p>Silme: “Hesabımı ve bulut verilerimi sil” buluttakilerin hepsini siler, bu cihazdakiler kalır.</p></div></section>';
     return h;
   }
-  function acctLogin() {
-    var em = document.getElementById('acct-email'), pw = document.getElementById('acct-pass'), er = document.getElementById('acct-err'), go = document.getElementById('acct-go');
+  /* one sign-in for both forms: ids <prefix>-email, -pass, -err, -go */
+  function doLogin(px, onOk) {
+    var em = document.getElementById(px + '-email'), pw = document.getElementById(px + '-pass'), er = document.getElementById(px + '-err'), go = document.getElementById(px + '-go');
     var e = (em.value || '').trim(), p2 = pw.value || '';
     if (!e || !p2) { er.textContent = 'E-posta ve şifreni yaz.'; (e ? pw : em).focus(); return; }
     if (navigator.onLine === false) { er.textContent = 'İnternet yok. Bağlanınca tekrar dene.'; return; }
@@ -1876,12 +1895,18 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     sbLogin(e, p2).then(function () {
       pw.value = '';
       if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
-      render();
-      toast('Giriş yaptın. Kayıtların eşitleniyor.');
+      onOk();
     }, function (x) {
       go.disabled = false; go.textContent = 'Giriş yap';
       er.textContent = x && x.status === 400 ? 'E-posta veya şifre yanlış.' : (x && x.status ? 'Giriş yapılamadı, biraz sonra tekrar dene.' : 'Bağlantı kurulamadı. İnternetini kontrol et.');
     });
+  }
+  function acctLogin() { doLogin('acct', function () { render(); toast('Giriş yaptın. Kayıtların eşitleniyor.'); }); }
+  function loginFormHTML(px, formId, cta) {
+    return '<form class="acct-form" id="' + formId + '" novalidate>' +
+      '<label class="fld"><input id="' + px + '-email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="E-posta" aria-label="E-posta"></label>' +
+      '<label class="fld"><input id="' + px + '-pass" type="password" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre"></label>' +
+      '<p class="acct-err" id="' + px + '-err" role="status"></p>' + cta + '</form>';
   }
   function acctSavePw() {
     var i = document.getElementById('acct-newpw'), er = document.getElementById('acct-err'), v = i.value || '';
@@ -4382,6 +4407,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       obEl.setAttribute('aria-label', mode === 'first' ? 'Programını kur' : 'Programı yeniden kur');
       obEl.addEventListener('click', obClick);
       obEl.addEventListener('input', obInput);
+      obEl.addEventListener('submit', function (ev) { if (ev.target.id === 'ob-login-form') { ev.preventDefault(); doLogin('ob', obAfterLogin); } });
       document.body.appendChild(obEl);
       document.documentElement.classList.add('ob-open');
       try { history.pushState({ ob: 1 }, ''); } catch (e) {}
@@ -4400,6 +4426,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   /* back key: one step back; on the first question of a re-setup it closes, on the first setup it stays */
   window.addEventListener('popstate', function () {
     if (!ob) { return; }
+    if (ob.login) { ob.login = false; obRender(true); try { history.pushState({ ob: 1 }, ''); } catch (e) {} return; }
     if (ob.step > 0) { obGo(ob.step - 1); }
     else if (ob.mode === 'redo') { var el = obEl; obEl = null; ob = null; if (el) { el.remove(); } document.documentElement.classList.remove('ob-open'); obSave(); return; }
     try { history.pushState({ ob: 1 }, ''); } catch (e) {}
@@ -4481,14 +4508,38 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     var s = ob.step;
     var dots = '';
     for (var i = 0; i < OB_STEPS; i++) { dots += '<i class="' + (i < s ? 'done' : (i === s ? 'cur' : '')) + '"></i>'; }
+    if (ob.login) { obLoginRender(anim); return; }
     var back = s > 0 || ob.mode === 'redo';
     obEl.innerHTML = '<div class="ob-in' + (anim ? ' ob-fade' : '') + '"><div class="ob-top">' +
       (back ? '<button type="button" class="ob-back" data-ob="back" aria-label="' + (s > 0 ? 'Önceki adım' : 'Kapat') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' : '<span class="ob-back" aria-hidden="true"></span>') +
       (s < OB_STEPS ? '<div class="ob-dots" role="img" aria-label="Adım ' + (s + 1) + ' / ' + OB_STEPS + '">' + dots + '</div><span class="ob-n">' + (s + 1) + ' / ' + OB_STEPS + '</span>' : '<span></span><span></span>') +
-      '</div><div class="ob-body">' + obStepHTML() + '</div></div>';
+      '</div><div class="ob-body">' + obStepHTML() + '</div>' +
+      (ob.mode === 'first' && !auth ? '<div class="ob-have"><button type="button" class="ob-link" data-ob="login">Zaten hesabım var, giriş yap</button></div>' : '') +
+      '</div>';
     obEl.scrollTop = 0;
     var q = obEl.querySelector('.ob-q, .ob-h1');
     if (q && anim) { try { q.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  /* sign-in inside the welcome screen: same form as Vücut > Hesap; after the first sync the screen closes */
+  function obLoginRender(anim) {
+    obEl.innerHTML = '<div class="ob-in' + (anim ? ' ob-fade' : '') + '"><div class="ob-top">' +
+      '<button type="button" class="ob-back" data-ob="back" aria-label="Karşılamaya dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span></span><span></span></div>' +
+      '<div class="ob-body"><h1 class="ob-q" tabindex="-1">Hesabınla giriş yap</h1>' +
+      '<p class="ob-sub">Kayıtların ve programın bu cihaza gelir; karşılama adımlarını doldurman gerekmez.</p>' +
+      loginFormHTML('ob', 'ob-login-form', '<div class="ob-foot"><button type="submit" class="btn go" id="ob-go">Giriş yap</button></div>') +
+      '<p class="ob-sub">Hesap açma kapalı; hesabını sana verilen e-posta ile kullan.</p></div></div>';
+    obEl.scrollTop = 0;
+    var q = obEl.querySelector('.ob-q');
+    if (q && anim) { try { q.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function obAfterLogin() {
+    var synced = !!sync.lastOk;
+    obClose(true);
+    try { if (history.state && history.state.ob) { history.replaceState(null, '', '#antrenman'); } } catch (e) {}
+    tab = 'antrenman';
+    reloadProgram();
+    window.scrollTo(0, 0);
+    toast(synced ? 'Giriş yaptın. Kayıtların bu cihaza geldi.' : 'Giriş yaptın. Kayıtlar internet gelince eşitlenecek.');
   }
   function obInput(ev) {
     var t = ev.target, v = num(t.value), err = '';
@@ -4504,7 +4555,8 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     var b = ev.target.closest('[data-ob]');
     if (!b || !ob) { return; }
     var a = b.getAttribute('data-ob'), v = b.getAttribute('data-v');
-    if (a === 'back') { if (ob.step > 0) { obGo(ob.step - 1); } else { obClose(false); } return; }
+    if (a === 'back') { if (ob.login) { ob.login = false; obRender(true); return; } if (ob.step > 0) { obGo(ob.step - 1); } else { obClose(false); } return; }
+    if (a === 'login') { ob.login = true; obRender(true); return; }
     if (a === 'next') { if (obBodyOk()) { obGo(1); } return; }
     if (a === 'cancel') { obClose(false); return; }
     if (a === 'done') { obFinish(); return; }
