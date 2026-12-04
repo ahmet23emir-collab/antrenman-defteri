@@ -148,7 +148,7 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 .prog { display: flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .track { position: relative; flex: 1; height: 8px; border-radius: 99px; overflow: hidden; }
 .track::before { content: ""; position: absolute; inset: 0; background: var(--surface-2); }
-.fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--day); border-radius: 99px; transition: width .25s; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; transform: scaleX(0); transform-origin: left center; background: var(--day); border-radius: 99px; transition: transform 450ms var(--e-out); }
 
 /* coach tip */
 .tip { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 4px; }
@@ -709,6 +709,24 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .wc-n { overflow: hidden; }
 .wc-ico { overflow: visible; }
 .wc-ico, .wc-ok { transform-origin: center; }
+/* GÖREV 16: anlar */
+.set.row-flash::after, .focus.focus-flash::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--done); pointer-events: none; animation: m-flash 420ms var(--e-out); }
+.focus { position: relative; }
+@keyframes m-flash { 0% { opacity: 0; } 30% { opacity: .26; } 100% { opacity: 0; } }
+.badge-pop { animation: m-pop 420ms var(--e-spring); }
+@keyframes m-pop { from { transform: scale(.5); } }
+.set.rec-glow, .focus.rec-glow { overflow: hidden; }
+.set.rec-glow::before, .focus.rec-glow::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  background: linear-gradient(105deg, transparent 25%, color-mix(in srgb, var(--gold) 55%, transparent) 50%, transparent 75%); animation: m-sheen 600ms var(--e-out); }
+@keyframes m-sheen { from { transform: translateX(-100%); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+#edge-glow { position: fixed; inset: 0; z-index: 25; pointer-events: none; opacity: 0;
+  box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 44px color-mix(in srgb, var(--accent) 55%, transparent); }
+.fin2.fresh .fin2-rec li { animation: m-rise 320ms var(--e-out) both; animation-delay: calc(420ms + var(--i, 0) * 120ms); }
+@keyframes m-rise { from { transform: translateY(10px); opacity: 0; } }
+.wsum.enter .wsum-m .bar2 i { transform-origin: left center; animation: m-grow 480ms var(--e-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
+@keyframes m-grow { from { transform: scaleX(0); } }
+.snd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.fx-bar i { width: 100%; transform-origin: left center; }
 /* GÖREV 15: antrenman, tek odak */
 .focus { display: grid; gap: 12px; padding: 18px 16px 16px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
 .focus:empty { display: none; }
@@ -764,7 +782,7 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .fin2-coach { margin: 0; font-size: 1.1rem; line-height: 1.45; }
 .fin2-foot { margin-top: auto; position: sticky; bottom: 0; padding-top: 6px; background: var(--bg); }
 /* the one finish moment: light rises, check mark draws, title settles */
-.fin2.fresh .fin2-glow { animation: fin-glow 1.1s ease-out both; }
+.fin2.fresh .fin2-glow { animation: fin-glow .6s ease-out both; }
 .fin2.fresh .fin2-check path { animation: fin-draw .5s ease-out .25s both; }
 .fin2.fresh .fin2-check { animation: fin-pop .45s cubic-bezier(.2,1.3,.4,1) both; }
 .fin2.fresh .fin-t { animation: fin-rise .45s ease-out .2s both; }
@@ -773,8 +791,8 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 @keyframes fin-pop { from { transform: scale(.4); opacity: 0; } }
 @keyframes fin-rise { from { transform: translateY(10px); opacity: 0; } }
 /* a record: one short gold glow */
-.rec-glow { animation: rec-glow .6s ease-out; }
-@keyframes rec-glow { 0% { box-shadow: 0 0 0 0 transparent; } 25% { box-shadow: 0 0 0 2px var(--gold), 0 0 26px 4px color-mix(in srgb, var(--gold) 40%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+
 /* haftalık özet (GÖREV 14) */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 button.wsum-card { appearance: none; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; display: grid; gap: 8px; touch-action: manipulation; }
@@ -888,7 +906,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .gd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-chips span { padding: 6px 10px; border-radius: 10px; background: var(--surface-2); font-size: .85rem; }
 .gd-gen { color: var(--ink-2); font-size: .85rem; opacity: .85; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .wb-bubble, .wb-burst, .wb-ring, .medal-pop .spark { display: none !important; } .medal-pop.play svg.md { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .wb-bubble, .wb-burst, .wb-ring, .medal-pop .spark { display: none !important; } .medal-pop.play svg.md { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -2514,6 +2532,34 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       })(t0);
     }, delay || 0);
   }
+  /* adds a class for one CSS moment, then removes it */
+  function flashEl(el, cls, ms) {
+    if (!el) { return; }
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, ms + 40);
+  }
+  /* a very short, quiet click for a done set (iPhone gives no haptic here). The audio session is 'ambient',
+     so the silent switch mutes it; it can be turned off in Vücut. Device setting, not user data. */
+  var UI_KEY = 'antrenman-defteri-ui-v1';
+  var uiPrefs = (function () { var o = readLS(UI_KEY) || {}; return { tick: o.tick !== false }; })();
+  function tickSound() {
+    if (!uiPrefs.tick) { return; }
+    try {
+      primeAudio();
+      if (!audioCtx || audioCtx.state !== 'running') { return; }
+      var t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.03);
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.05);
+    } catch (e) {}
+  }
+  /* rest over: a short lime light around the screen edge */
+  function edgeGlow() {
+    if (!motionOK()) { return; }
+    var g = document.getElementById('edge-glow');
+    if (!g) { g = document.createElement('div'); g.id = 'edge-glow'; g.setAttribute('aria-hidden', 'true'); document.body.appendChild(g); }
+    g.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' });
+  }
   /* app open: Bugün comes in piece by piece, the weekly ring fills and its number counts up */
   function bootMotion() {
     var land = document.querySelector('#view .land.v2');
@@ -2907,7 +2953,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     var fill = document.getElementById('fill'), lab = document.getElementById('plabel');
     if (!fill) { return; }
     var done = doneCount(doc, day);
-    fill.style.width = (total ? Math.round(done / total * 100) : 0) + '%';
+    fill.style.transform = 'scaleX(' + (total ? (done / total).toFixed(3) : 0) + ')';
     lab.textContent = done + ' / ' + total + ' set';
   }
 
@@ -2971,7 +3017,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   }
   /* GÖREV 15: the one set to do now. It writes into the real set row and presses its ✓, so validation,
      auto-fill, rest timer, records and swaps all run exactly as before. */
-  var focusErr = '';
+  var focusErr = '', focusLast = null;
   function focusRow() {
     if (!cur) { return null; }
     var list = exList(PROGRAM[sel], cur);
@@ -2996,7 +3042,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       return (e.parts.length > 1 ? pn.split(' ')[0] + ' ' : '') + (lw !== null ? (e.bw ? '+' : '') + fmt(lw) + ' kg × ' : '') + (lr !== null ? fmt(lr) : '–');
     }).join(' · ') : '';
     var h = '<div class="fx-top"><span>Hareket ' + (f.i + 1) + ' / ' + f.n + '</span><span>Set ' + (f.j + 1) + ' / ' + setsOf(cur, e).length + '</span></div>' +
-      '<div class="fx-bar" aria-hidden="true"><i style="width:' + Math.round(f.i / f.n * 100) + '%"></i></div>' +
+      '<div class="fx-bar" aria-hidden="true"><i style="transform:scaleX(' + (f.i / f.n).toFixed(3) + ')"></i></div>' +
       '<h2 class="fx-name">' + esc(e.name) + '</h2>' +
       '<p class="fx-last">' + (lastTxt ? '<span>Geçen: <b>' + lastTxt + '</b></span>' : '<span>İlk kez</span>') + '<span>Hedef ' + (e.reps ? e.reps[0] + '–' + e.reps[1] + (sn ? ' sn' : ' tekrar') : 'maksimum tekrar') + '</span></p>';
     e.parts.forEach(function (pn, p) {
@@ -3014,8 +3060,17 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     });
     h += '<p class="fx-err" role="status">' + esc(focusErr) + '</p>' +
       '<button type="button" class="fx-check" data-act="fx-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Seti tamamla</button>';
+    var prevF = focusLast;
     el.innerHTML = h;
     focusErr = '';
+    focusLast = { i: f.i, j: f.j, p: f.i / f.n };
+    if (prevF && motionOK()) {
+      var bar = el.querySelector('.fx-bar i');
+      if (bar && prevF.p !== focusLast.p) { bar.animate([{ transform: 'scaleX(' + prevF.p.toFixed(3) + ')' }, { transform: 'scaleX(' + focusLast.p.toFixed(3) + ')' }], { duration: 450, easing: M_OUT }); }
+      if (prevF.i !== f.i) {
+        Array.prototype.forEach.call(el.children, function (c, n) { c.animate([{ transform: 'translateX(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: n * 25, easing: M_OUT, fill: 'backwards' }); });
+      }
+    }
   }
   function focusStep(b) {
     var f = focusRow();
@@ -3040,6 +3095,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     if (!chk) { return; }
     toggleSet(chk);
     if (!f.row.classList.contains('done')) { focusErr = 'Tekrar sayısını yaz ya da + ile seç.'; }
+    else if (motionOK()) { flashEl(document.getElementById('focus'), 'focus-flash', 420); }
     renderFocus();
   }
 
@@ -3242,6 +3298,8 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       '<label class="lbl" for="protk">Protein katsayısı</label><select class="sel" id="protk">' +
       [1.6, 1.8, 2, 2.2].map(function (k) { return '<option value="' + k + '"' + (profile.protK === k ? ' selected' : '') + '>' + fmt(k) + ' g / kg' + (k === 1.6 ? ' · koruma' : k === 1.8 ? ' · önerilen' : k === 2.2 ? ' · yağ yakarken' : '') + '</option>'; }).join('') +
       '</select></section>';
+    h += '<section class="card"><span class="lbl">Ses</span><div class="snd-row"><p class="muted">Set işaretlerken kısa bir tık sesi. Telefon sessizdeyse çalmaz.</p>' +
+      '<button type="button" class="btn ghost sm" data-act="tick-toggle" aria-pressed="' + uiPrefs.tick + '">' + (uiPrefs.tick ? 'Açık' : 'Kapalı') + '</button></div></section>';
     h += '<section class="card"><span class="lbl">Titreşim</span><p class="muted">iPhone’da iOS 18 ve sonrası gerekir; Ayarlar › Ses ve Dokunuş › Sistem Dokunuşları açık olmalı.</p><button type="button" class="btn ghost sm" data-act="haptic-test">Titreşimi dene</button></section>';
     h += programCardHTML();
     h += termsHTML();
@@ -3792,9 +3850,11 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       '<span class="wsum-line">' + esc(sm.coach.line) + '</span>' +
       '<span class="wsum-open">Haftalık özeti aç</span></button>';
   }
+  var sumAnim = false;
   function summaryHTML() {
     var from = sumWeek === 'last' ? addDays(weekStart, -7) : weekStart, sm = weekSummary(from);
-    var h = '<div class="wsum">';
+    var h = '<div class="wsum' + (sumAnim ? ' enter' : '') + '">';
+    sumAnim = false;
     h += '<div class="wsum-top"><button type="button" class="btn ghost sm wsum-back" data-act="sum-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>İlerleme</button>' +
       '<div class="seg sm" role="group" aria-label="Hafta">' + [['this', 'Bu hafta'], ['last', 'Geçen hafta']].map(function (o) { return '<button type="button" data-act="sum-week" data-v="' + o[0] + '" aria-pressed="' + (sumWeek === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
     h += '<header class="wsum-head"><h2>Haftalık özet</h2><p>' + rangeText(sm) + '</p></header>';
@@ -3812,7 +3872,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       var st = { iyi: 'hedefte', eksik: 'eksik', fazla: 'fazla', suruyor: 'sürüyor' };
       h += '<section class="card"><span class="lbl">Kas grubu · yapılan / programdaki set</span>' + sm.muscles.map(function (m) {
         var pct = Math.round(m.pct * 100);
-        return '<div class="mrow wsum-m" style="--c:var(--' + (MUS_GRP[m.i] || 'rest') + ')"><span>' + m.name + '</span><div class="bar2"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
+        return '<div class="mrow wsum-m" style="--c:var(--' + (MUS_GRP[m.i] || 'rest') + ');--i:' + m.i + '"><span>' + m.name + '</span><div class="bar2"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
           '<em>' + halfSet(m.done) + ' / ' + halfSet(m.plan) + ' · %' + pct + ' <b class="ms ' + m.status + '">' + st[m.status] + '</b></em></div>';
       }).join('') + '</section>';
     }
@@ -4201,21 +4261,27 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       '<section class="fin2-hero" id="fin-card"><span class="fin2-glow" aria-hidden="true"></span>' +
       '<svg class="fin2-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg>' +
       '<span class="lbl">' + titleCase(day.title) + ' · ' + longDate(doc.date) + '</span><h1 class="fin-t">Antrenman tamam</h1></section>' +
-      '<div class="fin2-stats"><div><b>' + (st.dur ? st.dur : '–') + '</b><span>dakika</span></div><div><b>' + Math.round(st.vol).toLocaleString('tr-TR') + '</b><span>kg hacim</span></div><div><b>' + st.sets + '</b><span>set</span></div></div>' + diff;
-    if (recs.length) { h += '<section class="fin2-rec"><span class="lbl">Kırılan rekorlar</span><ul>' + recs.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></section>'; }
+      '<div class="fin2-stats"><div><b' + (st.dur ? ' data-to="' + st.dur + '"' : '') + '>' + (st.dur ? st.dur : '–') + '</b><span>dakika</span></div><div><b data-to="' + Math.round(st.vol) + '">' + Math.round(st.vol).toLocaleString('tr-TR') + '</b><span>kg hacim</span></div><div><b data-to="' + st.sets + '">' + st.sets + '</b><span>set</span></div></div>' + diff;
+    if (recs.length) { h += '<section class="fin2-rec"><span class="lbl">Kırılan rekorlar</span><ul>' + recs.map(function (r, i) { return '<li style="--i:' + i + '">' + r + '</li>'; }).join('') + '</ul></section>'; }
     h += '<p class="fin2-coach">' + coach + '</p>';
     h += '<section class="card wkc">' + weekDotsHTML(fresh) + '</section>';
     return h + '<div class="fin2-foot"><button type="button" class="btn go" data-act="fin-close">' + (fresh ? 'Kaydet ve bitir' : 'Kapat') + '</button></div></div></div>';
   }
   /* the finish moment is the screen's own light and check mark (CSS, once); nothing under reduced motion */
-  function finishBurst() {}
+  function finishBurst() {
+    var bs = document.querySelectorAll('.fin2.fresh .fin2-stats b[data-to]');
+    Array.prototype.forEach.call(bs, function (b, i) {
+      countUp(b, +b.getAttribute('data-to'), 520, 180 + i * 140, function (v) { return Math.round(v).toLocaleString('tr-TR'); });
+    });
+  }
   /* a record: a short gold glow on the set row and on the focus panel, no pop-up */
   function recordGlow(row) {
     if (wbReduce()) { return; }
-    [row, document.getElementById('focus')].forEach(function (el) {
-      if (!el) { return; }
-      el.classList.remove('rec-glow'); void el.offsetWidth; el.classList.add('rec-glow');
-      setTimeout(function () { el.classList.remove('rec-glow'); }, 1300);
+    [row, document.getElementById('focus')].forEach(function (el) { flashEl(el, 'rec-glow', 600); });
+    var tag = row && row.querySelector('.pr');
+    if (tag) { tag.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: M_OUT }); }
+    Array.prototype.forEach.call(row ? row.querySelectorAll('.fld input') : [], function (inp) {
+      inp.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: 360, easing: M_SPRING });
     });
   }
 
@@ -4579,9 +4645,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     else if (act === 'acct-out') { sbLogout(); acctPw = false; render(); toast('Çıkış yaptın. Kayıtların bu cihazda duruyor.'); }
     else if (act === 'acct-del') { acctDelete(); }
     else if (act === 'acct-snaps') { acctSnaps(); }
-    else if (act === 'sum-open') { sumOpen = true; sumWeek = 'this'; if (tab !== 'gecmis') { histView = 'ilerleme'; goTab('gecmis', true); } else { render(); } window.scrollTo(0, 0); }
+    else if (act === 'sum-open') { sumOpen = true; sumWeek = 'this'; sumAnim = true; if (tab !== 'gecmis') { histView = 'ilerleme'; goTab('gecmis', true); } else { render(); } window.scrollTo(0, 0); }
     else if (act === 'sum-close') { sumOpen = false; render(); window.scrollTo(0, 0); }
-    else if (act === 'sum-week') { if (sumWeek === b.getAttribute('data-v')) { return; } sumWeek = b.getAttribute('data-v'); render(); }
+    else if (act === 'sum-week') { if (sumWeek === b.getAttribute('data-v')) { return; } sumWeek = b.getAttribute('data-v'); sumAnim = true; render(); }
     else if (act === 'fx-step') { focusStep(b); }
     else if (act === 'fx-check') { focusCheck(); }
     else if (act === 'al-off') { profile.plan.alisma = 'off'; touchProfile(); render(); }
@@ -4593,6 +4659,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     else if (act === 'prog-use') { var pv2 = b.getAttribute('data-v'); if (pv2 !== profile.activeProgram) { setActiveProgram(pv2); toast(pv2 === 'auto' ? 'Otomatik program etkin.' : 'Benim programım etkin.'); } }
     else if (act === 'prog-redo') { obOpen('redo'); }
     else if (act === 'fin-close') { todayMode = null; render(); window.scrollTo(0, 0); }
+    else if (act === 'tick-toggle') { uiPrefs.tick = !uiPrefs.tick; writeLS(UI_KEY, uiPrefs); if (uiPrefs.tick) { tickSound(); } render(); }
     else if (act === 'haptic-test') {
       haptic([30, 90, 30]);
       if (!navigator.vibrate) { toast('İki tık gönderildi. Hissetmediysen telefonun dokunuş ayarına bak.'); }
@@ -4729,6 +4796,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       }
       if (badInp) { toast(badMsg, true); touch(cur); return; }
       haptic(30); /* first thing after validation: still inside the tap, nothing rendered yet */
+      tickSound();
       for (var cp = 0; cp < e.parts.length; cp++) { if (s.w[cp] !== null) { carryWeight(e, j, cp, null, s.w[cp]); } }
       if (!cur.t0) { cur.t0 = Date.now(); }
     }
@@ -4742,6 +4810,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     if (on) {
       startRest(e.rest); keepAwake();
       btn.classList.remove('go'); void btn.offsetWidth; btn.classList.add('go');
+      if (motionOK()) { flashEl(set, 'row-flash', 420); if (card.classList.contains('done')) { flashEl(card.querySelector('.ex-n'), 'badge-pop', 420); } }
       var pr = set.querySelector('.pr');
       /* one tick for a set, a double tick when it is also a record */
       if (pr && !pr.hidden) { setTimeout(function () { haptic(30); }, 90); recordGlow(set); }
@@ -4901,7 +4970,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     var left = Math.ceil((restEnd - Date.now()) / 1000);
     if (left <= 0) { endRest(); return; }
     restTime.textContent = mmss(left);
-    rrWrap.classList.toggle('pulse', left <= 10);
+    rrWrap.classList.toggle('pulse', left <= 3);
     if (wbReduce() && restTotal) { rrArc.style.strokeDashoffset = (RR_C * (1 - Math.max(0, restEnd - Date.now()) / restTotal)).toFixed(2); }
   }
   function startRest(sec) {
@@ -4925,6 +4994,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     rrWrap.classList.remove('pulse');
     restEl.classList.add('end');
     beep();
+    edgeGlow();
     var tok = restToken;
     setTimeout(function () { if (tok === restToken) { restEl.hidden = true; setRestH(); } }, 6000);
   }

@@ -100,6 +100,20 @@
       return done();
     }
     if (ph === 'summary') {
+      /* a second finished session this week, so the summary shows its muscle bars (not the low-data view) */
+      $('.tb[data-tab="gecmis"]').click(); await wait(200); $('.tb[data-tab="antrenman"]').click(); await wait(300);
+      var g = $('[data-act="land-grid"]'); if (g) { g.click(); await wait(150); }
+      var other = $$('.land .wk').filter(function (w) { return !w.classList.contains('st-done'); })[0];
+      if (other) { other.click(); await wait(150); }
+      var s3 = $('[data-act="start"]'); if (s3) { s3.click(); await wait(300); }
+      $$('#day .set:not(.done)').forEach(function (r) {
+        $$('input[data-k="r"]', r).forEach(function (i) { if (!i.value) { i.value = '8'; i.dispatchEvent(new Event('input', { bubbles: true })); } });
+        $('.chk', r).click();
+      });
+      await wait(200); var sk3 = $('#rest-skip'); if (sk3) { sk3.click(); }
+      var fb = $('#focus [data-act="finish"]') || $('[data-act="finish"]'); if (fb) { fb.click(); await wait(200); }
+      var y2 = $('[data-sheet="ok"]'); if (y2) { y2.click(); await wait(200); }
+      var fc = $('[data-act="fin-close"]'); if (fc) { fc.click(); await wait(300); }
       $('.tb[data-tab="gecmis"]').click(); await wait(300);
       var seg = $$('button').filter(function (x) { return txt(x) === 'İlerleme'; })[0]; if (seg) { seg.click(); await wait(250); }
       document.getAnimations().forEach(function (a) { if (a.effect.getTiming().iterations !== Infinity) { a.finish(); } });
