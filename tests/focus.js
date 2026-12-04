@@ -3,7 +3,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var txt = function (el) { return el ? el.innerText.replace(/\s+/g, ' ').trim() : ''; };
-  var errs = [], ph = window.__PHASE;
+  var errs = [], ph = window.__PHASE, out = {};
   function ok(c, m) { if (!c) { errs.push(m); } }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function small() { return $$('#view button, #view a, #view input').filter(function (b) { var r = b.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 44); }).map(function (b) { return txt(b) || b.className || b.id; }); }
@@ -71,8 +71,23 @@
       ok(/Bütün setler tamam/.test(txt($('#focus'))) && !!$('#focus [data-act="finish"]'), 'bütün setler tamam paneli');
       return done();
     }
+    if (ph === 'fin') {
+      $('#focus [data-act="finish"]').click(); await wait(400);
+      var y = $('[data-sheet="ok"]'); if (y) { y.click(); await wait(400); }
+      var f = $('.fin2');
+      ok(!!f && getComputedStyle(f).position === 'fixed', 'tam ekran özet');
+      ok(/Antrenman tamam/.test(txt(f)) && $$('.fin2-stats > div').length === 3 && !!$('.fin2-coach') && txt($('.fin2-coach')).length > 10, 'süre, hacim, set ve koç notu');
+      ok(/Kaydet ve bitir/.test(txt($('[data-act="fin-close"]'))), 'Kaydet ve bitir düğmesi');
+      var anim = getComputedStyle($('.fin2-check')).animationName;
+      out.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      ok(out.reduce ? anim === 'none' : f.classList.contains('fresh'), 'bitiş anı (hareketi azaltta yok): ' + anim);
+      ok(!small().length, '44 px altı: ' + small().join(','));
+      $('[data-act="fin-close"]').click(); await wait(300);
+      ok(!$('.fin2') && /Bugün tamam/.test(txt($('.today2'))), 'kapanınca Bugün tamam');
+      return done();
+    }
     return done({ unknown: ph });
   }
-  function done(x) { var o = { pass: errs.length === 0, phase: ph, errors: errs }; Object.keys(x || {}).forEach(function (k) { o[k] = x[k]; }); return JSON.stringify(o); }
+  function done(x) { var o = { pass: errs.length === 0, phase: ph, errors: errs, out: out }; Object.keys(x || {}).forEach(function (k) { o[k] = x[k]; }); return JSON.stringify(o); }
   return run().catch(function (e) { errs.push('hata: ' + e.message); return done(); });
 })()

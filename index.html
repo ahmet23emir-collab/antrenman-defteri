@@ -710,6 +710,42 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 /* dinlenme halkası: daha belirgin, sakin */
 .rest-ring { width: 64px; height: 64px; }
 .rest-time { font-size: 2.5rem; }
+/* GÖREV 15: seans bitişi, tam ekran */
+.fin2 { position: fixed; inset: 0; z-index: 35; background: var(--bg); color: var(--ink); overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.fin2-in { max-width: 34rem; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; gap: 16px; }
+.fin2-hero { position: relative; display: grid; gap: 6px; padding-top: 8px; }
+.fin2-hero > *:not(.fin2-glow) { position: relative; }
+.fin2-glow { position: absolute; left: -16px; right: -16px; top: -40px; height: 260px; pointer-events: none; opacity: .55;
+  background: radial-gradient(60% 70% at 30% 35%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%); }
+.fin2-check { width: 56px; height: 56px; }
+.fin2-check circle { fill: var(--accent); }
+.fin2-check path { fill: none; stroke: var(--on-accent); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; stroke-dashoffset: 0; }
+.fin2 .fin-t { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(3.2rem, 16vw, 4.4rem); line-height: .9; }
+.fin2-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fin2-stats div { display: grid; gap: 2px; padding: 14px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+.fin2-stats b { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fin2-stats span { font-size: .85rem; color: var(--ink-2); }
+.fin2 .fdiff { margin: -4px 0 0; color: var(--ink-2); font-weight: 600; }
+.fin2 .fdiff.up { color: var(--ink); }
+.fin2-rec { display: grid; gap: 8px; padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--gold); background: var(--surface); }
+.fin2-rec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.fin2-rec li { display: flex; gap: 10px; align-items: baseline; font-weight: 700; }
+.fin2-rec li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); transform: translateY(-1px); }
+.fin2-coach { margin: 0; font-size: 1.1rem; line-height: 1.45; }
+.fin2-foot { margin-top: auto; position: sticky; bottom: 0; padding-top: 6px; background: var(--bg); }
+/* the one finish moment: light rises, check mark draws, title settles */
+.fin2.fresh .fin2-glow { animation: fin-glow 1.1s ease-out both; }
+.fin2.fresh .fin2-check path { animation: fin-draw .5s ease-out .25s both; }
+.fin2.fresh .fin2-check { animation: fin-pop .45s cubic-bezier(.2,1.3,.4,1) both; }
+.fin2.fresh .fin-t { animation: fin-rise .45s ease-out .2s both; }
+@keyframes fin-glow { 0% { opacity: 0; transform: scale(.6); } 45% { opacity: 1; } 100% { opacity: .55; transform: scale(1); } }
+@keyframes fin-draw { from { stroke-dashoffset: 34; } }
+@keyframes fin-pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes fin-rise { from { transform: translateY(10px); opacity: 0; } }
+/* a record: one short gold glow */
+.rec-glow { animation: rec-glow 1.2s ease-out; }
+@keyframes rec-glow { 0% { box-shadow: 0 0 0 0 transparent; } 25% { box-shadow: 0 0 0 2px var(--gold), 0 0 26px 4px color-mix(in srgb, var(--gold) 40%, transparent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 /* haftalık özet (GÖREV 14) */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 button.wsum-card { appearance: none; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; display: grid; gap: 8px; touch-action: manipulation; }
@@ -4044,45 +4080,43 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     });
     return out;
   }
+  /* GÖREV 15: full-screen summary after "Antrenmanı bitir" (the session is already saved when it opens) */
   function finishHTML(key, fresh) {
     var doc = log[key];
     if (!doc) { return landingHTML(); }
     var day = PROGRAM[idxOfSid(doc.s)], st = docStats(doc, day), prev = prevSameType(doc.s, doc);
-    var diff = '';
+    var diff = '', pc = null;
     if (prev) {
       var pv = docStats(prev, PROGRAM[idxOfSid(prev.s)]).vol;
       if (pv > 0) {
-        var pc = Math.round((st.vol - pv) / pv * 100);
-        diff = '<span class="fdiff' + (pc > 0 ? ' up' : '') + '">' + (pc > 0 ? '+%' + pc : (pc < 0 ? '−%' + Math.abs(pc) : 'aynı')) + ' önceki ' + titleCase(day.title) + ' seansına göre</span>';
+        pc = Math.round((st.vol - pv) / pv * 100);
+        diff = '<p class="fdiff' + (pc > 0 ? ' up' : '') + '">' + (pc > 0 ? '+%' + pc : (pc < 0 ? '−%' + Math.abs(pc) : 'Aynı hacim,')) + ' önceki ' + titleCase(day.title) + ' seansına göre</p>';
       }
     }
-    var recs = sessionRecords(doc, day);
-    var h = '<div class="land"><section class="fin" id="fin-card"><span class="lbl">' + titleCase(day.title) + ' · ' + longDate(doc.date) + '</span><h1 class="fin-t">Antrenman tamam</h1>' +
-      '<div class="sum-grid two"><div><b>' + (st.dur ? st.dur : '–') + '</b><span>dakika</span></div><div><b>' + Math.round(st.vol).toLocaleString('tr-TR') + '</b><span>kg hacim · ' + st.sets + ' set</span></div></div>' + diff;
-    if (recs.length) { h += '<div class="frec"><span class="lbl">Bu seansta rekor</span><ul>' + recs.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></div>'; }
-    h += '</section><section class="card wkc">' + weekDotsHTML(fresh) + '</section>';
-    return h + '<div class="go-wrap"><button type="button" class="btn go" data-act="fin-close">Tamam</button></div></div>';
+    var recs = sessionRecords(doc, day), total = totalSets(day, doc);
+    var coach = recs.length ? (recs.length === 1 ? 'Bir rekor kırdın; ilerleme tam olarak budur.' : recs.length + ' rekor kırdın; güçlü bir seans.')
+      : (pc !== null && pc > 0 ? 'Önceki seansından daha fazla iş çıkardın; sağlam ilerleme.'
+        : (st.sets < total ? 'Gelmen yeterliydi; bir sonraki seansta kaldığın yerden devam.' : 'Seans tamam. Su iç, iyi uyu; kaslar dinlenirken büyür.'));
+    var h = '<div class="fin2' + (fresh ? ' fresh' : '') + '" role="dialog" aria-modal="true" aria-label="Antrenman özeti"><div class="fin2-in">' +
+      '<section class="fin2-hero" id="fin-card"><span class="fin2-glow" aria-hidden="true"></span>' +
+      '<svg class="fin2-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg>' +
+      '<span class="lbl">' + titleCase(day.title) + ' · ' + longDate(doc.date) + '</span><h1 class="fin-t">Antrenman tamam</h1></section>' +
+      '<div class="fin2-stats"><div><b>' + (st.dur ? st.dur : '–') + '</b><span>dakika</span></div><div><b>' + Math.round(st.vol).toLocaleString('tr-TR') + '</b><span>kg hacim</span></div><div><b>' + st.sets + '</b><span>set</span></div></div>' + diff;
+    if (recs.length) { h += '<section class="fin2-rec"><span class="lbl">Kırılan rekorlar</span><ul>' + recs.map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul></section>'; }
+    h += '<p class="fin2-coach">' + coach + '</p>';
+    h += '<section class="card wkc">' + weekDotsHTML(fresh) + '</section>';
+    return h + '<div class="fin2-foot"><button type="button" class="btn go" data-act="fin-close">' + (fresh ? 'Kaydet ve bitir' : 'Kapat') + '</button></div></div></div>';
   }
-  /* one ~1 s burst of light on a fresh finish; nothing under reduced motion */
-  function finishBurst() {
+  /* the finish moment is the screen's own light and check mark (CSS, once); nothing under reduced motion */
+  function finishBurst() {}
+  /* a record: a short gold glow on the set row and on the focus panel, no pop-up */
+  function recordGlow(row) {
     if (wbReduce()) { return; }
-    var card = document.getElementById('fin-card');
-    if (!card) { return; }
-    var r = card.getBoundingClientRect(), cx = r.width * 0.5, cy = 70;
-    var ring = document.createElement('span');
-    ring.className = 'wb-ring fin-ring';
-    ring.style.cssText = 'left:' + (cx - 70) + 'px;top:' + (cy - 70) + 'px;width:140px;height:140px';
-    var burst = document.createElement('span');
-    burst.className = 'wb-burst';
-    burst.style.left = cx + 'px'; burst.style.top = cy + 'px';
-    var colors = ['var(--accent)', 'var(--gold)', 'var(--day, var(--accent))', 'var(--ink-2)'], html = '';
-    for (var i = 0; i < 16; i++) {
-      var a = (i / 16) * Math.PI * 2, d = 70 + Math.random() * 50;
-      html += '<i style="--c:' + colors[i % 4] + ';--x:' + (Math.cos(a) * d).toFixed(0) + 'px;--y:' + (Math.sin(a) * d * 0.7).toFixed(0) + 'px;--r:' + (Math.random() * 360).toFixed(0) + 'deg"></i>';
-    }
-    burst.innerHTML = html;
-    card.appendChild(ring); card.appendChild(burst);
-    setTimeout(function () { ring.remove(); burst.remove(); }, 1100);
+    [row, document.getElementById('focus')].forEach(function (el) {
+      if (!el) { return; }
+      el.classList.remove('rec-glow'); void el.offsetWidth; el.classList.add('rec-glow');
+      setTimeout(function () { el.classList.remove('rec-glow'); }, 1300);
+    });
   }
 
   /* ================= hareket rehberi (GÖREV 12b) ================= */
@@ -4609,7 +4643,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
       btn.classList.remove('go'); void btn.offsetWidth; btn.classList.add('go');
       var pr = set.querySelector('.pr');
       /* one tick for a set, a double tick when it is also a record */
-      if (pr && !pr.hidden) { setTimeout(function () { haptic(30); }, 90); medalPop(); }
+      if (pr && !pr.hidden) { setTimeout(function () { haptic(30); }, 90); recordGlow(set); }
       if (filled.length) {
         /* quick log from last session: mark it and offer an undo */
         filled.forEach(function (f) { autoMark[autoKey(sdoc, e.id, j, f.p, f.k)] = true; f.inp.setAttribute('data-auto', '1'); f.inp.classList.add('auto'); });
