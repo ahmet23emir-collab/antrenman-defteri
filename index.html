@@ -651,6 +651,46 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .ob-day b { font-weight: 700; }
 .ob-foot { position: sticky; bottom: 0; padding-bottom: 4px; background: var(--bg); }
 .ob-foot .btn { transition: transform .1s ease-out; }
+/* haftalık özet (GÖREV 14) */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+button.wsum-card { appearance: none; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; display: grid; gap: 8px; touch-action: manipulation; }
+.wsum-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.wsum-row { display: flex; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; }
+.wsum-row .pchip { margin-left: auto; align-self: center; }
+.wsum-n { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.wsum-n small { font-size: 1.4rem; color: var(--ink-2); font-weight: 700; }
+.wsum-u { color: var(--ink-2); }
+.wsum-line { line-height: 1.4; }
+.wsum-open { justify-self: start; font-weight: 600; font-size: .9rem; text-decoration: underline; text-underline-offset: 3px; }
+.wsum { display: grid; gap: 14px; }
+.wsum-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.wsum-back { display: inline-flex; align-items: center; gap: 2px; padding-left: 10px; }
+.wsum-back svg { width: 18px; height: 18px; }
+.wsum-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 2.3rem; line-height: 1; }
+.wsum-head p { margin: 6px 0 0; color: var(--ink-2); }
+.wsum-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.wsum-days li { display: grid; justify-items: center; gap: 4px; font-size: .75rem; color: var(--ink-2); }
+.wsum-days i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--line); }
+.wsum-days li.on i { background: var(--done); box-shadow: none; }
+.wsum-days li.now span { color: var(--ink); font-weight: 700; }
+.wsum-warm p { margin: 0; line-height: 1.45; }
+.wsum-goal { font-weight: 700; padding: 10px 12px; border-radius: 12px; background: var(--done-soft); color: var(--ink); }
+.wsum-m em .ms { font-weight: 700; color: var(--ink-2); }
+.wsum-m em .ms.eksik { color: var(--warn); }
+.wsum-m em .ms.fazla { color: var(--ink); }
+.wsum-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.wsum-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; }
+.wsum-list b { font-weight: 700; }
+.wsum-list span { grid-column: 1; color: var(--ink-2); font-size: .9rem; }
+.wsum-list em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-size: .8rem; font-weight: 700; border-radius: 99px; padding: 3px 10px; border: 1px solid var(--line); white-space: nowrap; }
+.wsum-list em.rekor { border-color: var(--gold); }
+.wsum-list em.stall { color: var(--warn); border-color: var(--warn); }
+.wsum-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 12px; }
+.wsum-body div { display: grid; gap: 2px; }
+.wsum-body b { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.wsum-body span { color: var(--ink-2); font-size: .85rem; }
+.wsum-coach p { margin: 0; line-height: 1.45; }
+.wsum-coach ol { margin: 0; padding-left: 1.3rem; display: grid; gap: 6px; line-height: 1.4; }
 /* karşılamada giriş (GÖREV 13b) */
 .ob-have { display: flex; justify-content: center; padding: 4px 0 2px; }
 .ob-link { appearance: none; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; font-size: .95rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; touch-action: manipulation; }
@@ -3498,13 +3538,82 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     out.coach = { line: line, tips: tips.slice(0, simple ? 2 : 3) };
     return out;
   }
+  /* ---- Haftalık özet ekranı (GÖREV 14) ---- */
+  var sumOpen = false, sumWeek = 'this';
+  var SUM_ST = { tam: ['Tam', 'up'], eksik: ['Eksik', 'stall'], bos: ['Boş', 'few'], suruyor: ['Sürüyor', ''] };
+  var MUS_GRP = ['push', 'pull', 'push', 'pull', 'push', 'leg', 'leg', 'leg', 'rest', 'leg'];
+  function rangeText(sm) { return shortDate(sm.from) + ' – ' + shortDate(sm.to) + (sm.current ? ' · sürüyor' : ''); }
+  function sumChip(st) { var c = SUM_ST[st]; return '<span class="pchip ' + c[1] + '"><i aria-hidden="true"></i>' + c[0] + '</span>'; }
+  /* short card at the top of İlerleme */
+  function weekCardHTML() {
+    var sm = weekSummary(weekStart);
+    return '<button type="button" class="card wsum-card" data-act="sum-open" aria-label="Haftalık özeti aç">' +
+      '<span class="lbl">Bu hafta · ' + shortDate(sm.from) + ' – ' + shortDate(sm.to) + '</span>' +
+      '<span class="wsum-row"><b class="wsum-n">' + sm.sessions.done + '<small>/' + sm.sessions.planned + '</small></b><span class="wsum-u">seans</span>' + sumChip(sm.sessions.status) + '</span>' +
+      '<span class="wsum-line">' + esc(sm.coach.line) + '</span>' +
+      '<span class="wsum-open">Haftalık özeti aç</span></button>';
+  }
+  function summaryHTML() {
+    var from = sumWeek === 'last' ? addDays(weekStart, -7) : weekStart, sm = weekSummary(from);
+    var h = '<div class="wsum">';
+    h += '<div class="wsum-top"><button type="button" class="btn ghost sm wsum-back" data-act="sum-close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>İlerleme</button>' +
+      '<div class="seg sm" role="group" aria-label="Hafta">' + [['this', 'Bu hafta'], ['last', 'Geçen hafta']].map(function (o) { return '<button type="button" data-act="sum-week" data-v="' + o[0] + '" aria-pressed="' + (sumWeek === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    h += '<header class="wsum-head"><h2>Haftalık özet</h2><p>' + rangeText(sm) + '</p></header>';
+    /* 1. sessions, with the seven days of the week */
+    var days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    h += '<section class="card"><span class="lbl">Seans</span><div class="wsum-row"><b class="wsum-n">' + sm.sessions.done + '<small>/' + sm.sessions.planned + '</small></b><span class="wsum-u">seans yapıldı</span>' + sumChip(sm.sessions.status) + '</div>' +
+      '<ol class="wsum-days" aria-label="Haftanın günleri">' + days.map(function (d, i) {
+        var date = addDays(sm.from, i), on = sm.sessions.dates.indexOf(date) >= 0, isToday = date === today;
+        return '<li class="' + (on ? 'on' : '') + (isToday ? ' now' : '') + '"><i aria-hidden="true"></i><span>' + d + '</span><b class="vh">' + (on ? 'antrenman var' : 'antrenman yok') + '</b></li>';
+      }).join('') + '</ol></section>';
+    if (sm.lowData) {
+      h += '<section class="card wsum-warm"><p>' + esc(sm.coach.line) + '</p><p class="wsum-goal">' + esc(sm.goal) + '</p></section>';
+    } else {
+      /* 2. muscles against the program */
+      var st = { iyi: 'hedefte', eksik: 'eksik', fazla: 'fazla', suruyor: 'sürüyor' };
+      h += '<section class="card"><span class="lbl">Kas grubu · yapılan / programdaki set</span>' + sm.muscles.map(function (m) {
+        var pct = Math.round(m.pct * 100);
+        return '<div class="mrow wsum-m" style="--c:var(--' + (MUS_GRP[m.i] || 'rest') + ')"><span>' + m.name + '</span><div class="bar2"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
+          '<em>' + halfSet(m.done) + ' / ' + halfSet(m.plan) + ' · %' + pct + ' <b class="ms ' + m.status + '">' + st[m.status] + '</b></em></div>';
+      }).join('') + '</section>';
+    }
+    /* 3–4. progress and stalls */
+    if (sm.progress.length) {
+      h += '<section class="card"><span class="lbl">İlerleyenler</span><ul class="wsum-list">' + sm.progress.map(function (x) {
+        return '<li><b>' + esc(x.name) + '</b><span>' + esc(x.text) + '</span><em class="' + x.kind + '">' + (x.kind === 'rekor' ? 'Rekor' : 'Kilo artır') + '</em></li>';
+      }).join('') + '</ul></section>';
+    }
+    if (!sm.lowData && sm.stalled.length) {
+      h += '<section class="card"><span class="lbl">Takılanlar</span><ul class="wsum-list">' + sm.stalled.map(function (x) {
+        return '<li><b>' + esc(x.name) + '</b><span>3 seanstır ilerleme yok</span><em class="stall">Takıldı</em></li>';
+      }).join('') + '</ul></section>';
+    }
+    /* 5. body weight and supplements */
+    if (sm.bw || sm.supps.length) {
+      h += '<section class="card"><span class="lbl">Kilo ve takviye</span><div class="wsum-body">';
+      if (sm.bw) {
+        h += '<div><b>' + fmt1(sm.bw.avg) + ' kg</b><span>haftalık ortalama' + (sm.bw.diff !== null ? ' · önceki haftaya göre ' + (sm.bw.diff > 0 ? '+' : (sm.bw.diff < 0 ? '−' : '')) + fmt1(Math.abs(sm.bw.diff)) + ' kg' : '') + '</span></div>';
+      }
+      sm.supps.forEach(function (x) { h += '<div><b>' + x.days + '/' + x.of + ' gün</b><span>' + x.name + '</span></div>'; });
+      h += '</div></section>';
+    }
+    /* program note (one a week at most) */
+    if (sm.programNote) { h += '<aside class="tip"><b>Program notu</b><p>' + esc(sm.programNote.text) + ' Programın değişmez; bu yalnızca bir öneri.</p></aside>'; }
+    /* 6. coach note */
+    if (!sm.lowData) {
+      h += '<section class="card wsum-coach"><span class="lbl">Koç notu</span><p>' + esc(sm.coach.line) + '</p>' +
+        (sm.coach.tips.length ? '<span class="lbl">' + (sm.current ? 'Bu hafta için' : 'Gelecek hafta için') + '</span><ol>' + sm.coach.tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' : '') + '</section>';
+    }
+    return h + '</div>';
+  }
   function progressHTML() {
+    if (sumOpen) { return summaryHTML(); }
     buildAllEx(); /* swaps done since the last build get their own line */
     var lifts = histDocs().filter(function (d) { return PROGRAM[idxOfSid(d.s)].type !== 'rest'; });
     if (!lifts.length) {
-      return '<p class="empty">Henüz kayıtlı antrenman yok. Set işaretledikçe her hareketin kilo ve tekrar gelişimi burada çizilir.</p>';
+      return weekCardHTML() + '<p class="empty">Henüz kayıtlı antrenman yok. Set işaretledikçe her hareketin kilo ve tekrar gelişimi burada çizilir.</p>';
     }
-    var h = '';
+    var h = weekCardHTML();
     /* this week so far against last week up to the same weekday */
     var dn = dayDiff(today, weekStart);
     var cur = weekTotals(weekStart, today), prev = weekTotals(addDays(weekStart, -7), addDays(today, -7));
@@ -4159,6 +4268,9 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     else if (act === 'acct-out') { sbLogout(); acctPw = false; render(); toast('Çıkış yaptın. Kayıtların bu cihazda duruyor.'); }
     else if (act === 'acct-del') { acctDelete(); }
     else if (act === 'acct-snaps') { acctSnaps(); }
+    else if (act === 'sum-open') { sumOpen = true; sumWeek = 'this'; render(); window.scrollTo(0, 0); }
+    else if (act === 'sum-close') { sumOpen = false; render(); window.scrollTo(0, 0); }
+    else if (act === 'sum-week') { if (sumWeek === b.getAttribute('data-v')) { return; } sumWeek = b.getAttribute('data-v'); render(); }
     else if (act === 'al-off') { profile.plan.alisma = 'off'; touchProfile(); render(); }
     else if (act === 'tips-off') { profile.firstTips = true; touchProfile(); render(); }
     else if (act === 'term-rir') {
