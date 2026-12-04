@@ -3342,6 +3342,162 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
     if (!d) { return 'geçen haftayla aynı'; }
     return (d > 0 ? '+' : '−') + Math.abs(d).toLocaleString('tr-TR') + (unit || '') + ' geçen haftaya göre';
   }
+  /* ================= haftalık özet (GÖREV 14) =================
+     Read only: nothing here writes, pads or changes a record. Weeks run Monday–Sunday in local dates
+     (date arithmetic on local calendar days, so summer/winter time never shifts a day). */
+  function mondayOf(s) { var d = parseYmd(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return ymd(d); }
+  function doneSetsOf(doc, id) { return ((doc.sets && doc.sets[id]) || []).filter(function (x) { return x && x.d; }); }
+  function liftDocsIn(from, to) {
+    return liveDocs().filter(function (d) {
+      if (d.date < from || d.date > to) { return false; }
+      var i = idxOfSid(d.s);
+      if (i < 0 || PROGRAM[i].type === 'rest') { return false; }
+      return exList(PROGRAM[i], d).some(function (e) { return doneSetsOf(d, e.id).length > 0; });
+    }).sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : a.u - b.u); });
+  }
+  /* weekly plan per muscle: the same arithmetic as "Bu hafta çalışan kaslar" (active program, fixed glute target) */
+  function planPerMuscle() {
+    var plan = MUS_NAMES.map(function () { return 0; });
+    SESSIONS.forEach(function (i) { PROGRAM[i].ex.forEach(function (e) { (MUS[e.id] || []).forEach(function (m) { plan[m[0]] += e.sets * m[1]; }); }); });
+    Object.keys(MUS_TARGET).forEach(function (k) { plan[+k] = MUS_TARGET[k]; });
+    return plan;
+  }
+  function trainWeeksUntil(from) {
+    function has(a) { return liftDocsIn(a, addDays(a, 6)).length > 0; }
+    var n = 0, ws = from;
+    if (!has(ws)) { ws = addDays(ws, -7); }
+    while (n < 60 && has(ws)) { n++; ws = addDays(ws, -7); }
+    return n;
+  }
+  function avgBw(from, to) {
+    var v = [];
+    for (var k = from; k <= to; k = addDays(k, 1)) { if (daily[k] && daily[k].bw) { v.push(daily[k].bw); } }
+    return v.length ? v.reduce(function (a, b) { return a + b; }, 0) / v.length : null;
+  }
+  var BIG_MUS = [0, 1, 2, 5, 6];
+  function weekSummary(fromArg) {
+    var from = mondayOf(fromArg || weekStart), to = addDays(from, 6), current = from === weekStart;
+    var future = from > weekStart, simple = beginnerOn();
+    var lifts = future ? [] : liftDocsIn(from, to);
+    var planned = liftTarget(), n = lifts.length;
+    var st = current ? (n >= planned ? 'tam' : 'suruyor') : (n >= planned ? 'tam' : (n === 0 ? 'bos' : 'eksik'));
+    var out = { from: from, to: to, current: current, simple: simple, sessions: { planned: planned, done: n, status: st, dates: lifts.map(function (d) { return d.date; }) } };
+
+    /* 2. muscles against the program's weekly sets */
+    var plan = planPerMuscle(), done = MUS_NAMES.map(function () { return 0; });
+    lifts.forEach(function (d) {
+      exList(PROGRAM[idxOfSid(d.s)], d).forEach(function (e) {
+        var c = doneSetsOf(d, e.id).length;
+        (MUS[e.id] || []).forEach(function (m) { done[m[0]] += c * m[1]; });
+      });
+    });
+    out.muscles = MUS_NAMES.map(function (nm, i) {
+      if (!(plan[i] > 0)) { return null; }
+      /* a fixed target (glute) is a minimum: going past it is never "too much" */
+      var floor = MUS_TARGET[i] !== undefined, pct = done[i] / plan[i], s = pct > 1.2 && !floor ? 'fazla' : (pct >= 0.8 ? 'iyi' : (current ? 'suruyor' : 'eksik'));
+      return { i: i, name: nm, plan: plan[i], done: done[i], pct: pct, status: s };
+    }).filter(Boolean);
+
+    /* 3. progress: a new estimated-1RM best against every earlier session (bodyweight: most reps), then double progression */
+    var seen = {}, rec = [], tops = [];
+    lifts.forEach(function (d) {
+      exList(PROGRAM[idxOfSid(d.s)], d).forEach(function (e) {
+        if (seen[e.id]) { return; }
+        seen[e.id] = true;
+        e.parts.forEach(function (pn, p) {
+          var name = e.parts.length > 1 ? pn : e.name, before = 0, best = null;
+          liveDocs().forEach(function (o) {
+            if (o.date >= from) { return; }
+            doneSetsOf(o, e.id).forEach(function (x) { var v = e.bw ? +x.r[p] || 0 : (x.w[p] && x.r[p] ? e1rm(x.w[p], x.r[p]) : 0); if (v > before) { before = v; } });
+          });
+          lifts.forEach(function (o) {
+            doneSetsOf(o, e.id).forEach(function (x) {
+              var v = e.bw ? +x.r[p] || 0 : (x.w[p] && x.r[p] ? e1rm(x.w[p], x.r[p]) : 0);
+              if (v > 0 && (!best || v > best.v)) { best = { v: v, w: x.w[p], r: x.r[p] }; }
+            });
+          });
+          if (best && before > 0 && best.v > before + 0.01) {
+            rec.push({ id: e.id, name: name, kind: 'rekor', text: e.bw ? fmt(best.r) + ' tekrar' + (best.w ? ' (+' + fmt(best.w) + ' kg)' : '') : fmt(best.w) + ' kg × ' + fmt(best.r) });
+          }
+        });
+        var last = null;
+        lifts.forEach(function (o) { if (doneSetsOf(o, e.id).length) { last = o; } });
+        var arr = last ? doneSetsOf(last, e.id) : [];
+        if (arr.length && arr.length >= e.sets && hitTop(e, arr)) { tops.push({ id: e.id, name: e.name, kind: 'ust', inc: incOf(e), bw: !!e.bw, text: 'tüm setlerde ' + e.reps[1] + (e.unit === 'sn' ? ' sn' : ' tekrar') }); }
+      });
+    });
+    var pr = [], used = {};
+    rec.concat(tops).forEach(function (x) { if (pr.length < 3 && !used[x.name]) { used[x.name] = 1; pr.push(x); } });
+    out.progress = pr;
+
+    /* 4. stalled: the shared stall rule as of the week's end, among exercises done that week */
+    var stalled = [];
+    Object.keys(seen).forEach(function (id) {
+      if (stalled.length >= 2) { return; }
+      var e = null;
+      lifts.forEach(function (d) { exList(PROGRAM[idxOfSid(d.s)], d).forEach(function (x) { if (x.id === id) { e = x; } }); });
+      if (e && isStalled(e, to)) { stalled.push({ id: id, name: e.name }); }
+    });
+    out.stalled = stalled;
+    var tw = future ? 0 : trainWeeksUntil(from);
+    out.deload = tw >= 7 && !(profile.deloadAt && profile.deloadAt <= to && dayDiff(to, profile.deloadAt) < 42) ? tw : 0;
+
+    /* 5. body weight and supplements */
+    var aw = avgBw(from, to), pw = avgBw(addDays(from, -7), addDays(from, -1));
+    out.bw = aw === null ? null : { avg: aw, prev: pw, diff: pw === null ? null : aw - pw };
+    var lastDay = current ? today : to, nDays = dayDiff(lastDay, from) + 1;
+    out.supps = ['kreatin', 'whey'].filter(function (id) { return profile.supps.some(function (x) { return x.id === id; }); }).map(function (id) {
+      var c = 0;
+      for (var k = from; k <= lastDay; k = addDays(k, 1)) { if (daily[k] && daily[k].s && daily[k].s[id]) { c++; } }
+      return { id: id, name: id === 'kreatin' ? 'Kreatin' : 'Whey', days: c, of: nDays };
+    });
+
+    /* 8. program note: a big muscle the program trains far below the level range; one a week, the same one at most every 3 weeks */
+    var lvl = (profile.plan && profile.plan.level) || 'orta', rg = LEVEL_RANGE[lvl] || LEVEL_RANGE.orta;
+    var cand = BIG_MUS.filter(function (i) { return plan[i] > 0 && plan[i] < rg[0] * 0.8; });
+    out.programNote = null;
+    if (cand.length) {
+      var wi = Math.round(dayDiff(from, '2024-01-01') / 7), P = Math.max(3, cand.length), slot = ((wi % P) + P) % P;
+      if (slot < cand.length) {
+        var mi = cand[slot];
+        out.programNote = { muscle: MUS_NAMES[mi], text: MUS_NAMES[mi] + ' programında haftada ' + fmt(plan[mi]) + ' set var; gelişim için ' + rg[0] + '–' + rg[1] + ' aralığı önerilir.' };
+      }
+    }
+
+    /* 6–7. coach note */
+    out.lowData = n < 2;
+    var next = suggest(), nextName = next >= 0 ? titleCase(PROGRAM[next].title) : '';
+    if (out.lowData) {
+      out.coach = {
+        line: current ? (n === 0 ? 'Yeni hafta, temiz sayfa. Küçük bir başlangıç yeter.' : 'İyi başlangıç. Haftayı bir seansla daha güçlendir.')
+          : (n === 0 ? 'Geçen hafta ara vermişsin; olur. Bu hafta yeniden başlamak için iyi bir zaman.' : 'Geçen hafta 1 seans yaptın; her seans sayılır.'),
+        tips: []
+      };
+      out.goal = current && n === 0 && nextName ? 'Bu hafta için 1 hedef: ' + nextName + ' antrenmanını yap.' : 'Bu hafta için 1 hedef: ' + (current && n === 1 ? 'haftayı 2 seansla kapat.' : '2 seans yap.');
+      return out;
+    }
+    out.goal = '';
+    var line = st === 'tam' ? (current ? 'Haftanın planını tamamladın. Harika iş.' : 'Haftayı tam tamamladın; aynı tempoyla devam.')
+      : (st === 'suruyor' ? 'Hafta sürüyor: ' + n + '/' + planned + ' seans tamam.' : 'Planın ' + n + '/' + planned + ' seansını yaptın; gelecek hafta bir seans daha eklemek yeter.');
+    var tips = [];
+    if (out.deload) { tips.push(simple ? 'Bu hafta hafif çalış: set sayısını yarıya indir.' : out.deload + ' haftadır aralıksız çalışıyorsun: gelecek hafta deload yap, aynı kilolarla setleri yarıya indir.'); }
+    if (!current) {
+      out.muscles.filter(function (m) { return m.status === 'eksik'; }).sort(function (a, b) { return a.pct - b.pct; }).slice(0, 2).forEach(function (m) {
+        var add = Math.max(1, Math.min(4, Math.round(m.plan - m.done)));
+        tips.push(simple ? m.name + ' için gelecek hafta ' + add + ' set daha yap.' : m.name + ' hedefin altında kaldı: gelecek hafta +' + add + ' set.');
+      });
+    }
+    tops.forEach(function (t) {
+      if (tips.length >= 5) { return; }
+      tips.push(simple ? t.name + ': ağırlığı bir kademe artır.' : t.name + ' hareketinde ' + (t.bw ? 'ek ağırlık tak.' : 'ağırlığı artır (+' + fmt(t.inc) + ' kg).'));
+    });
+    stalled.forEach(function (x) { tips.push(simple ? x.name + ': kiloyu biraz düşür, tekrarı artır.' : x.name + ' takıldı: kiloyu %10 düşür, tekrarları üst sınıra çıkar.'); });
+    var lastS = lifts.length ? lifts[lifts.length - 1].date : null;
+    var gap = lastS ? (current ? dayDiff(today, lastS) : dayDiff(addDays(to, 1), lastS) - 1) : 0;
+    if (gap >= 3) { tips.push(current ? gap + ' gün ara vermişsin; bugün hafif bir seansla dön.' : 'Haftanın son ' + gap + ' günü ara vermişsin; Pazartesi hafif başla.'); }
+    out.coach = { line: line, tips: tips.slice(0, simple ? 2 : 3) };
+    return out;
+  }
   function progressHTML() {
     buildAllEx(); /* swaps done since the last build get their own line */
     var lifts = histDocs().filter(function (d) { return PROGRAM[idxOfSid(d.s)].type !== 'rest'; });
@@ -4621,6 +4777,8 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   window.AD.guideKey = guideKey;
   window.AD.guideKeys = guideKeys;
   window.AD.weekMuscle = weekMuscle;
+  window.AD.weekSummary = weekSummary;
+  window.AD.mondayOf = mondayOf;
   window.AD.sb = {
     login: sbLogin, logout: sbLogout, run: runSync, changePassword: sbChangePassword, deleteAccount: sbDeleteAccount,
     snaps: function () { return readSnaps().map(function (x) { return { at: x.at, day: x.day, first: x.first, uid: x.uid, n: Object.keys(x.data.workouts || {}).length }; }); },
