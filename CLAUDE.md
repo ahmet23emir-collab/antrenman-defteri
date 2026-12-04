@@ -220,3 +220,10 @@ Yeni görevler buraya eklenir, biten görev işaretlenir.
   - Antrenman: üstte tek odak paneli (Hareket x/y ince çubuk, büyük hareket adı, "Geçen", büyük rakamlı kilo/tekrar ve −/+, büyük "Seti tamamla"). Panel gerçek set satırına yazar ve onun ✓'ine basar (doğrulama, otomatik doldurma, dinlenme, rekor, alet dolu aynen); tüm hareketler altta liste. GÖREV 3'teki "açılışta sıradaki sete kaydır" artık panele kaydırır. Dinlenme halkası biraz daha büyük.
   - Bitiş: tam ekran özet (süre, hacim, set, önceki seansa fark, kırılan rekorlar, tek cümle koç notu, haftalık noktalar, "Kaydet ve bitir"; seans "Antrenmanı bitir" ile kaydedilir, bu düğme özeti kapatır). Bitiş anı: limon ışığı + kendini çizen onay işareti (konfeti yok). Rekor: set satırında ve odak panelinde kısa altın parıltı (madalya açılır penceresi yok). Hareketi azaltta animasyon yok.
   - Test: `tests/focus.js` (açık, koyu ve hareketi azalt). sw.js 'v15'.
+- [x] GÖREV 15b: Bugün ekranı cilası (iPhone ekran görüntülerine göre). Yalnızca Bugün ekranı; veri modeli aynen.
+  1. Haftalık halka ile "Bu hafta" kartı aynı kaynaktan (`weekSummary(...).sessions`): halkanın ortası, dolu dilimler ve kart aynı sayıyı verir. Sebep: halkanın ortası yalnızca bitirilmiş seansları (`weekDoneN`) sayıyordu, dilimler ve kart en az bir seti işaretlenmiş seansı; yarım seansta "0/5" ile "1/5" çıkıyordu. (Biten hafta/başka ekranlardaki `weekDoneN` kullanımı ve seri hesabı değişmedi.)
+  2. Su kartı kompakt: küçük şişe simgesi (seviyeyi doldurarak gösterir), "0,0 / 3,0 L", ince çubuk; −, "+250 ml" (çerçeveli, dolu değil), küçük ikincil "+500 ml" ve "+1 L"; hedefte "Hedef tamam". Ekranda tek dolu ana düğme "Antrenmana başla". Su verisi ve `data-act="water"` mantığı aynı; büyük şişe yalnızca Takviye sekmesinde.
+  3. Şişenin içindeki dikey gri çubuk cam parlaması (süs) çizimiydi; Bugün'deki kompakt kartta şişe çizimi küçük simgeyle değiştiği için kalktı.
+  4. "Bugün hazır" başlığı "Bugünün hedefi".
+  5. Selam saate göre: 05–12 Günaydın, 12–18 İyi günler, 18–22 İyi akşamlar, 22–05 İyi geceler.
+  - Test: `tests/today-polish.js`. sw.js 'v15b'.

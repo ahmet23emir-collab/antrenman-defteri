@@ -15,7 +15,7 @@
       var star = $('.today2');
       ok(!!star && /Bugünün antrenmanı/.test(txt(star)) && $$('.t2-map svg', star).length === 2 && $$('.mm-m.hi', star).length > 0, 'yıldız kart, vurgulu kas haritası');
       ok(/Antrenmana başla|Devam et/.test(txt($('[data-act="start"]'))), 'büyük başla düğmesi');
-      ok(!!$('.land .wsum-card') && !!$('.land #wb-card'), 'Bu hafta kartı ve su şişesi');
+      ok(!!$('.land .wsum-card') && !!$('.land #wc-card'), 'Bu hafta kartı ve kompakt su kartı');
       ok(!small().length, '44 px altı: ' + small().join(','));
       ok(document.documentElement.scrollWidth <= 400, 'yatay taşma');
       /* Bu hafta card opens the weekly summary in Geçmiş */
