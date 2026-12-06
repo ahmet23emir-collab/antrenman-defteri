@@ -38,6 +38,7 @@ img { max-width: 100%; }
   --leg: #FFB547;  --on-leg: #1F1404;
   --rest: #8E98A9; --on-rest: #0C0E12;
   --done: #C8F55A; --on-done: #10140A; --done-soft: #2A3424;
+  --fig: #B9BFC9; --fig-far: #5E6573;
   --warn: #FF9A5C; --warn-soft: #3A2618;
   --bad: #FF6B6B;  --on-bad: #2A0D0A;  --bad-soft: #3D1B1E;
   --water: #3CC8F5; --water-deep: #1479C9; --on-water: #04121A;
@@ -56,6 +57,7 @@ img { max-width: 100%; }
     --leg: #A86300;  --on-leg: #FFFFFF;
     --rest: #677184; --on-rest: #FFFFFF;
     --done: #4E7D00; --on-done: #FFFFFF; --done-soft: #E7F1D6;
+    --fig: #7F858F; --fig-far: #B8BDC6;
     --warn: #B33A0A; --warn-soft: #FDEBDD;
     --bad: #C81E3A;  --on-bad: #FFFFFF;  --bad-soft: #FCE4E8;
     --water: #0874B0; --water-deep: #065A92; --on-water: #FFFFFF;
@@ -74,6 +76,7 @@ img { max-width: 100%; }
   --leg: #A86300;  --on-leg: #FFFFFF;
   --rest: #677184; --on-rest: #FFFFFF;
   --done: #4E7D00; --on-done: #FFFFFF; --done-soft: #E7F1D6;
+  --fig: #7F858F; --fig-far: #B8BDC6;
   --warn: #B33A0A; --warn-soft: #FDEBDD;
   --bad: #C81E3A;  --on-bad: #FFFFFF;  --bad-soft: #FCE4E8;
   --water: #0874B0; --water-deep: #065A92; --on-water: #FFFFFF;
@@ -905,6 +908,25 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 .gd-sec ol, .gd-sec ul { margin: 0; padding-left: 1.3rem; display: grid; gap: 6px; line-height: 1.4; }
 .gd-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .gd-chips span { padding: 6px 10px; border-radius: 10px; background: var(--surface-2); font-size: .85rem; }
+.fg { margin: 0; display: grid; justify-items: center; padding: 6px 8px; border-radius: 14px; --fg-bg: var(--surface-2); background: var(--fg-bg); }
+.fg svg { display: block; width: auto; max-width: 100%; height: auto; max-height: 210px; margin: 0 auto; }
+.fg-anim svg { height: 200px; }
+.fg-still svg { width: 100%; }
+.fg-anim { width: 100%; }
+.fg-still { display: none; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.fg-still > div { display: grid; justify-items: center; gap: 2px; }
+.fg-still span { font-size: .8rem; color: var(--ink-2); }
+.fg line { stroke-linecap: round; }
+.fg-b { stroke: var(--fig); fill: var(--fig); }
+.fg-f { stroke: var(--fig-far); fill: var(--fig-far); }
+.fg-m { stroke: var(--done); }
+.fg-mf { stroke: var(--done); opacity: .55; }
+.fg-e { stroke: var(--ink-2); fill: var(--ink-2); }
+rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: var(--ink-2); stroke-width: 1.2; }
+.fg-e2 { stroke: var(--ink-2); fill: var(--ink-2); }
+.fg-bg { stroke: var(--fg-bg); fill: var(--fg-bg); }
+.fg-fl { stroke: var(--line); stroke-width: 1.5; }
+@media (prefers-reduced-motion: reduce) { .fg-anim { display: none; } .fg-still { display: grid; } }
 .gd-gen { color: var(--ink-2); font-size: .85rem; opacity: .85; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .wb-bubble, .wb-burst, .wb-ring, .medal-pop .spark { display: none !important; } .medal-pop.play svg.md { opacity: 1; } }
 </style>
@@ -2845,7 +2867,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   }
   function howHTML(e) {
     var c = CUES[e.id], note = profile.notes[e.id] || '';
-    return '<details class="how"><summary>Form, alternatif ve notum</summary><div class="how-b">' +
+    return '<details class="how"><summary>Form, alternatif ve notum</summary><div class="how-b">' + guideKeys(e.name).map(figHTML).join('') +
       (c ? '<p><b>Form:</b> ' + c[0] + '</p><p><b>Alet doluysa:</b> ' + c[1] + '</p>' : '') +
       '<label class="lbl" for="note-' + e.id + '">Makine ayarım / notum</label>' +
       '<input class="tin note-in" id="note-' + e.id + '" data-ex="' + e.id + '" type="text" maxlength="80" autocomplete="off" placeholder="ör. koltuk 4, tutamaç 2" value="' + esc(note) + '">' +
@@ -4287,18 +4309,18 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 
   /* ================= hareket rehberi (GÖREV 12b) ================= */
   var GUIDE = {
-"Plate Loaded Chest Press": {"hazir":"Plakalı makine: her kol ayrı hareket eder, plakayı sen takarsın. Koltuğu, tutacaklar göğüs ortası hizasında olacak şekilde ayarla. Sırtın ve başın yastıkta olsun.","adim":["Tutacakları kavra, kürek kemiklerini geriye ve aşağı sık.","Kolları ileri it, dirseklerini tam kilitleme.","2 saniyede kontrollü geri dön, göğsünde gerilmeyi hisset."],"hata":["Omuzların kulağa doğru kalkması","Kalçanın koltuktan kalkması"],"kas":"Göğüs, ön omuz, triceps"},
-"Smith Machine Low Incline Press": {"hazir":"Smith makinesi: bar sabit bir ray üzerinde hareket eder. Bankı hafif eğime (15-30 derece) getir ve bar üst göğsüne inecek şekilde yerleş.","adim":["Barı omuz genişliğinden biraz geniş kavra, bileğini ters çevirip kilidi aç.","Barı üst göğsüne kontrollü indir.","İt ve dirseklerini kilitlemeden yukarıda dur. Seti bitirince barı kancaya kilitle."],"hata":["Bankı çok dik yapmak (iş omuza kayar)","Barı boyuna doğru indirmek"],"kas":"Üst göğüs, ön omuz, triceps"},
-"Chest Fly Machine": {"hazir":"Pec deck: iki kolu yana açıp önde birleştirirsin. Koltuğu, tutacaklar göğüs hizasında olacak şekilde ayarla.","adim":["Dirseklerin hafif bükülü, tutacakları kavra ve göğsünü dışarı aç.","Kolları önde birleştirirken göğsünü sık.","Yavaşça geri aç, omuzda aşırı gerilme hissettiğin yerde dur."],"hata":["Çok ağır seçip omuzları öne yuvarlamak","Ağırlığı hızla bırakmak"],"kas":"Göğüs"},
-"Shoulder Press Machine": {"hazir":"Koltuğu, tutacaklar omuz hizası veya hafif üstü olacak şekilde ayarla. Sırtın yastığa yaslı olsun.","adim":["Kürek kemiklerini geri sık, tutacakları kavra.","Yukarı it, dirseklerini tam kilitleme.","Kulak hizasına kadar kontrollü indir."],"hata":["Belin aşırı kavislenmesi","Başı öne uzatmak"],"kas":"Omuz, triceps"},
-"Lateral Raise": {"hazir":"Dambıl veya kablo ile kolları yana kaldırırsın. Dik dur, dirsekler hafif bükülü.","adim":["Kolları yana, omuz hizasına kadar kaldır, avuçlar yere baksın.","Üstte 1 saniye dur.","2-3 saniyede indir."],"hata":["Gövdeyi sallayarak kaldırmak","Omuzları kulağa çekmek"],"kas":"Yan omuz"},
-"Triceps Pushdown": {"hazir":"Kablo makinesi, üst makara, bar veya ip. Dirsekler gövdene yapışık.","adim":["Dirsekleri sabitle, bar'ı aşağı it.","Kollar tam uzayana kadar it, 1 saniye sık.","Kontrollü yukarı bırak, dirsek yerinden oynamasın."],"hata":["Dirsekleri öne arkaya sallamak","Gövdeyi öne yıkıp ağırlıkla itmek"],"kas":"Triceps"},
-"Lat Pulldown": {"hazir":"Diz yastığını uylukların üstüne bastıracak şekilde ayarla. Barı omuzdan biraz geniş kavra (nötr tutuşta V tutacak, avuçlar karşı karşıya).","adim":["Göğsünü hafif yukarı kaldır, barı üst göğsüne çek.","Dirsekleri aşağı ve yana sür, sırtını sık.","Barı yavaşça yukarı bırak, kolların tam uzansın."],"hata":["Gövdeyi geriye sallamak","Barı ensenin arkasına çekmek","Sadece kolla çekmek"],"kas":"Sırt (lat), biceps"},
-"Seated Cable Row": {"hazir":"Ayaklarını platforma koy, dizler hafif bükülü. Tutacağı kavra, sırtın dik.","adim":["Kürek kemiklerini birleştirerek tutacağı karnına çek.","1 saniye sık.","Kontrollü ileri bırak, sırtın yuvarlanmasın."],"hata":["Gövdeyi ileri geri sallamak","Omuzları yukarı kaldırmak"],"kas":"Orta sırt, lat, biceps"},
-"Reverse Pec Deck": {"hazir":"Pec deck makinesine ters otur: göğsün yastığa dayalı, tutacaklar önünde omuz hizasında.","adim":["Kollar hafif bükülü, tutacakları geriye ve yana aç.","Kürek kemiklerini sık.","Yavaşça başlangıca dön."],"hata":["Çok ağır seçip sırtla çekmek","Omuzları kaldırmak"],"kas":"Arka omuz, üst sırt"},
-"Cable Curl": {"hazir":"Alt makara, düz veya EZ bar. Dirsekler gövdene yapışık, ayakta dur.","adim":["Barı omuza doğru kıvır.","Üstte 1 saniye sık.","2-3 saniyede indir, kolu tam uzat."],"hata":["Gövdeyi sallayarak kaldırmak","Dirsekleri öne kaydırmak"],"kas":"Biceps"},
-"Smith Machine Squat": {"hazir":"Barı omuzlarının üst arkasına yerleştir. Ayaklarını barın 10-20 cm önüne koy, omuz genişliğinde, uçlar hafif dışa.","adim":["Barı kilitten çıkar, kalçanı geriye ve aşağı doğru oturt.","Uyluklar yere paralel olunca topuklarınla it.","Dizlerin ayak uçları yönünde kalsın. Bitince barı kancaya kilitle."],"hata":["Topukların yerden kalkması","Dizlerin içe çökmesi","Belin yuvarlanması"],"kas":"Ön bacak, kalça"},
-"Romanian Deadlift": {"hazir":"Bar veya dambıllar uyluk önünde. Ayaklar kalça genişliğinde, dizler hafif bükülü.","adim":["Kalçanı geriye iterek barı bacağına yakın aşağı sür.","Arka bacakta gerilme hissedince (diz hizası civarı) dur.","Kalçanı öne sürerek kalk."],"hata":["Sırtı yuvarlamak","Çömelip squat'a çevirmek","Barı vücuttan uzaklaştırmak"],"kas":"Arka bacak, kalça, bel"},
+"Plate Loaded Chest Press": {"hazir":"Plakalı makine: her kol ayrı hareket eder, plakayı sen takarsın. Koltuğu, tutacaklar göğüs ortası hizasında olacak şekilde ayarla. Sırtın ve başın yastıkta olsun.","adim":["Tutacakları kavra, kürek kemiklerini geriye ve aşağı sık.","Kolları ileri it, dirseklerini tam kilitleme.","2 saniyede kontrollü geri dön, göğsünde gerilmeyi hisset."],"hata":["Omuzların kulağa doğru kalkması","Kalçanın koltuktan kalkması"],"kas":"Göğüs, ön omuz, triceps","fig":{"m":["gogus","triceps","omuz"],"eq":[{"k":"r","x":24,"y":72,"w":26,"h":5},{"k":"ln","a":[30,92],"b":[30,77],"w":3},{"k":"ln","a":[24,74],"b":[17,40],"w":6},{"k":"ln","a":[34,8],"b":"ha","w":3},{"k":"c","p":[34,8],"r":3},{"k":"hd"}],"p":[{"h":[38,72],"b":-10,"a":[-62,92],"l":[86,2]},{"h":[38,72],"b":-10,"a":[86,90],"l":[86,2]}]}},
+"Smith Machine Low Incline Press": {"hazir":"Smith makinesi: bar sabit bir ray üzerinde hareket eder. Bankı hafif eğime (15-30 derece) getir ve bar üst göğsüne inecek şekilde yerleş.","adim":["Barı omuz genişliğinden biraz geniş kavra, bileğini ters çevirip kilidi aç.","Barı üst göğsüne kontrollü indir.","İt ve dirseklerini kilitlemeden yukarıda dur. Seti bitirince barı kancaya kilitle."],"hata":["Bankı çok dik yapmak (iş omuza kayar)","Barı boyuna doğru indirmek"],"kas":"Üst göğüs, ön omuz, triceps","fig":{"m":["gogus","triceps","omuz"],"eq":[{"k":"ln","a":[44,6],"b":[44,95],"w":2},{"k":"ln","a":[56,78],"b":[74,78],"w":4},{"k":"ln","a":[56,78],"b":[27,65],"w":5},{"k":"ln","a":[62,78],"b":[62,95],"w":3},{"k":"pl","r":6}],"p":[{"h":[62,70],"b":-66,"a":{"t":[42,50],"b":1},"l":{"t":[84,92.5],"b":-1}},{"h":[62,70],"b":-66,"a":{"t":[42,32],"b":1},"l":{"t":[84,92.5],"b":-1}}]}},
+"Chest Fly Machine": {"hazir":"Pec deck: iki kolu yana açıp önde birleştirirsin. Koltuğu, tutacaklar göğüs hizasında olacak şekilde ayarla.","adim":["Dirseklerin hafif bükülü, tutacakları kavra ve göğsünü dışarı aç.","Kolları önde birleştirirken göğsünü sık.","Yavaşça geri aç, omuzda aşırı gerilme hissettiğin yerde dur."],"hata":["Çok ağır seçip omuzları öne yuvarlamak","Ağırlığı hızla bırakmak"],"kas":"Göğüs","fig":{"v":"f","m":["fgogus","fomuz"],"eq":[{"k":"r","x":46,"y":30,"w":28,"h":40,"rx":4},{"k":"r","x":44,"y":67,"w":32,"h":6},{"k":"ln","a":[60,73],"b":[60,95],"w":3},{"k":"hd","at":"wr"},{"k":"hd","at":"wl"}],"p":[{"h":[60,68],"a":[92,100],"l":[10,4,0.4,1]},{"h":[60,68],"a":[-52,-78,0.5,0.6],"l":[10,4,0.4,1]}]}},
+"Shoulder Press Machine": {"hazir":"Koltuğu, tutacaklar omuz hizası veya hafif üstü olacak şekilde ayarla. Sırtın yastığa yaslı olsun.","adim":["Kürek kemiklerini geri sık, tutacakları kavra.","Yukarı it, dirseklerini tam kilitleme.","Kulak hizasına kadar kontrollü indir."],"hata":["Belin aşırı kavislenmesi","Başı öne uzatmak"],"kas":"Omuz, triceps","fig":{"m":["omuz","triceps"],"eq":[{"k":"r","x":26,"y":72,"w":24,"h":5},{"k":"ln","a":[32,92],"b":[32,77],"w":3},{"k":"ln","a":[26,74],"b":[22,34],"w":6},{"k":"ln","a":[56,4],"b":"ha","w":2.5},{"k":"hd"}],"p":[{"h":[38,72],"b":-6,"a":{"t":[5,-2],"r":"sh","b":1},"l":[86,2]},{"h":[38,72],"b":-6,"a":{"t":[3,-27],"r":"sh","b":1},"l":[86,2]}]}},
+"Lateral Raise": {"hazir":"Dambıl veya kablo ile kolları yana kaldırırsın. Dik dur, dirsekler hafif bükülü.","adim":["Kolları yana, omuz hizasına kadar kaldır, avuçlar yere baksın.","Üstte 1 saniye dur.","2-3 saniyede indir."],"hata":["Gövdeyi sallayarak kaldırmak","Omuzları kulağa çekmek"],"kas":"Yan omuz","fig":{"v":"f","m":["fomuz"],"eq":[{"k":"c","p":"wr","r":3.4,"c":"e2","z":"front"},{"k":"c","p":"wl","r":3.4,"c":"e2","z":"front"}],"p":[{"h":[60,53.5],"a":[8,6]},{"h":[60,53.5],"a":[84,92]}]}},
+"Triceps Pushdown": {"hazir":"Kablo makinesi, üst makara, bar veya ip. Dirsekler gövdene yapışık.","adim":["Dirsekleri sabitle, bar'ı aşağı it.","Kollar tam uzayana kadar it, 1 saniye sık.","Kontrollü yukarı bırak, dirsek yerinden oynamasın."],"hata":["Dirsekleri öne arkaya sallamak","Gövdeyi öne yıkıp ağırlıkla itmek"],"kas":"Triceps","fig":{"m":["triceps"],"eq":[{"k":"r","x":68,"y":4,"w":7,"h":91,"rx":2},{"k":"cb","from":[66,9]},{"k":"hd"}],"p":[{"h":[48,53.5],"b":12,"n":-6,"a":[-4,122],"l":[2,0]},{"h":[48,53.5],"b":12,"n":-6,"a":[-4,8],"l":[2,0]}]}},
+"Lat Pulldown": {"hazir":"Diz yastığını uylukların üstüne bastıracak şekilde ayarla. Barı omuzdan biraz geniş kavra (nötr tutuşta V tutacak, avuçlar karşı karşıya).","adim":["Göğsünü hafif yukarı kaldır, barı üst göğsüne çek.","Dirsekleri aşağı ve yana sür, sırtını sık.","Barı yavaşça yukarı bırak, kolların tam uzansın."],"hata":["Gövdeyi geriye sallamak","Barı ensenin arkasına çekmek","Sadece kolla çekmek"],"kas":"Sırt (lat), biceps","fig":{"m":["sirt","biceps"],"eq":[{"k":"r","x":36,"y":72,"w":24,"h":5},{"k":"ln","a":[44,92],"b":[44,77],"w":3},{"k":"c","p":[69,66],"r":3.5},{"k":"ln","a":[69,66],"b":[74,92],"w":2},{"k":"cb","from":[54,3]},{"k":"bb","r":2.4}],"p":[{"h":[48,72],"b":-10,"a":{"t":[6,-27],"r":"sh","b":1},"l":[86,0]},{"h":[48,72],"b":-14,"a":{"t":[7,0],"r":"sh","b":1},"l":[86,0]}]}},
+"Seated Cable Row": {"hazir":"Ayaklarını platforma koy, dizler hafif bükülü. Tutacağı kavra, sırtın dik.","adim":["Kürek kemiklerini birleştirerek tutacağı karnına çek.","1 saniye sık.","Kontrollü ileri bırak, sırtın yuvarlanmasın."],"hata":["Gövdeyi ileri geri sallamak","Omuzları yukarı kaldırmak"],"kas":"Orta sırt, lat, biceps","fig":{"m":["sirt","biceps"],"eq":[{"k":"r","x":22,"y":81,"w":30,"h":5},{"k":"ln","a":[37,86],"b":[37,95],"w":3},{"k":"ln","a":[78,72],"b":[78,92],"w":4},{"k":"r","x":96,"y":56,"w":8,"h":39,"rx":2},{"k":"cb","from":[96,62]},{"k":"hd"}],"p":[{"h":[36,79],"b":16,"a":{"t":[69,62],"b":1},"l":{"t":[74,83],"b":-1},"f":180},{"h":[36,79],"b":-4,"a":{"t":[44,67],"b":1},"l":{"t":[74,83],"b":-1},"f":180}]}},
+"Reverse Pec Deck": {"hazir":"Pec deck makinesine ters otur: göğsün yastığa dayalı, tutacaklar önünde omuz hizasında.","adim":["Kollar hafif bükülü, tutacakları geriye ve yana aç.","Kürek kemiklerini sık.","Yavaşça başlangıca dön."],"hata":["Çok ağır seçip sırtla çekmek","Omuzları kaldırmak"],"kas":"Arka omuz, üst sırt","fig":{"v":"f","m":["fomuz","fsirt"],"eq":[{"k":"r","x":46,"y":30,"w":28,"h":40,"rx":4},{"k":"r","x":44,"y":67,"w":32,"h":6},{"k":"ln","a":[60,73],"b":[60,95],"w":3},{"k":"hd","at":"wr"},{"k":"hd","at":"wl"}],"p":[{"h":[60,68],"a":[-52,-78,0.5,0.6],"l":[10,4,0.4,1]},{"h":[60,68],"a":[92,96],"l":[10,4,0.4,1]}]}},
+"Cable Curl": {"hazir":"Alt makara, düz veya EZ bar. Dirsekler gövdene yapışık, ayakta dur.","adim":["Barı omuza doğru kıvır.","Üstte 1 saniye sık.","2-3 saniyede indir, kolu tam uzat."],"hata":["Gövdeyi sallayarak kaldırmak","Dirsekleri öne kaydırmak"],"kas":"Biceps","fig":{"m":["biceps"],"eq":[{"k":"r","x":70,"y":70,"w":7,"h":25,"rx":2},{"k":"cb","from":[69,88]},{"k":"bb","r":2.4}],"p":[{"h":[48,53.5],"b":2,"a":[2,8],"l":[2,0]},{"h":[48,53.5],"b":2,"a":[-2,155],"l":[2,0]}]}},
+"Smith Machine Squat": {"hazir":"Barı omuzlarının üst arkasına yerleştir. Ayaklarını barın 10-20 cm önüne koy, omuz genişliğinde, uçlar hafif dışa.","adim":["Barı kilitten çıkar, kalçanı geriye ve aşağı doğru oturt.","Uyluklar yere paralel olunca topuklarınla it.","Dizlerin ayak uçları yönünde kalsın. Bitince barı kancaya kilitle."],"hata":["Topukların yerden kalkması","Dizlerin içe çökmesi","Belin yuvarlanması"],"kas":"Ön bacak, kalça","fig":{"m":["quad","kalca"],"eq":[{"k":"ln","a":[49,4],"b":[49,95],"w":2},{"k":"pl","at":["sh",-1,-2],"r":5.5}],"p":[{"h":[48,53.5],"b":3,"a":[-35,170,0.6],"l":{"t":[54,92.5],"b":-1}},{"h":[36,72],"b":30,"n":-20,"a":[-35,170,0.6],"l":{"t":[54,92.5],"b":-1}}]}},
+"Romanian Deadlift": {"hazir":"Bar veya dambıllar uyluk önünde. Ayaklar kalça genişliğinde, dizler hafif bükülü.","adim":["Kalçanı geriye iterek barı bacağına yakın aşağı sür.","Arka bacakta gerilme hissedince (diz hizası civarı) dur.","Kalçanı öne sürerek kalk."],"hata":["Sırtı yuvarlamak","Çömelip squat'a çevirmek","Barı vücuttan uzaklaştırmak"],"kas":"Arka bacak, kalça, bel","fig":{"m":["ham","kalca","bel"],"eq":[{"k":"bb"}],"p":[{"h":[52,53.5],"b":3,"a":[0,0],"l":{"t":[56,92.5],"b":-1}},{"h":[38,57],"b":72,"n":-25,"a":[0,0],"l":{"t":[56,92.5],"b":-1}}]}},
 "Leg Press": {"hazir":"Koltuğu, dizlerin yaklaşık 90 derece bükülecek şekilde ayarla. Ayaklar platformun ortasında, omuz genişliğinde.","adim":["Güvenlik kollarını aç, platformu kontrollü indir (diz yaklaşık 90 derece).","Topuklarınla it, dizleri tam kilitleme.","Bitince güvenlik kollarını kilitle."],"hata":["Kalçanın koltuktan kalkıp belin yuvarlanması","Dizlerin içe çökmesi","Dizleri tam kilitlemek"],"kas":"Ön bacak, kalça"},
 "Leg Extension": {"hazir":"Yastık bileklerinin hemen üstünde olsun, dizin makinenin dönme eksenine hizalı. Sırtın yastığa yaslı.","adim":["Ayaklarını uzat, üstte 1 saniye sık.","2-3 saniyede indir.","Kalçan koltukta kalsın."],"hata":["Sallayarak kaldırmak","Kalçanın koltuktan kalkması"],"kas":"Ön bacak"},
 "Seated Leg Curl": {"hazir":"Yastık baldırının arka alt kısmında, diz eksenin makine eksenine hizalı. Uyluk yastığını sabitle.","adim":["Topuklarını kalçana doğru çek.","1 saniye sık.","Yavaşça başlangıca bırak."],"hata":["Kalçanı kaldırmak","Ağırlığı hızla bırakmak"],"kas":"Arka bacak"},
@@ -4353,11 +4375,212 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
   }
   function guideBlock(key, multi) {
     var g = GUIDE[key];
-    return '<div class="gd-ex">' + (multi ? '<h3 class="gd-part">' + esc(key) + '</h3>' : '') +
+    return '<div class="gd-ex">' + (multi ? '<h3 class="gd-part">' + esc(key) + '</h3>' : '') + figHTML(key) +
       '<section class="gd-sec"><span class="lbl">Hazırlık</span><p>' + esc(g.hazir) + '</p></section>' +
       '<section class="gd-sec"><span class="lbl">Nasıl yapılır</span><ol>' + g.adim.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></section>' +
       '<section class="gd-sec"><span class="lbl">Sık hatalar</span><ul>' + g.hata.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' +
       '<section class="gd-sec"><span class="lbl">Çalışan kaslar</span><div class="gd-chips">' + g.kas.split(',').map(function (x) { x = x.trim(); return '<span>' + esc(x.charAt(0).toLocaleUpperCase('tr') + x.slice(1)) + '</span>'; }).join('') + '</div></section></div>';
+  }
+  /* GUIDE_FIG_ENGINE */
+  /* ---- exercise figures (GÖREV 17): one parametric SVG figure. A movement = equipment + two poses.
+     Side view faces right. Angles in degrees: limbs 0 = straight down, 90 = forward, 180 = up, -90 = back;
+     torso 0 = upright, + leans forward, -90 = lying on the back with the head to the left.
+     A limb is [upper, lower] absolute angles, or {t:[x,y], b:±1} (two-bone IK, b = which side the joint bends). ---- */
+  var FIG_L = { T: 25, U: 15, F: 13, H: 20, S: 19, P: 7, N: 8.6, R: 5.6 }, FIG_N = 24, FIG_DUR = '1.6s';
+  function fgR(a) { return a * Math.PI / 180; }
+  function fgDir(a) { return [Math.sin(fgR(a)), Math.cos(fgR(a))]; }
+  function fgAdd(p, v, k) { return [p[0] + v[0] * k, p[1] + v[1] * k]; }
+  function fgAng(p, q) { return Math.atan2(q[0] - p[0], q[1] - p[1]) * 180 / Math.PI; }
+  function fgIK(o, t, l1, l2, bend) {
+    var dx = t[0] - o[0], dy = t[1] - o[1], d = Math.sqrt(dx * dx + dy * dy);
+    var dc = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(l1 + l2 - 0.01, d));
+    var A = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + dc * dc - l2 * l2) / (2 * l1 * dc))));
+    var ang = Math.atan2(dy, dx) + bend * A, m = [o[0] + Math.cos(ang) * l1, o[1] + Math.sin(ang) * l1];
+    var ex = t[0] - m[0], ey = t[1] - m[1], el = Math.sqrt(ex * ex + ey * ey) || 1;
+    return [m, [m[0] + ex / el * l2, m[1] + ey / el * l2]];
+  }
+  function fgLimb(o, s, l1, l2, J) {
+    if (s && s.t) { var r = s.r ? J[s.r] : [0, 0]; return fgIK(o, [r[0] + s.t[0], r[1] + s.t[1]], l1, l2, s.b || 1); }
+    var m = fgAdd(o, fgDir(s[0]), l1 * (s[2] || 1));
+    return [m, fgAdd(m, fgDir(s[1]), l2 * (s[3] || s[2] || 1))];
+  }
+  /* mix two poses (same shape); numbers are interpolated, everything else is taken from a */
+  function fgMix(a, b, k) {
+    if (typeof a === 'number') { return a + ((typeof b === 'number' ? b : a) - a) * k; }
+    if (Array.isArray(a)) { return a.map(function (x, i) { return fgMix(x, b ? b[i] : x, k); }); }
+    if (a && typeof a === 'object') { var o = {}; Object.keys(a).forEach(function (q) { o[q] = fgMix(a[q], b ? b[q] : a[q], k); }); return o; }
+    return a;
+  }
+  /* joints of one pose */
+  function fgJoints(p, view) {
+    var L = FIG_L, J = {};
+    if (view === 'f') {
+      /* front view: x is the body's left-right, angles open outward (mirrored for the other side) */
+      var cx = p.h[0], hy = p.h[1], sy = hy - L.T * (p.tk || 1), sw = 9;
+      /* tk shortens the torso (bent forward toward the viewer), hk moves the head down in front of it */
+      J.hip = [cx, hy]; J.sh = [cx, sy]; J.hd = [cx, sy - (L.N - 0.5) * (p.hk === undefined ? 1 : p.hk)];
+      [[1, 'r'], [-1, 'l']].forEach(function (sd) {
+        var s = sd[0], n = sd[1], o = [cx + s * sw, sy + 1.5], a = p.a, m = function (v) { return [s * Math.sin(fgR(v)), Math.cos(fgR(v))]; };
+        var e = fgAdd(o, m(a[0]), L.U * (a[2] || 1)), h = fgAdd(e, m(a[1]), L.F * (a[3] || a[2] || 1));
+        J['s' + n] = o; J['e' + n] = e; J['w' + n] = h;
+        var lo = [cx + s * 4.5, hy], lg = p.l || [4, 4], k = fgAdd(lo, m(lg[0]), L.H * (lg[2] || 1)), an = fgAdd(k, m(lg[1]), L.S * (lg[3] || 1));
+        J['p' + n] = lo; J['k' + n] = k; J['a' + n] = an; J['t' + n] = [an[0] + s * 3.5, an[1]];
+      });
+      return J;
+    }
+    if (view === 'e') {
+      /* end view, lying on a bench seen from the feet: shoulders left-right, arms move in that plane */
+      var ex = p.h[0], ey = p.h[1];
+      J.sh = [ex, ey]; J.hd = [ex, ey - 4];
+      [[1, 'r'], [-1, 'l']].forEach(function (sd) {
+        var s = sd[0], n = sd[1], o = [ex + s * 10, ey], a = p.a, m = function (v) { return [s * Math.sin(fgR(v)), Math.cos(fgR(v))]; };
+        var e = fgAdd(o, m(a[0]), L.U), h = fgAdd(e, m(a[1]), L.F);
+        J['s' + n] = o; J['e' + n] = e; J['w' + n] = h;
+      });
+      return J;
+    }
+    J.hip = p.h;
+    var tu = [Math.sin(fgR(p.b)), -Math.cos(fgR(p.b))];
+    J.sh = fgAdd(J.hip, tu, L.T);
+    J.hd = fgAdd(J.sh, [Math.sin(fgR(p.b + (p.n || 0))), -Math.cos(fgR(p.b + (p.n || 0)))], L.N);
+    var a1 = fgLimb(J.sh, p.a, L.U, L.F, J), a2 = fgLimb(J.sh, p.a2 || p.a, L.U, L.F, J);
+    J.el = a1[0]; J.ha = a1[1]; J.el2 = a2[0]; J.ha2 = a2[1];
+    var l1 = fgLimb(J.hip, p.l, L.H, L.S, J), l2 = fgLimb(J.hip, p.l2 || p.l, L.H, L.S, J);
+    J.kn = l1[0]; J.an = l1[1]; J.kn2 = l2[0]; J.an2 = l2[1];
+    J.to = fgAdd(J.an, fgDir(p.f === undefined ? 90 : p.f), L.P);
+    J.to2 = fgAdd(J.an2, fgDir(p.f2 === undefined ? (p.f === undefined ? 90 : p.f) : p.f2), L.P);
+    return J;
+  }
+  /* muscle zones: [segment, from, to, side] side +1 front, -1 back, 0 whole */
+  var FIG_MUS = {
+    gogus: [['to', .6, .93, 1]], sirt: [['to', .38, .9, -1]], bel: [['to', .05, .4, -1]], karin: [['to', .12, .6, 1]],
+    omuz: [['ua', 0, .42, 0], ['ua2', 0, .42, 0]], arkaomuz: [['ua', 0, .38, -1], ['ua2', 0, .38, -1]],
+    biceps: [['ua', .3, .95, 1], ['ua2', .3, .95, 1]], biceps1: [['ua', .3, .95, 1]], triceps1: [['ua', .25, .95, -1]], triceps: [['ua', .25, .95, -1], ['ua2', .25, .95, -1]],
+    onkol: [['fa', .05, .7, 0], ['fa2', .05, .7, 0]],
+    quad: [['th', .12, .95, 1], ['th2', .12, .95, 1]], ham: [['th', .15, .92, -1], ['th2', .15, .92, -1]],
+    kalca: [['to', -.04, .16, -1], ['th', 0, .3, -1], ['th2', 0, .3, -1]], baldir: [['sh', .08, .55, -1], ['sh2', .08, .55, -1]],
+    /* front / end view */
+    fomuz: [['ur', 0, .42, 0], ['ul', 0, .42, 0]], fgogus: [['ch', 0, 1, 0]], fsirt: [['ch', 0, 1, 0]]
+  };
+  /* body segments in draw order: [id, from, to, width, class] */
+  function fgSegs(J, view) {
+    /* [id, from, to, width, class, group]; a group is outlined as one piece so a limb in front of the body stays readable */
+    if (view === 'f') {
+      return [['tl', 'pl', 'kl', 8, 'b', 1], ['sl', 'kl', 'al', 6.5, 'b', 1], ['ftl', 'al', 'tl', 4, 'b', 1],
+        ['tr', 'pr', 'kr', 8, 'b', 2], ['sr', 'kr', 'ar', 6.5, 'b', 2], ['ftr', 'ar', 'tr', 4, 'b', 2],
+        ['to', 'hip', 'sh', 15, 'b', 3], ['ch', 'sl', 'sr', 7, 'b', 3],
+        ['ul', 'sl', 'el', 6.5, 'b', 4], ['fl', 'el', 'wl', 5.5, 'b', 4], ['ur', 'sr', 'er', 6.5, 'b', 5], ['fr', 'er', 'wr', 5.5, 'b', 5]];
+    }
+    if (view === 'e') {
+      return [['ch', 'sl', 'sr', 12, 'b', 1], ['ul', 'sl', 'el', 6.5, 'b', 2], ['fl', 'el', 'wl', 5.5, 'b', 2], ['ur', 'sr', 'er', 6.5, 'b', 3], ['fr', 'er', 'wr', 5.5, 'b', 3]];
+    }
+    return [['ua2', 'sh', 'el2', 6.5, 'f', 1], ['fa2', 'el2', 'ha2', 5.5, 'f', 1], ['th2', 'hip', 'kn2', 9, 'f', 2], ['sh2', 'kn2', 'an2', 7, 'f', 2], ['ft2', 'an2', 'to2', 4.5, 'f', 2],
+      ['to', 'hip', 'sh', 11.5, 'b', 3], ['th', 'hip', 'kn', 9, 'b', 4], ['sh', 'kn', 'an', 7, 'b', 4], ['ft', 'an', 'to', 4.5, 'b', 4],
+      ['ua', 'sh', 'el', 6.5, 'b', 5], ['fa', 'el', 'ha', 5.5, 'b', 5]];
+  }
+  /* one frame -> flat list of shapes, each a plain object; same list shape every frame so attributes can be animated */
+  function fgFrame(fig, p) {
+    var view = fig.v || 's', J = fgJoints(p, view), segs = fgSegs(J, view), out = [], W = {};
+    segs.forEach(function (s) { W[s[0]] = s; });
+    function line(a, b, w, c) { out.push({ k: 'l', c: c, w: w, x1: a[0], y1: a[1], x2: b[0], y2: b[1] }); }
+    function circ(p0, r, c) { out.push({ k: 'c', c: c, r: r, cx: p0[0], cy: p0[1] }); }
+    function at(ref) {
+      /* "ha", "ha2", "an", "hip" … with optional [dx,dy] */
+      return typeof ref === 'string' ? J[ref] : [J[ref[0]][0] + (ref[1] || 0), J[ref[0]][1] + (ref[2] || 0)];
+    }
+    var eqs = fig.eq || [];
+    function equip(layer) {
+      eqs.forEach(function (e) {
+        var ly = e.z || (e.k === 'db' || e.k === 'bb' || e.k === 'hd' || e.k === 'kb' || e.k === 'pl' ? 'front' : 'back');
+        if (ly !== layer) { return; }
+        if (e.k === 'r') { out.push({ k: 'r', c: e.c || 'e', x: e.x, y: e.y, w: e.w, h: e.h, rx: e.rx === undefined ? 2 : e.rx, rot: e.rot || 0 }); }
+        else if (e.k === 'ln') { line(e.a.length === 2 && typeof e.a[0] === 'number' ? e.a : at(e.a), e.b.length === 2 && typeof e.b[0] === 'number' ? e.b : at(e.b), e.w || 2, e.c || 'e'); }
+        else if (e.k === 'db') { var q = at(e.at || 'ha'), ra = fgR(e.rot || 0), dx = Math.cos(ra) * 4.5, dy = Math.sin(ra) * 4.5; line([q[0] - dx, q[1] - dy], [q[0] + dx, q[1] + dy], 6.5, 'e2'); line([q[0] - dx * .45, q[1] - dy * .45], [q[0] + dx * .45, q[1] + dy * .45], 3.2, 'bg'); }
+        else if (e.k === 'bb') { var q2 = at(e.at || 'ha'); circ(q2, e.r || 9, 'e2'); circ(q2, 1.8, 'bg'); }
+        else if (e.k === 'pl') { var q3 = at(e.at || 'ha'); circ(q3, e.r || 6.5, 'e2'); circ(q3, 1.5, 'bg'); }
+        else if (e.k === 'kb') { var q4 = at(e.at || 'ha'); circ([q4[0], q4[1] + 6], 5.5, 'e2'); }
+        else if (e.k === 'hd') { circ(at(e.at || 'ha'), e.r || 2.6, 'e2'); }
+        else if (e.k === 'cb') { var q5 = at(e.at || 'ha'); line(e.from, q5, 1.4, 'e'); circ(e.from, 2.6, 'e'); }
+        else if (e.k === 'c') { circ(typeof e.p[0] === 'number' ? e.p : at(e.p), e.r, e.c || 'e'); }
+      });
+    }
+    equip('back');
+    if (view === 'e') { circ(J.hd, FIG_L.R, 'f'); }
+    var mz = [];
+    (fig.m || []).forEach(function (m) { (FIG_MUS[m] || []).forEach(function (z) { if (W[z[0]]) { mz.push(z); } }); });
+    var groups = [];
+    segs.forEach(function (s) { if (groups.indexOf(s[5]) < 0) { groups.push(s[5]); } });
+    groups.forEach(function (gid) {
+      var gs = segs.filter(function (s) { return s[5] === gid; }), head = gs.some(function (s) { return s[0] === 'to'; }) && view !== 'e';
+      gs.forEach(function (s) { line(J[s[1]], J[s[2]], s[3] + 2.6, 'bg'); });
+      if (head) { circ(J.hd, FIG_L.R + 1.3, 'bg'); }
+      gs.forEach(function (s) { line(J[s[1]], J[s[2]], s[3], s[4]); });
+      if (head) { circ(J.hd, FIG_L.R, 'b'); }
+      gs.forEach(function (s) {
+        var a = J[s[1]], b = J[s[2]];
+        mz.forEach(function (z) {
+          if (z[0] !== s[0]) { return; }
+          var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1, nx = dy / len, ny = -dx / len;
+          /* front normal: the side a limb's front faces in a right-facing figure (the torso runs upward, so it flips) */
+          var off = (s[0] === 'to' ? -1 : 1) * z[3] * s[3] / 4, w = z[3] ? s[3] / 2 : s[3] - 1;
+          var p1 = [a[0] + dx * z[1] + nx * off, a[1] + dy * z[1] + ny * off], p2 = [a[0] + dx * z[2] + nx * off, a[1] + dy * z[2] + ny * off];
+          line(p1, p2, w, s[4] === 'f' ? 'mf' : 'm');
+        });
+      });
+    });
+    equip('front');
+    return out;
+  }
+  var FIG_ATTR = { l: ['x1', 'y1', 'x2', 'y2'], c: ['cx', 'cy'], r: ['x', 'y'] };
+  function fgEase(t) { return (1 - Math.cos(2 * Math.PI * t)) / 2; }
+  function fgShape(sh, frames, i) {
+    var a = FIG_ATTR[sh.k], tag = sh.k === 'l' ? 'line' : sh.k === 'c' ? 'circle' : 'rect', st = '', an = '';
+    var cls = 'fg-' + sh.c;
+    if (sh.k === 'l') { st += ' stroke-width="' + sh.w + '"'; }
+    if (sh.k === 'c') { st += ' r="' + sh.r + '"'; }
+    if (sh.k === 'r') { st += ' width="' + sh.w + '" height="' + sh.h + '" rx="' + sh.rx + '"' + (sh.rot ? ' transform="rotate(' + sh.rot + ' ' + sh.x + ' ' + sh.y + ')"' : ''); }
+    a.forEach(function (q) {
+      var vals = frames.map(function (f) { return Math.round(f[i][q] * 10) / 10; });
+      var same = vals.every(function (v) { return v === vals[0]; });
+      st += ' ' + q + '="' + vals[0] + '"';
+      if (!same) { an += '<animate attributeName="' + q + '" values="' + vals.join(';') + '" dur="' + FIG_DUR + '" repeatCount="indefinite"/>'; }
+    });
+    return '<' + tag + ' class="' + cls + '"' + st + (an ? '>' + an + '</' + tag + '>' : '/>');
+  }
+  /* the frame hugs the drawing (both poses and every step between), so each figure uses the space it is given */
+  function fgBox(fig, frames) {
+    var b = [1e9, 1e9, -1e9, -1e9], fy = fig.fy || 95;
+    function grow(x, y, r) { b[0] = Math.min(b[0], x - r); b[1] = Math.min(b[1], y - r); b[2] = Math.max(b[2], x + r); b[3] = Math.max(b[3], y + r); }
+    frames.forEach(function (f) {
+      f.forEach(function (sh) {
+        if (sh.k === 'l') { grow(sh.x1, sh.y1, sh.w / 2); grow(sh.x2, sh.y2, sh.w / 2); }
+        else if (sh.k === 'c') { grow(sh.cx, sh.cy, sh.r); }
+        else if (sh.k === 'r') { var a = fgR(sh.rot || 0), c = Math.cos(a), sn = Math.sin(a); [[0, 0], [sh.w, 0], [0, sh.h], [sh.w, sh.h]].forEach(function (q) { grow(sh.x + q[0] * c - q[1] * sn, sh.y + q[0] * sn + q[1] * c, 0); }); }
+      });
+    });
+    if (fig.fl !== false) { b[3] = Math.max(b[3], fy + 1); }
+    var pad = 3;
+    return [b[0] - pad, b[1] - pad, b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad].map(function (v) { return Math.round(v * 10) / 10; });
+  }
+  function fgFrames(fig) {
+    var fr = [];
+    for (var i = 0; i <= FIG_N; i++) { fr.push(fgFrame(fig, fgMix(fig.p[0], fig.p[1], fgEase(i / FIG_N)))); }
+    return fr;
+  }
+  function figSVG(fig, mode, all, vb) {
+    /* mode: 'anim' (loop) or 0 / 1 (still start / end pose) */
+    all = all || fgFrames(fig); vb = vb || fgBox(fig, all);
+    var frames = mode === 'anim' ? all : [mode ? all[FIG_N / 2] : all[0]], fy = fig.fy || 95;
+    var floor = fig.fl === false ? '' : '<line class="fg-fl" x1="' + (vb[0] + 2) + '" y1="' + fy + '" x2="' + (vb[0] + vb[2] - 2) + '" y2="' + fy + '"/>';
+    return '<svg viewBox="' + vb.join(' ') + '" aria-hidden="true" focusable="false">' + floor + frames[0].map(function (sh, k) { return fgShape(sh, frames, k); }).join('') + '</svg>';
+  }
+  function figHTML(key) {
+    var g = GUIDE[key], fig = g && g.fig;
+    if (!fig) { return ''; }
+    var all = fgFrames(fig), vb = fgBox(fig, all);
+    return '<figure class="fg" aria-label="' + esc(key) + ': hareketin çizimi">' +
+      '<div class="fg-anim">' + figSVG(fig, 'anim', all, vb) + '</div>' +
+      '<div class="fg-still"><div>' + figSVG(fig, 0, all, vb) + '<span>Başlangıç</span></div><div>' + figSVG(fig, 1, all, vb) + '<span>Bitiş</span></div></div></figure>';
   }
   function openGuide(keyStr, btn) {
     var keys = String(keyStr).split('|').filter(function (k) { return GUIDE[k]; });
@@ -5269,7 +5492,7 @@ html.sheet-open, html.sheet-open body { overflow: hidden; }
 
   /* test and console hook (GÖREV 11a) */
   window.AD = window.AD || {};
-  window.AD.normProfile = normProfile;
+  window.AD.normProfile = normProfile; window.AD.figHTML = figHTML; window.AD.figData = function (k) { return GUIDE[k] && GUIDE[k].fig; }; window.AD.figKeys = function () { return Object.keys(GUIDE).filter(function (k) { return GUIDE[k] && GUIDE[k].fig; }); };
   window.AD.buildProgram = buildProgram;
   window.AD.validateProgram = validateProgram;
   window.AD.weeklySets = weeklySets;
