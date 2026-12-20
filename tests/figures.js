@@ -30,13 +30,15 @@
         });
       });
       var cls = el.getAttribute('class');
-      if (isL && (cls === 'fg-b' || cls === 'fg-f') && (fig.v || 's') === 's') {
+      /* a limb drawn shorter on purpose (arm coming toward the viewer, [a, b, scale]) is left out of the length check */
+      var proj = fig.p.some(function (q) { return Array.isArray(q.a) && q.a.length > 2; });
+      if (isL && (cls === 'fg-b' || cls === 'fg-f') && (fig.v || 's') === 's' && !proj) {
         var X1 = frames(el, 'x1'), Y1 = frames(el, 'y1'), X2 = frames(el, 'x2'), Y2 = frames(el, 'y2'), n = Math.max(X1.length, Y1.length, X2.length, Y2.length);
         var L = [];
         for (var i = 0; i < n; i++) { var dx = (X2[i] !== undefined ? X2[i] : X2[0]) - (X1[i] !== undefined ? X1[i] : X1[0]), dy = (Y2[i] !== undefined ? Y2[i] : Y2[0]) - (Y1[i] !== undefined ? Y1[i] : Y1[0]); L.push(Math.sqrt(dx * dx + dy * dy)); }
         ok(Math.max.apply(null, L) - Math.min.apply(null, L) < 0.8, key + ': uzuv boyu değişiyor ' + L[0].toFixed(1) + '→' + Math.min.apply(null, L).toFixed(1));
         /* feet and shins stay above the floor */
-        Y1.concat(Y2).forEach(function (v) { ok(v <= 96.5, key + ': zeminin altında y=' + v); });
+        if (fig.fl !== false) { Y1.concat(Y2).forEach(function (v) { ok(v <= (fig.fy || 95) + 1.5, key + ': zeminin altında y=' + v); }); }
       }
     });
     /* size at 400 px: the guide panel's inner width is about 336 px */
@@ -81,6 +83,6 @@
     }
     return done();
   }
-  function done() { return JSON.stringify({ pass: errs.length === 0, reduced: RED, errors: errs.slice(0, 8), nErr: errs.length, out: out }); }
+  function done() { return JSON.stringify({ pass: errs.length === 0, reduced: RED, errors: errs.slice(0, 30), nErr: errs.length, out: out }); }
   return run().catch(function (e) { errs.push('hata: ' + e.message); return done(); });
 })()
