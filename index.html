@@ -2563,7 +2563,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   /* a very short, quiet click for a done set (iPhone gives no haptic here). The audio session is 'ambient',
      so the silent switch mutes it; it can be turned off in Vücut. Device setting, not user data. */
   var UI_KEY = 'antrenman-defteri-ui-v1';
-  var uiPrefs = (function () { var o = readLS(UI_KEY) || {}; return { tick: o.tick !== false }; })();
+  var uiPrefs = (function () { var o = readLS(UI_KEY) || {}; return { tick: o.tick !== false, awake: o.awake !== false }; })();
   function tickSound() {
     if (!uiPrefs.tick) { return; }
     try {
@@ -3123,8 +3123,9 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 
   var finishFresh = false;
   function renderTraining() {
-    if (todayMode === 'finish' && finishKey && log[finishKey]) { view.innerHTML = finishHTML(finishKey, finishFresh); finishFresh = false; return; }
-    if (todayMode !== 'workout' && wantLanding()) { view.innerHTML = landingHTML(); return; }
+    if (todayMode === 'finish' && finishKey && log[finishKey]) { setLive(false); view.innerHTML = finishHTML(finishKey, finishFresh); finishFresh = false; return; }
+    if (todayMode !== 'workout' && wantLanding()) { setLive(false); view.innerHTML = landingHTML(); return; }
+    setLive(true);
     view.innerHTML = '<div id="week" class="brief-w"></div><div id="strip" class="strip"></div><div id="day"></div>';
     renderWeek(); renderStrip(); renderDay();
   }
@@ -3322,6 +3323,8 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       '</select></section>';
     h += '<section class="card"><span class="lbl">Ses</span><div class="snd-row"><p class="muted">Set işaretlerken kısa bir tık sesi. Telefon sessizdeyse çalmaz.</p>' +
       '<button type="button" class="btn ghost sm" data-act="tick-toggle" aria-pressed="' + uiPrefs.tick + '">' + (uiPrefs.tick ? 'Açık' : 'Kapalı') + '</button></div></section>';
+    h += '<section class="card"><span class="lbl">Ekran</span><div class="snd-row"><p class="muted">Antrenmanda ekran açık kalsın.' + (navigator.wakeLock ? '' : ' Bu tarayıcı desteklemiyor.') + '</p>' +
+      '<button type="button" class="btn ghost sm" data-act="awake-toggle" aria-pressed="' + uiPrefs.awake + '">' + (uiPrefs.awake ? 'Açık' : 'Kapalı') + '</button></div></section>';
     h += '<section class="card"><span class="lbl">Titreşim</span><p class="muted">iPhone’da iOS 18 ve sonrası gerekir; Ayarlar › Ses ve Dokunuş › Sistem Dokunuşları açık olmalı.</p><button type="button" class="btn ghost sm" data-act="haptic-test">Titreşimi dene</button></section>';
     h += programCardHTML();
     h += termsHTML();
@@ -4869,6 +4872,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     else if (act === 'prog-use') { var pv2 = b.getAttribute('data-v'); if (pv2 !== profile.activeProgram) { setActiveProgram(pv2); toast(pv2 === 'auto' ? 'Otomatik program etkin.' : 'Benim programım etkin.'); } }
     else if (act === 'prog-redo') { obOpen('redo'); }
     else if (act === 'fin-close') { todayMode = null; render(); window.scrollTo(0, 0); }
+    else if (act === 'awake-toggle') { uiPrefs.awake = !uiPrefs.awake; writeLS(UI_KEY, uiPrefs); syncAwake(); render(); }
     else if (act === 'tick-toggle') { uiPrefs.tick = !uiPrefs.tick; writeLS(UI_KEY, uiPrefs); if (uiPrefs.tick) { tickSound(); } render(); }
     else if (act === 'haptic-test') {
       haptic([30, 90, 30]);
@@ -5018,7 +5022,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     updateProgress(cur);
     renderWeek();
     if (on) {
-      startRest(e.rest); keepAwake();
+      startRest(e.rest);
       btn.classList.remove('go'); void btn.offsetWidth; btn.classList.add('go');
       if (motionOK()) { flashEl(set, 'row-flash', 420); if (card.classList.contains('done')) { flashEl(card.querySelector('.ex-n'), 'badge-pop', 420); } }
       var pr = set.querySelector('.pr');
@@ -5137,7 +5141,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 
   /* ================= rest timer ================= */
   var restEl = document.getElementById('rest'), restTime = document.getElementById('rest-time'), restLab = document.getElementById('rest-l');
-  var restEnd = 0, restInt = null, restToken = 0, audioCtx = null;
+  var restEnd = 0, restInt = null, restToken = 0, audioCtx = null, restStats = { beeps: 0 };
   function primeAudio() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -5153,6 +5157,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     document.addEventListener(evName, function () { if (!audioCtx || audioCtx.state !== 'running') { primeAudio(); } }, { passive: true, capture: true });
   });
   function beep() {
+    restStats.beeps++;
     try {
       if (!audioCtx) { return; }
       var t = audioCtx.currentTime;
@@ -5165,82 +5170,130 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     } catch (e) {}
     haptic([200, 100, 200]);
   }
-  /* one SVG stroke drains per start or +15 sn (no seam); the last 10 seconds pulse */
+  /* The ring and the clock both read one absolute end time (restEnd) and the total (restTotal) on every frame and
+     every tick. Nothing is driven by a CSS transition or a counter, so a locked phone or a throttled tab cannot
+     leave the ring behind the clock. States: 'off' | 'run' | 'end' (the "Sıradaki set" banner, 6 s). */
   var RR_C = 2 * Math.PI * 27, rrArc = document.getElementById('rr-arc'), rrWrap = document.getElementById('rest-ring'), restTotal = 0;
-  function ringRun() {
-    var remain = Math.max(0, restEnd - Date.now()), f = restTotal ? remain / restTotal : 0;
-    rrArc.style.transition = 'none';
+  var restState = 'off', restRaf = 0, END_SHOW = 6000;
+  rrArc.style.transition = 'none';
+  function ringDraw(remain) {
+    var f = restTotal ? Math.max(0, Math.min(1, remain / restTotal)) : 0;
     rrArc.style.strokeDashoffset = (RR_C * (1 - f)).toFixed(2);
-    if (wbReduce()) { return; }
-    void rrArc.getBoundingClientRect();
-    rrArc.style.transition = 'stroke-dashoffset ' + remain + 'ms linear';
-    rrArc.style.strokeDashoffset = RR_C.toFixed(2);
   }
-  function tick() {
-    var left = Math.ceil((restEnd - Date.now()) / 1000);
-    if (left <= 0) { endRest(); return; }
-    restTime.textContent = mmss(left);
+  /* one place that turns "now" into what is on screen: ring, clock text, pulse, and the end of the rest */
+  function restRender() {
+    if (restState !== 'run') { return; }
+    var now = Date.now(), remain = restEnd - now;
+    if (remain <= 0) {
+      var over = now - restEnd;
+      /* ended long ago (phone was locked): just close; a little ago: show "Sıradaki set" without a beep */
+      if (over >= END_SHOW) { stopRest(); return; }
+      endRest(over > 1500);
+      return;
+    }
+    var left = Math.ceil(remain / 1000), txt = mmss(left);
+    if (restTime.textContent !== txt) { restTime.textContent = txt; }
     rrWrap.classList.toggle('pulse', left <= 3);
-    if (wbReduce() && restTotal) { rrArc.style.strokeDashoffset = (RR_C * (1 - Math.max(0, restEnd - Date.now()) / restTotal)).toFixed(2); }
+    ringDraw(remain);
+  }
+  function tick() { restRender(); }
+  function restLoop() {
+    restRaf = 0;
+    if (restState !== 'run' || document.visibilityState !== 'visible' || wbReduce()) { return; }
+    restRender();
+    if (restState === 'run') { restRaf = requestAnimationFrame(restLoop); }
+  }
+  function restKick() { if (!restRaf && restState === 'run' && document.visibilityState === 'visible' && !wbReduce()) { restRaf = requestAnimationFrame(restLoop); } }
+  function restRun() {
+    clearInterval(restInt);
+    restState = 'run';
+    restRender();
+    restInt = setInterval(tick, 250);
+    restKick();
+    syncAwake();
   }
   function startRest(sec) {
     primeAudio();
     restEnd = Date.now() + sec * 1000;
+    restTotal = sec * 1000;
     restToken++;
     restLab.textContent = 'Dinlenme';
     restEl.hidden = false;
     restEl.classList.remove('end');
-    restTotal = sec * 1000;
-    ringRun();
     setRestH();
-    clearInterval(restInt);
-    tick();
-    restInt = setInterval(tick, 250);
+    restRun();
   }
-  function endRest() {
+  function endRest(silent) {
     clearInterval(restInt);
+    if (restRaf) { cancelAnimationFrame(restRaf); restRaf = 0; }
+    restState = 'end';
     restTime.textContent = '0:00';
     restLab.textContent = 'Sıradaki set';
     rrWrap.classList.remove('pulse');
+    restEl.hidden = false;
     restEl.classList.add('end');
-    beep();
-    edgeGlow();
-    var tok = restToken;
-    setTimeout(function () { if (tok === restToken) { restEl.hidden = true; setRestH(); } }, 6000);
+    setRestH();
+    if (!silent) { beep(); edgeGlow(); }
+    var tok = ++restToken;
+    setTimeout(function () { if (tok === restToken) { stopRest(); } }, Math.max(0, restEnd + END_SHOW - Date.now()));
+    syncAwake();
   }
   document.getElementById('rest-add').addEventListener('click', function () {
-    if (restEnd < Date.now()) { restEnd = Date.now(); restTotal = 0; }
+    if (restState !== 'run' || restEnd < Date.now()) { restEnd = Date.now(); restTotal = 0; }
     restEnd += 15000;
     restTotal += 15000;
     restToken++;
     restLab.textContent = 'Dinlenme';
+    restEl.hidden = false;
     restEl.classList.remove('end');
-    ringRun();
-    clearInterval(restInt);
-    tick();
-    restInt = setInterval(tick, 250);
+    setRestH();
+    restRun();
   });
-  function stopRest() { clearInterval(restInt); restToken++; restEl.hidden = true; rrWrap.classList.remove('pulse'); setRestH(); }
+  function stopRest() {
+    clearInterval(restInt);
+    if (restRaf) { cancelAnimationFrame(restRaf); restRaf = 0; }
+    restState = 'off';
+    restToken++; restEl.hidden = true; rrWrap.classList.remove('pulse'); setRestH();
+    syncAwake();
+  }
+  /* back from a locked screen / the bfcache / another app: recompute at once, never wait for a timer */
+  function restWake() {
+    if (restState === 'run') { restRender(); restKick(); }
+    else if (restState === 'end' && Date.now() - restEnd >= END_SHOW) { stopRest(); }
+  }
   function setRestH() { document.documentElement.style.setProperty('--rest-h', restEl.hidden ? '0px' : restEl.offsetHeight + 'px'); }
   document.getElementById('rest-skip').addEventListener('click', stopRest);
 
-  /* ================= screen stays on while training ================= */
-  var wakeLock = null, wantAwake = false;
-  function keepAwake() {
-    wantAwake = true;
-    try {
-      if (!navigator.wakeLock || wakeLock) { return; }
-      navigator.wakeLock.request('screen').then(function (l) {
-        wakeLock = l;
-        l.addEventListener('release', function () { wakeLock = null; });
-      }).catch(function () {});
-    } catch (e) {}
+  /* ================= screen stays on while training =================
+     Wanted while a workout screen is showing or a rest is running, and the device setting is on (default on).
+     The browser drops the lock whenever the page is hidden, so it is asked for again each time the page is visible. */
+  var wakeLock = null, wakeBusy = false, workoutLive = false;
+  function awakeWanted() { return uiPrefs.awake && (workoutLive || restState === 'run'); }
+  function releaseAwake() {
+    var l = wakeLock; wakeLock = null;
+    if (l) { try { Promise.resolve(l.release()).catch(function () {}); } catch (e) {} }
   }
+  function syncAwake() {
+    if (!awakeWanted()) { releaseAwake(); return; }
+    try {
+      if (!navigator.wakeLock || wakeLock || wakeBusy || document.visibilityState !== 'visible') { return; }
+      wakeBusy = true;
+      navigator.wakeLock.request('screen').then(function (l) {
+        wakeBusy = false;
+        if (!awakeWanted()) { try { Promise.resolve(l.release()).catch(function () {}); } catch (e) {} return; }
+        wakeLock = l;
+        l.addEventListener('release', function () { if (wakeLock === l) { wakeLock = null; } });
+      }).catch(function () { wakeBusy = false; });
+    } catch (e) { wakeBusy = false; }
+  }
+  function setLive(on) { workoutLive = on; syncAwake(); }
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') { return; }
+    restWake();
     if (refreshDates()) { vd = today; editKey = null; todayMode = null; sel = startSel(); softRender(); }
-    if (wantAwake) { keepAwake(); }
+    syncAwake();
   });
+  window.addEventListener('pageshow', function () { restWake(); syncAwake(); });
 
   /* ================= onboarding: first setup and "Programı yeniden kur" (GÖREV 11b) =================
      One question per screen. Answers live in a session draft, so the back key, a reload or a half-finished
@@ -5479,7 +5532,11 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 
   /* test and console hook (GÖREV 11a) */
   window.AD = window.AD || {};
-  window.AD.normProfile = normProfile; window.AD.figHTML = figHTML; window.AD.figData = function (k) { return GUIDE[k] && GUIDE[k].fig; }; window.AD.figKeys = function () { return Object.keys(GUIDE).filter(function (k) { return GUIDE[k] && GUIDE[k].fig; }); };
+  window.AD.normProfile = normProfile;
+  window.AD.startRest = startRest;
+  window.AD.restWake = restWake;
+  window.AD.restInfo = function () { return { state: restState, end: restEnd, total: restTotal, beeps: restStats.beeps, hidden: restEl.hidden, ended: restEl.classList.contains('end'), text: restTime.textContent, label: restLab.textContent, offset: parseFloat(rrArc.style.strokeDashoffset), c: RR_C }; };
+  window.AD.awakeInfo = function () { return { wanted: !!awakeWanted(), held: !!wakeLock, live: workoutLive, pref: uiPrefs.awake }; }; window.AD.figHTML = figHTML; window.AD.figData = function (k) { return GUIDE[k] && GUIDE[k].fig; }; window.AD.figKeys = function () { return Object.keys(GUIDE).filter(function (k) { return GUIDE[k] && GUIDE[k].fig; }); };
   window.AD.buildProgram = buildProgram;
   window.AD.validateProgram = validateProgram;
   window.AD.weeklySets = weeklySets;
