@@ -875,6 +875,23 @@ button.wsum-card { appearance: none; width: 100%; text-align: left; font: inheri
 .alt-n { font-weight: 700; font-size: 1.05rem; }
 .alt-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .alt-act .btn.sm { flex: 1 1 auto; }
+.chg-b { justify-self: start; min-height: 44px; margin-top: 4px; }
+.chg-note { margin: 0; color: var(--ink-2); font-size: .9rem; line-height: 1.45; }
+.chg-warn { margin: 0; color: var(--ink-2); font-size: .85rem; line-height: 1.45; padding-left: 10px; border-left: 2px solid var(--line); }
+.chg-orig { display: grid; gap: 8px; padding: 12px 0 4px; }
+.chg-orig p { margin: 0; color: var(--ink-2); }
+.chg-orig .btn { justify-self: start; min-height: 44px; }
+.chg-opts { display: grid; gap: 10px; margin: 6px 0 14px; }
+.chg-opt { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 14px 16px; min-height: 64px; height: auto; white-space: normal; }
+.chg-opt span { font-weight: 400; font-size: .88rem; line-height: 1.4; opacity: .85; }
+.chg-opt:disabled { opacity: .55; }
+.swp { display: grid; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.swp-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.swp-row { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--line); }
+.swp-row:first-child { border-top: 0; padding-top: 2px; }
+.swp-row p { margin: 0; line-height: 1.45; }
+.swp-from { color: var(--ink-2); }
+.swp-row .btn { justify-self: start; min-height: 44px; }
 /* yeni başlayan modu (GÖREV 12c) */
 .al-strip { display: grid; gap: 4px; padding: 10px 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
 .al-strip b { font-weight: 700; }
@@ -1318,13 +1335,13 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
         });
       });
     });
-    /* exercises done only as a swap ("Alet dolu") still get their own progress line */
+    /* exercises done only as a swap ("Alet dolu"), and the program's own exercise after a permanent swap
+       (GÖREV 19), still get their own progress line */
     liveDocs().forEach(function (doc) {
-      if (!doc.sw) { return; }
       var di = idxOfSid(doc.s);
       if (di < 0) { return; }
       exList(PROGRAM[di], doc).forEach(function (e) {
-        if (!e.swOf || seen[e.id + '|0']) { return; }
+        if (e.parts.length > 1 || seen[e.id + '|0'] || (PROGRAM[di].off && !e.swOf)) { return; }
         if (!(doc.sets[e.id] || []).some(function (x) { return x.d; })) { return; }
         seen[e.id + '|0'] = true;
         ALL_EX.push({ key: e.id + '|0', id: e.id, p: 0, name: e.name, bw: e.bw, type: PROGRAM[di].type, ex: e });
@@ -1578,6 +1595,11 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     o.guideSeen = {};
     if (p && p.guideSeen && typeof p.guideSeen === 'object') { Object.keys(p.guideSeen).slice(0, 200).forEach(function (k) { if (p.guideSeen[k] === true) { o.guideSeen[k.slice(0, 120)] = true; } }); }
     o.firstTips = !!(p && p.firstTips);
+    /* permanent swaps (GÖREV 19): program exercise id -> the exercise done instead */
+    o.swaps = {};
+    if (p && p.swaps && typeof p.swaps === 'object' && !Array.isArray(p.swaps)) {
+      Object.keys(p.swaps).slice(0, 60).forEach(function (k) { var v = p.swaps[k]; if (typeof v === 'string' && v && v !== k && k.length <= 40 && v.length <= 40) { o.swaps[k] = v; } });
+    }
     o.plan = normPlan(p && p.plan);
     o.autoProgram = normAutoProgram(p && p.autoProgram);
     o.activeProgram = p && p.activeProgram === 'auto' && o.autoProgram ? 'auto' : 'own';
@@ -1631,10 +1653,34 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     ['Seated Leg Curl', 'Single-Leg Romanian Deadlift'],
     ['Hip Thrust', 'Dumbbell Hip Thrust'],
     ['Standing Calf Raise', 'Dumbbell Calf Raise'],
-    ['Cable Crunch', 'Plank', 'Hanging Leg Raise']
+    ['Cable Crunch', 'Plank', 'Hanging Leg Raise'],
+    /* GÖREV 19: families of the exercises added so every muscle has at least two alternatives */
+    ['Plate Loaded Chest Press', 'Dumbbell Bench Press', 'Şınav (Push-up)'],
+    ['Triceps Pushdown', 'Dumbbell Skull Crusher', 'Dar Şınav (Close-Grip Push-up)'],
+    ['Lat Pulldown', 'Dumbbell Pullover'],
+    ['Seated Leg Curl', 'Sliding Leg Curl'],
+    ['Standing Calf Raise', 'Dumbbell Calf Raise', 'Single-Leg Calf Raise', 'Seated Dumbbell Calf Raise'],
+    ['Cable Crunch', 'Plank', 'Reverse Crunch', 'Dead Bug'],
+    ['Hip Thrust', 'Dumbbell Hip Thrust', 'Glute Bridge', 'Dumbbell Step-up']
   ];
-  /* every single exercise the app knows, by normalized name and by id: Emir's program, then both pools */
-  var ALT_CAT = { byName: {}, byId: {} }, ALT_BW = { chinup: 1, pullup: 1, 'hanging-leg-raise': 1, plank: 1, dips: 1 }, ALT_DB = { 'incline-curl': 1, 'hammer-curl': 1 };
+  /* exercises only in the library (not in a program): they exist to be chosen as alternatives */
+  var LIB_EX = [
+    { id: 'push-up', name: 'Şınav (Push-up)', equip: 'bw', bw: true, lower: false, mus: [[0, 1], [4, 0.5], [2, 0.5]] },
+    { id: 'close-pushup', name: 'Dar Şınav (Close-Grip Push-up)', equip: 'bw', bw: true, lower: false, mus: [[4, 1], [0, 0.5]] },
+    { id: 'db-skull', name: 'Dumbbell Skull Crusher', equip: 'db', lower: false, mus: [[4, 1]] },
+    { id: 'db-pullover', name: 'Dumbbell Pullover', equip: 'db', lower: false, mus: [[1, 1], [0, 0.5]] },
+    { id: 'slide-leg-curl', name: 'Sliding Leg Curl', equip: 'bw', bw: true, lower: true, mus: [[6, 1], [9, 0.5]] },
+    { id: 'sl-calf', name: 'Single-Leg Calf Raise', equip: 'bw', bw: true, lower: true, mus: [[7, 1]] },
+    { id: 'seated-db-calf', name: 'Seated Dumbbell Calf Raise', equip: 'db', lower: true, mus: [[7, 1]] },
+    { id: 'reverse-crunch', name: 'Reverse Crunch', equip: 'bw', bw: true, lower: false, mus: [[8, 1]] },
+    { id: 'dead-bug', name: 'Dead Bug', equip: 'bw', bw: true, lower: false, mus: [[8, 1]] },
+    { id: 'glute-bridge', name: 'Glute Bridge', equip: 'bw', bw: true, lower: true, mus: [[9, 1], [6, 0.5]] },
+    { id: 'db-step-up', name: 'Dumbbell Step-up', equip: 'db', lower: true, mus: [[9, 1], [5, 0.5]] }
+  ];
+  LIB_EX.forEach(function (x) { if (!MUS[x.id]) { MUS[x.id] = x.mus; } });
+  /* every single exercise the app knows, by normalized name and by id: Emir's program, then both pools.
+     equip: gym (machine, cable, barbell), db (dumbbell, bench), bw (floor, body weight), bar (pull-up bar or dip station) */
+  var ALT_CAT = { byName: {}, byId: {} }, ALT_BW = { chinup: 1, pullup: 1, 'hanging-leg-raise': 1, plank: 1, dips: 1 }, ALT_BAR = { chinup: 1, pullup: 1, 'hanging-leg-raise': 1, dips: 1 }, ALT_DB = { 'incline-curl': 1, 'hammer-curl': 1 };
   function catAdd(o) {
     var n = normGuide(o.name);
     if (!ALT_CAT.byName[n]) { ALT_CAT.byName[n] = o; }
@@ -1643,7 +1689,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   function buildAltCat() {
     OWN_DAYS.forEach(function (d) { d.ex.forEach(function (e) {
       if (e.parts.length > 1) { return; }
-      catAdd({ id: e.id, name: e.name, bw: !!e.bw, lower: !!e.lower, equip: ALT_BW[e.id] ? 'bw' : (ALT_DB[e.id] ? 'db' : 'gym') });
+      catAdd({ id: e.id, name: e.name, bw: !!e.bw, lower: !!e.lower, equip: ALT_BAR[e.id] ? 'bar' : ALT_BW[e.id] ? 'bw' : (ALT_DB[e.id] ? 'db' : 'gym') });
     }); });
     Object.keys(POOL).forEach(function (k) {
       var c = POOL[k];
@@ -1652,6 +1698,11 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     });
     if (!MUS['hammer-curl']) { MUS['hammer-curl'] = [[3, 1]]; }
     catAdd({ id: 'hammer-curl', name: 'Hammer Curl', bw: false, lower: false, equip: 'db' });
+    LIB_EX.forEach(function (x) {
+      var o = { id: x.id, name: x.name, bw: !!x.bw, lower: x.lower, equip: x.equip, lib: true };
+      if (x.equip === 'db') { o.inc = 2; o.step = 2; }
+      catAdd(o);
+    });
   }
   function catOf(e) { return ALT_CAT.byName[normGuide(e.name)] || ALT_CAT.byId[e.id] || null; }
   /* the alternative takes sets, rep range, rest and RIR from the original; a timed hold (plank) keeps seconds */
@@ -1669,9 +1720,57 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     altCache[key] = o;
     return o;
   }
+  /* GÖREV 19: a program exercise replaced for good carries permOf (the program's own exercise).
+     The slot id (permOf.id or the exercise id) keys doc.sw and profile.swaps. */
+  function slotOf(e) { return e.swKey || (e.permOf ? e.permOf.id : (e.swOf ? e.swOf.id : e.id)); }
+  /* the program's own exercise behind whatever the session shows */
+  function slotEx(day, x) {
+    var id = slotOf(x), r = null;
+    day.ex.forEach(function (e) { var o = e.permOf || e; if (o.id === id) { r = o; } });
+    return r;
+  }
+  function permOfSlot(day, id) { var r = null; day.ex.forEach(function (e) { if (e.permOf && e.permOf.id === id) { r = e; } }); return r; }
+  function hasDoneSet(doc, id) { return !!(doc && doc.sets[id] && doc.sets[id].some(function (x) { return x.d; })); }
+  function docStarted(doc) { return !!doc && Object.keys(doc.sets).some(function (k) { return doc.sets[k].some(function (x) { return x.d; }); }); }
+  function permEx(orig, id) {
+    var a = altEx(orig, id);
+    if (!a) { return null; }
+    var o = {};
+    Object.keys(a).forEach(function (k) { if (k !== 'swOf') { o[k] = a[k]; } });
+    o.permOf = orig;
+    return o;
+  }
   function exList(day, doc) {
-    if (!doc || !doc.sw || !Object.keys(doc.sw).length) { return day.ex; }
-    return day.ex.map(function (e) { var a = doc.sw[e.id] ? altEx(e, doc.sw[e.id]) : null; return a || e; });
+    var anyPerm = day.ex.some(function (e) { return e.permOf; });
+    if (!anyPerm && (!doc || !doc.sw || !Object.keys(doc.sw).length)) { return day.ex; }
+    var started = docStarted(doc);
+    return day.ex.map(function (e) {
+      var slot = e.permOf || e, v = doc && doc.sw ? doc.sw[slot.id] : null;
+      if (v) {
+        if (e.permOf && v === e.id) { return e; }
+        var base = e.permOf && v !== slot.id ? e : slot, a = altEx(base, v);
+        if (a && e.permOf) { a = altKeyed(a, slot.id); }
+        return a || e;
+      }
+      /* a session started before the swap (or an old record) keeps the program's own exercise */
+      if (e.permOf && started) { return slot; }
+      return e;
+    });
+  }
+  var keyedCache = {};
+  function altKeyed(a, key) {
+    var k = key + '>' + a.id + '>' + a.swOf.id;
+    if (!keyedCache[k]) { var o = {}; Object.keys(a).forEach(function (x) { o[x] = a[x]; }); o.swKey = key; keyedCache[k] = o; }
+    return keyedCache[k];
+  }
+  /* put every active permanent swap of the session's day into the record the moment its first set is done,
+     so the record keeps showing what was really done even after the swap is undone */
+  function stampSwaps(doc) {
+    var di = idxOfSid(doc.s);
+    if (di < 0) { return; }
+    PROGRAM[di].ex.forEach(function (e) {
+      if (e.permOf && !doc.sw[e.permOf.id]) { doc.sw[e.permOf.id] = e.id; }
+    });
   }
   /* up to three alternatives: same equipment first, never one already in today's session */
   function altsFor(e, day, doc) {
@@ -1679,6 +1778,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     var me = catOf(e), n = normGuide(e.name), used = {}, out = [];
     exList(day, doc).forEach(function (x) { used[x.id] = 1; });
     used[e.id] = 1;
+    if (e.permOf) { used[e.permOf.id] = 1; }
     ALT_GROUPS.forEach(function (g) {
       if (!g.some(function (x) { return normGuide(x) === n; })) { return; }
       g.forEach(function (x) {
@@ -1691,6 +1791,64 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     out = out.filter(function (c) { return c.equip === eq; }).concat(out.filter(function (c) { return c.equip !== eq; }));
     return out.slice(0, 3);
   }
+  /* GÖREV 19, "Bu hareketi değiştir": up to six exercises for the same main muscle, the plan's equipment only
+     (home plan: dumbbell and body weight; gym and Emir's program: everything). Same family first, then same equipment. */
+  function primaryMus(id) { var m = MUS[id]; return m && m.length ? m[0][0] : -1; }
+  function planEquip() {
+    if (profile.activeProgram === 'auto' && profile.plan && profile.plan.equip === 'ev') { return { db: 1, bw: 1 }; }
+    return { gym: 1, db: 1, bw: 1, bar: 1 };
+  }
+  function sameFamily(a, b) {
+    var na = normGuide(a), nb = normGuide(b);
+    return ALT_GROUPS.some(function (g) {
+      var hasA = false, hasB = false;
+      g.forEach(function (x) { x = normGuide(x); if (x === na) { hasA = true; } if (x === nb) { hasB = true; } });
+      return hasA && hasB;
+    });
+  }
+  function changeOptions(e, day, doc, eq0) {
+    var slot = slotEx(day, e);
+    if (!slot || slot.parts.length > 1 || / & /.test(slot.name)) { return []; }
+    var pm = primaryMus(slot.id), ok = eq0 || planEquip(), used = {}, out = [];
+    if (pm < 0) { return []; }
+    exList(day, doc).forEach(function (x) { used[x.id] = 1; });
+    used[slot.id] = 1; used[e.id] = 1;
+    var perm = permOfSlot(day, slot.id), curName = perm ? perm.name : slot.name;
+    if (perm) { used[perm.id] = 1; }
+    Object.keys(ALT_CAT.byId).forEach(function (id) {
+      var c = ALT_CAT.byId[id];
+      if (used[id] || !ok[c.equip] || primaryMus(id) !== pm || / & /.test(c.name)) { return; }
+      used[id] = 1;
+      out.push({ c: c, fam: sameFamily(slot.name, c.name) || sameFamily(curName, c.name) });
+    });
+    var me = catOf(slot), eq = me ? me.equip : 'gym';
+    out.sort(function (a, b) { return (b.fam - a.fam) || ((b.c.equip === eq) - (a.c.equip === eq)); });
+    return out.slice(0, 6);
+  }
+  var EQ_NOTE = { gym: 'Makine, kablo ya da bar', db: 'Dambıl', bw: 'Vücut ağırlığı', bar: 'Barfiks barı ya da paralel bar gerekir' };
+  function changeNote(slot, c) {
+    var n = [EQ_NOTE[c.equip] || ''];
+    if (c.equip === 'bw' || c.equip === 'bar') { n.push('kilo yerine tekrar artırırsın'); }
+    if (c.unit === 'sn') { n.push('süreli: tekrar yerine saniye'); }
+    if (/single-leg|bulgarian|lunge|step-up|one-arm|tek /i.test(c.name)) { n.push('her taraf için ayrı yapılır'); }
+    var t = n.filter(Boolean).join(', ');
+    return t.charAt(0).toLocaleUpperCase('tr') + t.slice(1) + '.';
+  }
+  /* GÖREV 19: permanent swaps go into the program days themselves (the day's own list stays in ex0),
+     so every planned view (Bugün, weekly targets, summary, minutes) sees the exercise really planned */
+  function applySwaps(d) {
+    if (!d.ex0) { d.ex0 = d.ex.slice(); }
+    var used = {};
+    d.ex0.forEach(function (e) { used[e.id] = 1; });
+    d.ex = d.ex0.map(function (e) {
+      var v = profile.swaps[e.id];
+      if (!v || used[v] || !ALT_CAT.byId[v] || e.parts.length > 1) { return e; }
+      var p = permEx(e, v);
+      if (!p) { return e; }
+      used[v] = 1;
+      return p;
+    });
+  }
   var altCatReady = false;
   function installProgram() {
     if (!altCatReady) { buildAltCat(); altCatReady = true; }
@@ -1702,6 +1860,8 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       return o;
     }) : [];
     var useAuto = profile.activeProgram === 'auto' && autoDays.length > 0;
+    OWN_DAYS.forEach(applySwaps);
+    autoDays.forEach(applySwaps);
     OWN_DAYS.forEach(function (d) { if (useAuto) { d.off = true; } else { delete d.off; } });
     autoDays.forEach(function (d) { if (!useAuto) { d.off = true; } });
     PROGRAM.length = 0;
@@ -2871,9 +3031,21 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       (c ? '<p><b>Form:</b> ' + c[0] + '</p><p><b>Alet doluysa:</b> ' + c[1] + '</p>' : '') +
       '<label class="lbl" for="note-' + e.id + '">Makine ayarım / notum</label>' +
       '<input class="tin note-in" id="note-' + e.id + '" data-ex="' + e.id + '" type="text" maxlength="80" autocomplete="off" placeholder="ör. koltuk 4, tutamaç 2" value="' + esc(note) + '">' +
-      '</div></details>';
+      changeBtnHTML(e) + '</div></details>';
   }
 
+  function changeBtnHTML(e) {
+    var day = PROGRAM[sel];
+    if (!day || !cur || day.off) { return ''; }
+    var slot = slotEx(day, e);
+    if (!slot || (!changeOptions(e, day, cur).length && !permOfSlot(day, slot.id))) { return ''; }
+    return '<button type="button" class="btn ghost chg-b" data-act="chg-open" data-ex="' + e.id + '">Bu hareketi değiştir</button>';
+  }
+  /* first session of an exercise that came in through a swap: ask for a starting weight */
+  function startLine(e, last) {
+    if (last || !(e.permOf || e.swOf) || e.unit === 'sn') { return ''; }
+    return '<p class="goal"><b>Başlangıç kilosu</b> ' + (e.bw ? 'İlk seans: önce ek kilosuz dene; ' + (e.reps ? e.reps[1] + ' tekrar' : 'tekrarlar') + ' rahat gelirse sonraki seansta ekle.' : 'İlk seans: hafif başla, ' + (e.reps ? e.reps[0] + '–' + e.reps[1] + ' tekrarı' : 'hedef tekrarı') + ' düzgün formla zorlanarak yaptığın kiloyu bul. Sonraki seanslar buradan ilerler.') + '</p>';
+  }
   function altBtnHTML(e, doc) {
     if (e.swOf || !altsFor(e, PROGRAM[sel], doc).length) { return ''; }
     var any = setsOf(doc, e).some(function (x) { return x.d; });
@@ -2886,12 +3058,12 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     var h = '<article class="ex" data-ex="' + e.id + '" data-n="' + (idx + 1) + '">' +
       '<div class="ex-h"><span class="ex-n">' + (idx + 1) + '</span><div><h3>' + e.name + '</h3>' + guideBtn(e.name) +
       '<div class="sub"><span class="tgt">' + tgt + '</span>' + (e.eff ? '<span class="eff">' + e.eff + '</span>' : '') + altBtnHTML(e, doc) + '</div>' +
-      (e.swOf ? '<p class="sw-lbl"><span>Bugünlük: ' + esc(e.swOf.name) + ' yerine</span><button type="button" class="sw-undo" data-act="alt-undo" data-ex="' + e.swOf.id + '"' + (arr.some(function (x) { return x.d; }) ? ' hidden' : '') + '><span>Geri al</span></button></p>' : '') +
+      (e.swOf ? '<p class="sw-lbl"><span>Bugünlük: ' + esc(e.swOf.name) + ' yerine</span><button type="button" class="sw-undo" data-act="alt-undo" data-ex="' + slotOf(e) + '"' + (arr.some(function (x) { return x.d; }) ? ' hidden' : '') + '><span>Geri al</span></button></p>' : '') +
       '</div></div>';
     if (first) { h += warmLine(e, last); }
     if (profile.notes[e.id]) { h += '<p class="last"><b>Ayarım</b> ' + esc(profile.notes[e.id]) + '</p>'; }
     if (last) { h += '<p class="last"><b>Geçen sefer</b> ' + setsLine(e, last) + '</p>'; }
-    h += targetLine(e, statusLast(e.id, doc.date), doc) + stallLine(e, doc);
+    h += targetLine(e, statusLast(e.id, doc.date), doc) + stallLine(e, doc) + startLine(e, last);
     h += '<div class="sets">';
     arr.forEach(function (s, j) {
       h += '<div class="set' + (s.d ? ' done' : '') + '" data-ex="' + e.id + '" data-j="' + j + '"><span class="pr" hidden>Rekor</span><span class="sn">' + (j + 1) + '</span><div class="parts">';
@@ -4357,6 +4529,17 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 "Hanging Leg Raise": {"hazir":"Bara asıl, kürek kemiklerini aşağı çek. Zorlanıyorsan dizlerini bükerek başla.","adim":["Bacaklarını kalça hizasına veya üstüne kaldır.","Üstte karnını sık, kalçanı hafif yukarı kıvır.","Sallanmadan yavaşça indir."],"hata":["Sallanarak momentum almak","Sadece bacağı atıp karnı kullanmamak"],"kas":"Karın, kalça fleksörleri, ön kol","fig":{"fl":false,"m":["karin"],"eq":[{"k":"ln","a":[44,6],"b":[80,6],"w":2.5},{"k":"hd","r":2.4}],"p":[{"h":[59.8,58],"b":-3,"a":{"t":[60,6],"b":1},"l":[0,2],"f":60},{"h":[58,58],"b":-12,"a":{"t":[60,6],"b":1},"l":[90,92],"f":150}]}},
 "Dips": {"hazir":"Paralel barlarda kollarını uzat. Hafif öne eğilirsen göğüs, dik kalırsan triceps daha çok çalışır. Zorlanıyorsan asist makinesi kullan.","adim":["Dirseklerin yaklaşık 90 derece olana kadar in.","Kontrollü it, dirsekleri üstte kilitleme.","Omuzlarını kulağa çekme."],"hata":["Omuzların öne çökmesi","Çok derin inmek (omuz zorlanır)","Dirsekleri çok açmak"],"kas":"Göğüs, triceps, ön omuz","fig":{"m":["gogus","triceps"],"eq":[{"k":"ln","a":[56,52],"b":[56,95],"w":3},{"k":"c","p":[56,52],"r":3,"c":"e2","z":"front"}],"p":[{"h":[51.7,48.6],"b":10,"a":{"t":[56,52],"b":1},"l":[10,-70],"f":20},{"h":[47.7,62.6],"b":18,"a":{"t":[56,52],"b":1},"l":[10,-70],"f":20}]}},
 "Cable Rear Delt Fly": {"hazir":"İki üst makara, omuz hizasında. Çapraz tutamakları kavra (sağ elin sol kabloyu tutar). Dirsekler hafif bükülü.","adim":["Kolları çapraz başlangıçtan yanlara ve geriye aç, omuz hizasında dur.","Kürek kemiklerini sık.","Yavaşça başlangıca dön."],"hata":["Çok ağır seçip sırtla çekmek","Omuzları kaldırmak"],"kas":"Arka omuz, üst sırt","fig":{"v":"f","m":["fomuz","fsirt"],"eq":[{"k":"r","x":8,"y":4,"w":7,"h":91,"rx":2},{"k":"r","x":105,"y":4,"w":7,"h":91,"rx":2},{"k":"cb","at":"wr","from":[15,10]},{"k":"cb","at":"wl","from":[105,10]}],"p":[{"h":[60,53.5],"a":[-52,-78,0.5,0.6]},{"h":[60,53.5],"a":[92,96]}]}},
+"Şınav (Push-up)": {"hazir": "Eller omuz genişliğinden biraz geniş, yerde. Bacaklar düz, baş-kalça-topuk tek çizgi. Zorsa dizleri yere koy ya da elleri sehpaya al.", "adim": ["Gövdeyi tek parça tutarak göğsünü yere yaklaştır.", "Dirsekler gövdeye yaklaşık 45 derece açıyla insin.", "Yeri iterek kalk, üstte dirseği kilitleme."], "hata": ["Kalçanın düşmesi ya da havaya kalkması", "Dirsekleri yana açmak", "Yarım inmek"], "kas": "Göğüs, triceps, ön omuz, karın"},
+"Dar Şınav (Close-Grip Push-up)": {"hazir": "Şınav pozisyonu, eller omuz genişliğinde ya da biraz daha dar. Zorsa dizleri yere koy.", "adim": ["Dirsekleri gövdeye yakın tutarak in.", "Göğüs ellerin hizasına gelince dur.", "Kolları açarak it, üstte tricepsi sık."], "hata": ["Elleri çok yakın tutup bileği zorlamak", "Dirsekleri dışa açmak", "Kalçayı düşürmek"], "kas": "Triceps, göğüs, ön omuz"},
+"Dumbbell Skull Crusher": {"hazir": "Düz sehpaya sırtüstü uzan, iki dambılı kollar dik olacak şekilde göğsünün üstünde tut. Avuçlar birbirine baksın.", "adim": ["Üst kolu sabit tut, dirsekten bükerek dambılları başının yanına indir.", "Altta tricepsin gerildiğini hisset.", "Dirsekten açarak başlangıca it."], "hata": ["Dirsekleri dışa açmak", "Üst kolu da hareket ettirip omuzla itmek", "Hızlı indirmek"], "kas": "Triceps"},
+"Dumbbell Pullover": {"hazir": "Düz sehpaya sırtüstü uzan, tek dambılı iki elle göğsünün üstünde tut. Dirsekler hafif bükülü.", "adim": ["Dirsek açısını değiştirmeden dambılı başının arkasına doğru indir.", "Sırtının yanlarında ve göğüste gerilme hissedince dur.", "Kanatlarınla çekerek göğsünün üstüne geri getir."], "hata": ["Belini sehpadan kaldırmak", "Dirsekleri büküp triceps hareketine çevirmek", "Omuz ağrısına rağmen derine inmek"], "kas": "Sırt (kanat), göğüs, triceps"},
+"Sliding Leg Curl": {"hazir": "Sırtüstü yat, topukların havlu ya da kaydırma pedinin üstünde. Kalçanı kaldırıp köprü pozisyonuna gel. Kaygan zemin gerekir.", "adim": ["Kalça havadayken topuklarını kalçana doğru çek.", "Üstte bacak arkasını sık.", "Kalçayı düşürmeden ayakları yavaşça geri kaydır."], "hata": ["Kalçanın yere düşmesi", "Belden kavis yapmak", "Hızlı geri kaydırmak"], "kas": "Arka bacak, kalça"},
+"Single-Leg Calf Raise": {"hazir": "Tek ayağın ön kısmıyla bir basamağın kenarına çık, topuk boşta. Dengen için duvara ya da tırabzana hafifçe tutun. Zorlaşınca boştaki elle dambıl tut.", "adim": ["Topuğu basamağın altına indir, baldırı tam esnet.", "Parmak ucuna kalk, üstte 1 saniye sık.", "Kontrollü in. Diğer bacakla aynı tekrarı yap."], "hata": ["Zıplatarak yapmak", "Dizi bükmek", "Yarım hareket"], "kas": "Baldır"},
+"Seated Dumbbell Calf Raise": {"hazir": "Sandalyeye ya da sehpaya otur, ayak ucların bir plakanın ya da basamağın üstünde. Dambılları dizlerinin üstüne koy, elinle tut.", "adim": ["Topuklarını aşağı indirip baldırı esnet.", "Parmak ucuna kalk, üstte 1 saniye sık.", "Yavaşça in."], "hata": ["Dambılı ellerle kaldırmaya yardım etmek", "Hızlı tekrar", "Kısa hareket aralığı"], "kas": "Baldır (alt kısım)"},
+"Reverse Crunch": {"hazir": "Sırtüstü yat, kollar yanlarda yerde. Dizler bükülü, bacaklar havada, kalça ve diz yaklaşık 90 derece.", "adim": ["Karnını sıkarak kalçanı yerden kaldırıp dizlerini göğsüne doğru kıvır.", "Üstte 1 saniye bekle.", "Kalçayı yavaşça yere indir, bacakları sallama."], "hata": ["Bacakları sallayıp momentum almak", "Ellerle yere bastırarak itmek", "Boynu kasmak"], "kas": "Karın (alt kısım)"},
+"Dead Bug": {"hazir": "Sırtüstü yat, kollar tavana dik, dizler ve kalça 90 derece bükülü. Belini yere bastır.", "adim": ["Sağ kolu başının arkasına, sol bacağı öne doğru yavaşça uzat.", "Bel yerden kalkmadan dur ve başlangıca dön.", "Diğer tarafla tekrarla. İki taraf bir tekrar sayılır."], "hata": ["Belin yerden kalkması", "Hızlı yapmak", "Nefesi tutmak"], "kas": "Karın, derin karın kasları"},
+"Glute Bridge": {"hazir": "Sırtüstü yat, dizler bükülü, ayaklar kalça genişliğinde ve kalçana yakın yerde. Kollar yanlarda.", "adim": ["Topuklardan iterek kalçanı kaldır; omuz-kalça-diz tek çizgi olsun.", "Üstte kalçanı 1–2 saniye sık.", "Yavaşça indir, yere tam oturmadan tekrar kalk. Zorlaşınca karnının altına dambıl koy."], "hata": ["Belden kavis yaparak kalkmak", "Ayak uçlarından itmek", "Üstte sıkmadan inmek"], "kas": "Kalça, arka bacak"},
+"Dumbbell Step-up": {"hazir": "Diz yüksekliğinde sağlam bir sehpa ya da basamak. Ellerde dambıllar, kollar yanlarda.", "adim": ["Bir ayağını tamamen basamağa koy.", "O bacağın topuğundan iterek basamağa çık, arka ayakla itme.", "Kontrollü in. Aynı bacakla tüm tekrarları bitir, sonra diğer bacak."], "hata": ["Arkadaki ayakla zıplamak", "Dizin içe çökmesi", "Çok yüksek basamak seçmek"], "kas": "Kalça, ön bacak"},
 "_genel": "Keskin ağrı hissedersen (kas yorgunluğu değil) o setin hareketini bırak, geçmeyen ağrıda bir doktora veya antrenöre danış."
 };
   /* match by name only: case, extra spaces and anything in parentheses are ignored */
@@ -4625,7 +4808,10 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   function doSwap(e, altId) {
     if (!cur || !ALT_CAT.byId[altId]) { return; }
     if (setsOf(cur, e).some(function (x) { return x.d; })) { return; }
-    cur.sw[e.id] = altId;
+    var key = slotOf(e);
+    if (altId === key) { return; }
+    if (e.swOf) { delete cur.sets[e.id]; delete cur.add[e.id]; }
+    cur.sw[key] = altId;
     touch(cur);
     buildAllEx();
     renderDay();
@@ -4644,9 +4830,100 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     delete cur.sw[origId];
     delete cur.sets[altId];
     delete cur.add[altId];
+    /* back to the permanent swap, not to the program's own exercise, when there is one */
+    var pm = permOfSlot(PROGRAM[sel], origId);
+    if (pm && docStarted(cur)) { cur.sw[origId] = pm.id; }
     touch(cur);
     buildAllEx();
     renderDay();
+  }
+
+  /* ---- "Bu hareketi değiştir" (GÖREV 19): today only, or for good ---- */
+  function openChange(exId, btn) {
+    var day = PROGRAM[sel], e = exById(exId);
+    if (!e || !cur) { return; }
+    var slot = slotEx(day, e), perm = slot && permOfSlot(day, slot.id);
+    if (!slot) { return; }
+    var opts = changeOptions(e, day, cur);
+    var h = '<div class="gd"><div class="gd-top"><h2>Hareketi değiştir</h2><button type="button" class="btn ghost sm" data-sheet="close">Kapat</button></div>' +
+      '<p class="alt-why">' + esc(e.name) + ' yerine aynı kası çalıştıran bir hareket seç. Set, tekrar ve dinlenme aynı kalır; eski kayıtların ve rekorların silinmez.</p>' +
+      (perm ? '<div class="chg-orig"><p>Programdaki asıl hareket: <b>' + esc(slot.name) + '</b></p><button type="button" class="btn ghost sm" data-sheet="revert">Eski haline getir</button></div>' : '') +
+      '<div class="alt-list">' + opts.map(function (o) {
+        var c = o.c, gk = guideKey(c.name), g = gk ? GUIDE[gk] : null;
+        return '<div class="alt-row"><b class="alt-n">' + esc(c.name) + '</b>' +
+          '<p class="chg-note">' + esc(changeNote(slot, c)) + '</p>' +
+          (o.fam ? '' : '<p class="chg-warn">Benzer hareket değil; aynı kası başka açıdan çalıştırır.</p>') +
+          (g ? '<div class="gd-chips">' + g.kas.split(',').map(function (x) { x = x.trim(); return '<span>' + esc(x.charAt(0).toLocaleUpperCase('tr') + x.slice(1)) + '</span>'; }).join('') + '</div>' : '') +
+          '<div class="alt-act">' + (gk ? '<button type="button" class="mini" data-sheet="guide" data-g="' + esc(gk) + '">Nasıl yapılır</button>' : '') +
+          '<button type="button" class="btn sm" data-sheet="pick" data-v="' + esc(c.id) + '">Bunu seç</button></div></div>';
+      }).join('') + '</div>' +
+      (opts.length ? '' : '<p class="muted">Bu hareket için uygun başka hareket yok.</p>') + '</div>';
+    openSheet(h, 'Hareketi değiştir', {
+      pick: function (b) { openChangePick(exId, b.getAttribute('data-v'), btn); },
+      guide: function (b) { openGuide(b.getAttribute('data-g'), null); },
+      revert: function () { setPermSwap(slot.id, slot.id); }
+    });
+    if (btn) { sheetBack = btn; }
+    sheetEl.classList.add('sheet-guide');
+    guideSwipe();
+  }
+  function openChangePick(exId, altId, btn) {
+    var day = PROGRAM[sel], e = exById(exId), c = ALT_CAT.byId[altId];
+    if (!e || !c || !cur) { return; }
+    var slot = slotEx(day, e), done = setsOf(cur, e).some(function (x) { return x.d; });
+    var h = '<div class="gd"><div class="gd-top"><h2>' + esc(c.name) + '</h2><button type="button" class="btn ghost sm" data-sheet="close">Kapat</button></div>' +
+      '<p class="alt-why">' + esc(e.name) + ' yerine. Ne kadar süreyle?</p>' +
+      '<div class="chg-opts">' +
+      '<button type="button" class="btn ghost chg-opt" data-sheet="today"' + (done ? ' disabled' : '') + '><b>Sadece bugün</b><span>' + (done ? 'Bu hareketin bugün işaretli seti var.' : 'Program değişmez; yarın yine ' + esc(e.swOf ? e.swOf.name : e.name) + '.') + '</span></button>' +
+      '<button type="button" class="btn chg-opt" data-sheet="always"><b>Hep böyle yap</b><span>Bundan sonraki her seansta ' + esc(c.name) + '. Eski kayıtların ' + esc(slot.name) + ' altında kalır.</span></button>' +
+      '</div><button type="button" class="btn ghost sm" data-sheet="back">Listeye dön</button></div>';
+    openSheet(h, c.name, {
+      today: function () { doSwap(e, altId); },
+      always: function () { setPermSwap(slot.id, altId); },
+      back: function () { openChange(exId, btn); }
+    });
+    if (btn) { sheetBack = btn; }
+    sheetEl.classList.add('sheet-guide');
+    guideSwipe();
+  }
+  /* write (or undo, when id is the program's own exercise) a permanent swap. The profile carries it to the
+     other devices; today's session follows it only for an exercise with no done set. */
+  function setPermSwap(slotId, id) {
+    var back = id === slotId, prevId = profile.swaps[slotId];
+    if (back) { if (!prevId) { return; } delete profile.swaps[slotId]; } else { profile.swaps[slotId] = id; }
+    touchProfile();
+    var keptSets = false;
+    if (cur && !editKey) {
+      var day = PROGRAM[sel], shown = null;
+      exList(day, cur).forEach(function (x) { if (slotOf(x) === slotId) { shown = x; } });
+      if (shown) {
+        if (hasDoneSet(cur, shown.id)) { keptSets = true; }
+        else if (docStarted(cur) || cur.sw[slotId]) {
+          if (shown.id !== slotId) { delete cur.sets[shown.id]; delete cur.add[shown.id]; }
+          if (back) { delete cur.sw[slotId]; } else { cur.sw[slotId] = id; }
+          touch(cur);
+        }
+      }
+    }
+    installProgram();
+    render();
+    var nm = back ? (ALT_CAT.byId[slotId] || {}).name : ALT_CAT.byId[id].name;
+    toast((back ? 'Programdaki hareket geri geldi: ' + nm + '.' : 'Bundan sonra ' + nm + ' yapılacak.') + (keptSets ? ' Bugünkü setlerin olduğu gibi kaldı.' : ''));
+    if (!back && beginnerOn() && cur && !keptSets && !lastFor(id, cur)) {
+      var gk = guideKeys(nm).join('|');
+      if (gk && !profile.guideSeen[gk]) { profile.guideSeen[gk] = true; touchProfile(); openGuide(gk, null); }
+    }
+  }
+  function swapsCardHTML() {
+    var ks = Object.keys(profile.swaps);
+    var rows = ks.map(function (k) {
+      var a = ALT_CAT.byId[k], b = ALT_CAT.byId[profile.swaps[k]];
+      return '<li class="swp-row"><p><span class="swp-from">' + esc(a ? a.name : k) + '</span> yerine <b>' + esc(b ? b.name : profile.swaps[k]) + '</b></p>' +
+        '<button type="button" class="btn ghost sm" data-act="swap-revert" data-v="' + esc(k) + '">Eski haline getir</button></li>';
+    }).join('');
+    return '<div class="swp"><span class="lbl">Değiştirilen hareketler</span>' +
+      (ks.length ? '<ul class="swp-list">' + rows + '</ul><p class="muted">İki programda da geçerli. Geçmiş kayıtların ve rekorların eski hareketin altında kalır.</p>'
+        : '<p class="muted">Henüz yok. Antrenmanda bir hareketin “Form, alternatif ve notum” bölümünden değiştirebilirsin.</p>') + '</div>';
   }
 
   /* ================= render dispatcher ================= */
@@ -4852,6 +5129,8 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       openGuide(gk, b);
     }
     else if (act === 'alt-open') { openAlt(b.getAttribute('data-ex'), b); }
+    else if (act === 'chg-open') { openChange(b.getAttribute('data-ex'), b); }
+    else if (act === 'swap-revert') { setPermSwap(b.getAttribute('data-v'), b.getAttribute('data-v')); }
     else if (act === 'alt-undo') { undoSwap(b.getAttribute('data-ex')); }
     else if (act === 'acct-sync') { if (navigator.onLine === false) { toast('İnternet yok. Bağlanınca kendiliğinden eşitlenir.'); } runSync(); }
     else if (act === 'acct-pw') { acctPw = !acctPw; render(); var np = document.getElementById('acct-newpw'); if (np) { np.focus(); } }
@@ -5013,6 +5292,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       tickSound();
       for (var cp = 0; cp < e.parts.length; cp++) { if (s.w[cp] !== null) { carryWeight(e, j, cp, null, s.w[cp]); } }
       if (!cur.t0) { cur.t0 = Date.now(); }
+      if (!docStarted(cur)) { stampSwaps(cur); }
     }
     s.d = on;
     set.classList.toggle('done', on);
@@ -5527,7 +5807,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       '<button type="button" data-act="prog-use" data-v="own" aria-pressed="' + (cur === 'own') + '">Benim programım</button>' +
       '<button type="button" data-act="prog-use" data-v="auto" aria-pressed="' + (cur === 'auto') + '"' + (auto ? '' : ' disabled') + '>Otomatik program</button></div>' +
       '<p class="muted">' + (auto ? 'Otomatik: ' + esc(desc) + '. ' : 'Otomatik program henüz kurulmadı. ') + 'Geçişte kayıtların silinmez, iki programın seansları da Geçmiş’te kalır.</p>' +
-      '<button type="button" class="btn ghost" data-act="prog-redo">Programı yeniden kur</button></section>';
+      '<button type="button" class="btn ghost" data-act="prog-redo">Programı yeniden kur</button>' + swapsCardHTML() + '</section>';
   }
 
   /* test and console hook (GÖREV 11a) */
@@ -5537,6 +5817,24 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   window.AD.restWake = restWake;
   window.AD.restInfo = function () { return { state: restState, end: restEnd, total: restTotal, beeps: restStats.beeps, hidden: restEl.hidden, ended: restEl.classList.contains('end'), text: restTime.textContent, label: restLab.textContent, offset: parseFloat(rrArc.style.strokeDashoffset), c: RR_C }; };
   window.AD.awakeInfo = function () { return { wanted: !!awakeWanted(), held: !!wakeLock, live: workoutLive, pref: uiPrefs.awake }; }; window.AD.figHTML = figHTML; window.AD.figData = function (k) { return GUIDE[k] && GUIDE[k].fig; }; window.AD.figKeys = function () { return Object.keys(GUIDE).filter(function (k) { return GUIDE[k] && GUIDE[k].fig; }); };
+  /* GÖREV 19 test hooks */
+  window.AD.setPermSwap = setPermSwap;
+  window.AD.exNames = function (sid, key) { var i = idxOfSid(sid); if (i < 0) { return null; } return exList(PROGRAM[i], key ? log[key] : null).map(function (e) { return e.id; }); };
+  window.AD.changeIds = function (sid, id) { var i = idxOfSid(sid); if (i < 0) { return null; } var e = null; PROGRAM[i].ex.forEach(function (x) { if (x.id === id) { e = x; } }); return e ? changeOptions(e, PROGRAM[i], null).map(function (o) { return o.c.id + ':' + o.c.equip; }) : null; };
+  window.AD.allEx = function () { return ALL_EX.map(function (x) { return x.key; }); };
+  window.AD.catIds = function () { return Object.keys(ALT_CAT.byId); };
+  /* alternatives per exercise in each setting: Emir's program (all equipment), automatic gym, automatic home */
+  window.AD.altCoverage = function () {
+    var ALL = { gym: 1, db: 1, bw: 1, bar: 1 }, HOME = { db: 1, bw: 1 }, res = { own: {}, salon: {}, ev: {} };
+    function n(e, eq) { return changeOptions(e, { ex: [e] }, null, eq).map(function (o) { return o.c.id; }); }
+    OWN_DAYS.forEach(function (d) { (d.ex0 || d.ex).forEach(function (e) { if (e.parts.length === 1) { res.own[e.id] = n(e, ALL); } }); });
+    Object.keys(POOL).forEach(function (k) {
+      var a = POOL[k].salon, b = POOL[k].ev;
+      res.salon[a.id] = n({ id: a.id, name: a.name, parts: [a.name] }, ALL);
+      res.ev[b.id] = n({ id: b.id, name: b.name, parts: [b.name] }, HOME);
+    });
+    return res;
+  };
   window.AD.buildProgram = buildProgram;
   window.AD.validateProgram = validateProgram;
   window.AD.weeklySets = weeklySets;
