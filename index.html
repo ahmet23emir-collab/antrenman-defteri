@@ -279,26 +279,6 @@ details.notes[open] summary::after { content: "–"; }
 .notes dd { margin: 2px 0 0; color: var(--ink-2); font-size: .92rem; line-height: 1.5; max-width: 62ch; }
 
 /* rest timer, sits above the tab bar */
-.rest { position: fixed; left: 0; right: 0; bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; z-index: 20; pointer-events: none;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: 10px; }
-.rest-in { pointer-events: auto; width: 100%; max-width: 34rem; background: var(--dark); color: var(--bone); border-radius: 16px; padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 10px; box-shadow: 0 12px 30px -8px rgba(0,0,0,.45); }
-.rest-t { display: grid; gap: 0; flex: 1; min-width: 0; }
-.rest-l { font-size: .85rem; font-weight: 600; opacity: .85; }
-.rest-ring { position: relative; width: 56px; height: 56px; flex: none; }
-.rest-ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
-.rr-track { fill: none; stroke: currentColor; stroke-opacity: .2; stroke-width: 6; }
-.rr-arc { fill: none; stroke: var(--b-leg); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 169.65; stroke-dashoffset: 0; }
-.rest.end .rr-arc { opacity: 0; }
-/* rest over: the ring turns lime and beats twice (sound may be muted, iOS gives no haptic without a touch) */
-.rest.end .rr-track { stroke: var(--b-leg); stroke-opacity: 1; }
-.rest.end .rest-ring { animation: end-beat .6s ease-in-out 5; } /* ~3 s */
-.rest.end .rest-in { background: var(--accent); color: var(--on-accent); transition: background .25s ease; }
-.rest.end .rr-track { stroke: var(--on-accent); }
-.rest.end .rb { border-color: var(--on-accent); }
-@keyframes end-beat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.18); } }
-.rest-ring.pulse { animation: beat 1s ease-in-out infinite; }
-@keyframes beat { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.08); } 36% { transform: scale(1); } 52% { transform: scale(1.04); } }
-.rest-time { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .rb { appearance: none; border: 1.5px solid currentColor; background: transparent; color: inherit; border-radius: 10px; min-height: 2.75rem; min-width: 2.75rem; padding: 0 12px; font-weight: 700; font-size: .9rem; cursor: pointer; }
 
 /* toast */
@@ -516,16 +496,6 @@ button, summary, label, a, input, select, textarea, .chk { touch-action: manipul
 .today-m { margin: 0; font-size: .95rem; color: var(--ink-2); max-width: 40ch; }
 .ready { display: grid; gap: 6px; }
 .ready p { margin: 0; font-weight: 600; font-size: .98rem; }
-.wdots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.wdd { display: grid; justify-items: center; gap: 6px; }
-.wdd i { width: 22px; height: 26px; border: 2px solid var(--ink-2); }
-.wdd i.on { background: var(--done); border-color: var(--done); }
-.wdd i.now { outline: 2px solid var(--ink); outline-offset: 2px; }
-.wdd i.fut { opacity: .45; }
-.wdd em { font-style: normal; font-size: .75rem; font-weight: 600; color: var(--ink-2); }
-.wrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.wrow b { font-weight: 700; }
-.wrow span { font-size: .85rem; color: var(--ink-2); }
 /* ---- bina (ana ekran) ---- */
 html[data-screen="home"], html[data-screen="home"] body { overflow: hidden; height: 100%; }
 html[data-screen="home"] .top { position: fixed; z-index: 12; right: max(18px, calc(50% - 222px)); top: calc(env(safe-area-inset-top, 0px) + 14px); margin: 0; }
@@ -582,6 +552,106 @@ html[data-screen="home"] .toast { bottom: calc(3.5rem + 144px + env(safe-area-in
 .bal { display: grid; grid-template-columns: 62px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-weight: 600; }
 .bal i { display: block; height: 34px; border-radius: 4px; border: 1.5px solid var(--ink); min-width: 4px; }
 .bal span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+/* ---- antrenman: bir ekran, bir set ---- */
+html[data-screen="train"], html[data-screen="train"] body, html[data-screen="fin"], html[data-screen="fin"] body { overflow: hidden; height: 100%; }
+html[data-screen="train"] .tabbar, html[data-screen="train"] .top, html[data-screen="fin"] .tabbar, html[data-screen="fin"] .top { display: none; }
+.focus { display: none; }
+html[data-screen="train"] .focus { position: fixed; z-index: 10; inset: 0; width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: var(--day-paint); color: var(--dark);
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 20px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+html[data-screen="train"] body, html[data-screen="fin"] body { background: var(--dark); }
+.focus :focus-visible, .rest :focus-visible { outline: 3px solid var(--dark); outline-offset: 2px; }
+.fx-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+.fx-x { appearance: none; border: 0; background: none; color: inherit; min-height: 44px; min-width: 44px; padding: 0 12px 0 0; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.fx-plan { display: block; width: 100%; height: auto; flex: none; margin-top: 4px; overflow: visible; }
+.fx-plan .pw { fill: none; stroke: var(--dark); stroke-width: 1.4; stroke-dasharray: 3 2.5; }
+.fx-plan .pw.on { fill: var(--dark); stroke: none; } .fx-plan .pw.rec { fill: var(--rec); stroke-dasharray: none; } .fx-plan .pw.now { stroke-width: 3; stroke-dasharray: none; }
+.fx-plan text { font-size: 14px; font-weight: 600; fill: var(--dark); }
+.fx-name { margin: clamp(8px, 2.4vh, 26px) 0 0; font-size: 2.25rem; line-height: 1.04; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
+.fx-last { margin: 6px 0 0; font-size: 1.05rem; line-height: 1.4; }
+.fx-last b { font-weight: 700; }
+.fx-tip { margin: 8px 0 0; font-weight: 600; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.fx-tip .mini { color: inherit; border-color: var(--dark); background: transparent; }
+.fx-dials { flex: 1; display: grid; align-content: center; gap: 10px; padding: 8px 0; }
+.fx-part { margin: 0 0 -8px; font-weight: 700; }
+.fx-steps { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
+.fx-st { display: grid; justify-items: start; min-width: 0; }
+.fx-v { appearance: none; border: 0; background: none; color: inherit; padding: 0 .07em 0 0; min-height: 44px; min-width: 44px; max-width: 100%; text-align: left; font: inherit; font-weight: 700; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; cursor: pointer; overflow: hidden; }
+.fx-v.ph span { text-decoration: underline dotted 3px; text-underline-offset: .12em; }
+.fx-v span { display: inline-block; }
+.fx-u { font-weight: 600; margin: 2px 0 8px; }
+.fx-row { display: flex; gap: 8px; }
+.fx-b { appearance: none; width: 62px; height: 56px; border: 0; border-radius: 12px; background: var(--dark); color: var(--bone); font: inherit; font-size: 1.7rem; font-weight: 600; line-height: 1; cursor: pointer; touch-action: manipulation; }
+.fx-steps.two .fx-b { height: 48px; } .fx-steps.two .fx-st { grid-template-columns: auto 1fr; align-items: baseline; column-gap: 6px; } .fx-steps.two .fx-row { grid-column: 1 / -1; margin-top: 4px; } .fx-steps.two .fx-u { margin: 0; }
+.fx-err { margin: 0 0 8px; font-weight: 700; }
+.fx-err:empty { display: none; }
+.fx-check { appearance: none; flex: none; display: flex; align-items: center; justify-content: center; min-height: 80px; width: 100%; border: 0; border-radius: 14px; background: var(--dark); color: var(--bone); font: inherit; font-size: 1.5rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.fx-foot { flex: none; display: flex; justify-content: space-between; gap: 6px; margin-top: 4px; }
+.fx-foot button { padding: 0 4px; text-align: center; }
+.fx-done { margin: auto 0; display: grid; gap: 14px; }
+.fx-done b { font-size: 2.6rem; line-height: 1.02; letter-spacing: -.02em; font-weight: 700; }
+.fx-done p { margin: 0; font-size: 1.1rem; }
+/* "Hareketler": the full list slides over the set */
+.dr-h { display: none; }
+html[data-screen="train"] .drawer { position: fixed; z-index: 14; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top, 0px) + 56px); max-width: 480px; margin: 0 auto; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--ink); border-radius: 22px 22px 0 0; padding: 0 16px calc(24px + var(--rest-h, 0px) + env(safe-area-inset-bottom, 0px)); transform: translateY(105%); transition: transform 320ms var(--e-out); display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+html[data-screen="train"] .drawer.open { transform: none; }
+html[data-screen="train"] .dr-h { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 3; background: var(--bg); margin: 0 -16px; padding: 10px 16px 6px; }
+.dr-h h2 { margin: 0; font-size: 2rem; line-height: 1; letter-spacing: -.02em; }
+.drawer { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+html[data-screen="train"] .hero { display: none; }
+@media (max-height: 740px) { .fx-name { font-size: 1.75rem; } .fx-name.two { font-size: 1.35rem; } .fx-steps.two .fx-b { height: 44px; } .fx-check { min-height: 64px; } .fx-b { height: 48px; } }
+/* ---- dinlenme: zemin dolar ---- */
+.rest { position: fixed; z-index: 20; overflow: hidden; max-width: 480px; margin: 0 auto; }
+.rest[hidden] { display: none; }
+.rl { position: absolute; inset: 0; display: flex; background: var(--dark); color: var(--day-paint); }
+.rl-b { background: var(--day-paint); color: var(--dark); clip-path: inset(100% 0 0 0); }
+.rest-l { font-weight: 700; } .rest-time { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.04em; line-height: .95; }
+.rest p { margin: 0; }
+.rest-a { position: absolute; display: flex; gap: 10px; }
+.rb { appearance: none; border: 2px solid var(--dark); background: var(--bone); color: var(--dark); border-radius: 14px; min-height: 44px; min-width: 44px; padding: 0 14px; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.rest:not(.mini) { inset: 0; }
+.rest:not(.mini) .rl { flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 136px) 20px calc(env(safe-area-inset-bottom, 0px) + 108px); }
+.rest:not(.mini) .rest-l { font-size: 1.6rem; }
+.rest:not(.mini) .rest-time { font-size: min(clamp(100px, 40vw, 184px), 25vh); }
+.rest:not(.mini) .rest-s { font-size: 1.1rem; font-weight: 600; margin-top: 8px; }
+.rest-n { margin-top: auto !important; font-size: 1.05rem; line-height: 1.35; }
+.rest-n b { display: block; font-size: 1.6rem; line-height: 1.1; letter-spacing: -.01em; }
+.rest:not(.mini) .rest-a { left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); }
+.rest:not(.mini) #rest-add, .rest:not(.mini) #rest-skip { flex: 1; min-height: 68px; font-size: 1.2rem; }
+.rest:not(.mini) #rest-min { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(20px, calc(50% - 220px)); }
+.rest.mini { left: 12px; right: 12px; height: 64px; border-radius: 14px; bottom: calc(3.5rem + 10px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 0 0 2px var(--bone), 0 0 0 4px var(--dark); }
+html[data-screen="train"] .rest.mini { bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+html[data-screen="home"] .rest.mini { bottom: calc(3.5rem + 144px + env(safe-area-inset-bottom, 0px)); }
+.rest.mini .rl { flex-direction: column; justify-content: center; padding: 0 16px; }
+.rest.mini .rest-l { font-size: .9rem; } .rest.mini .rest-time { font-size: 1.7rem; }
+.rest.mini .rest-s, .rest.mini .rest-n, .rest.mini #rest-min { display: none; }
+.rest.mini .rest-a { right: 10px; top: 10px; }
+.rest.end .rest-time { display: none; }
+.rest.end.mini .rest-l { font-size: 1.2rem; } .rest.end:not(.mini) .rest-l { font-size: 3rem; line-height: 1; letter-spacing: -.02em; }
+.rest.pulse .rest-time { animation: beat 1s ease-in-out infinite; transform-origin: left center; }
+@keyframes beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.05); } }
+html[data-screen="train"] .toast { bottom: auto; top: calc(env(safe-area-inset-top, 0px) + 62px); box-shadow: none; }
+html[data-screen="train"] .toast:not(.bad) { background: var(--bone); color: var(--dark); border: 2px solid var(--dark); }
+html[data-screen="train"][data-drawer] .toast { top: auto; bottom: calc(var(--rest-h, 0px) + 20px + env(safe-area-inset-bottom, 0px)); }
+/* ---- bitiş: vinç katı indirir ---- */
+.home.fin2 { inset: 0; z-index: 35; }
+.fin2 .head { top: calc(env(safe-area-inset-top, 0px) + 16px); z-index: 1; }
+.fin2 .head h1 { font-size: 2.5rem; margin: 0 0 4px; }
+@media (max-height: 740px) { .fin2 .head p { display: none; } }
+.fin2 .foot { padding: 18px 20px calc(env(safe-area-inset-bottom, 0px) + 14px); gap: 12px; }
+.fin2-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-height: calc(58dvh - 100px); overflow-y: auto; overscroll-behavior: contain; }
+.fin2 .fin-t { margin: 0; font-size: 2rem; line-height: 1.05; letter-spacing: -.02em; font-weight: 700; }
+.fin2-in p { margin: 0; }
+.fin2-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+.fin2-stats div { display: grid; }
+.fin2-stats b { font-size: 1.75rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.fin2-stats span, .fdiff { color: var(--ink-2); }
+.fin2-rec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.fin2-rec li { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.fin2-rec li::before { content: ""; flex: none; width: 9px; height: 16px; background: var(--rec); }
+.fin2-q { display: grid; gap: 8px; }
+.fin2 .gob { justify-content: center; }
+.shake { animation: shk 300ms linear; }
+@keyframes shk { 20% { transform: translateY(4px); } 45% { transform: translateY(-2px); } 70% { transform: translateY(1px); } }
 /* finish screen */
 .fin-t { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 14vw, 3.8rem); line-height: .95; }
 .fdiff { font-size: .9rem; font-weight: 600; color: var(--ink-2); }
@@ -694,7 +764,6 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .qc.water[aria-pressed="true"] { background: var(--water); border-color: var(--water); color: var(--on-water); }
 .qc-ck { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .qk-sum { margin: 0; font-size: .85rem; color: var(--ink-2); }
-.fin2-q { display: grid; gap: 8px; margin: 4px 0 14px; }
 .eod { display: grid; gap: 12px; padding: 16px; }
 .eod-top h2 { margin: 0; font-size: 1.05rem; font-weight: 700; }
 .eod-q { display: grid; gap: 6px; }
@@ -707,83 +776,22 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .eod-hide { justify-self: start; min-height: 44px; }
 .wsum-prot { margin: 10px 0 0; color: var(--ink-2); }
 /* GÖREV 16: ana düğmeler basınca içe çöker, bırakınca yaylanarak döner */
-.btn, .fx-check, .fx-b, .wc-b, .wsum-card { transition: transform .12s; }
-.btn:not(:disabled):active, .fx-check:active, .fx-b:active, .wc-b:active, .wsum-card:active { transform: scale(.95); transition: transform 90ms ease-out; }
-.fx-v { overflow: hidden; }
-.fx-v span, .wc-now { display: inline-block; }
+.btn, .fx-check, .fx-b, .gob, .wc-b, .wsum-card { transition: transform .15s; }
+.btn:not(:disabled):active, .fx-check:active, .fx-b:active, .gob:active, .wc-b:active, .wsum-card:active { transform: scale(.95); transition: transform 90ms ease-out; }
 .wc-n { overflow: hidden; }
 .wc-ico { overflow: visible; }
 .wc-ico, .wc-ok { transform-origin: center; }
 /* GÖREV 16: anlar */
-.set.row-flash::after, .focus.focus-flash::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--done); pointer-events: none; animation: m-flash 420ms var(--e-out); }
-.focus { position: relative; }
+.set.row-flash::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--done); pointer-events: none; animation: m-flash 420ms var(--e-out); }
 @keyframes m-flash { 0% { opacity: 0; } 30% { opacity: .26; } 100% { opacity: 0; } }
 .badge-pop { animation: m-pop 320ms var(--e-out); }
 @keyframes m-pop { from { transform: scale(.5); } }
-.fin2.fresh .fin2-rec li { animation: m-rise 320ms var(--e-out) both; animation-delay: calc(420ms + var(--i, 0) * 120ms); }
 @keyframes m-rise { from { transform: translateY(10px); opacity: 0; } }
 .wsum.enter .wsum-m .bar2 i { transform-origin: left center; animation: m-grow 480ms var(--e-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
 @keyframes m-grow { from { transform: scaleX(0); } }
 .snd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; }
-.fx-bar i { width: 100%; transform-origin: left center; }
 /* GÖREV 15: antrenman, tek odak */
-.focus { display: grid; gap: 12px; padding: 18px 16px 16px; border-radius: 24px; background: var(--surface); border: 1px solid var(--line); }
-.focus:empty { display: none; }
-.fx-top { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.fx-bar { height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: -4px; }
-.fx-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-.fx-name { margin: 2px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 2.1rem; line-height: 1; text-wrap: balance; }
-.fx-last { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font-size: .95rem; }
-.fx-last b { color: var(--ink); font-weight: 700; }
-.fx-part { margin: 4px 0 -4px; font-weight: 700; font-size: .9rem; }
-.fx-steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-.fx-st { display: grid; justify-items: center; gap: 2px; padding: 10px 6px 8px; border-radius: 18px; background: var(--surface-2); }
-.fx-l, .fx-u { font-size: .8rem; font-weight: 600; color: var(--ink-2); }
-.fx-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; width: 100%; }
-.fx-b { appearance: none; width: 44px; height: 52px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); font: inherit; font-size: 1.7rem; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }
-.fx-b:active { background: var(--surface); }
-.fx-v { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 2.9rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.fx-v.ph { color: var(--ink-2); }
-.fx-err { margin: -4px 0 0; min-height: 0; color: var(--bad); font-size: .9rem; font-weight: 600; }
-.fx-err:empty { display: none; }
-.fx-check { appearance: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border: 0; border-radius: 20px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-.fx-check svg { width: 26px; height: 26px; }
-.fx-done { display: grid; gap: 8px; }
-.fx-done b { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1; }
-.fx-done p { margin: 0; color: var(--ink-2); }
-.list-h { margin: 6px 2px -4px; font-size: .9rem; font-weight: 700; color: var(--ink-2); }
 .ex.is-active .ex-n { background: var(--accent); color: var(--on-accent); border-color: transparent; }
-/* dinlenme halkası: daha belirgin, sakin */
-.rest-ring { width: 64px; height: 64px; }
-.rest-time { font-size: 2.5rem; }
-/* GÖREV 15: seans bitişi, tam ekran */
-.fin2 { position: fixed; inset: 0; z-index: 35; background: var(--bg); color: var(--ink); overflow-y: auto; overscroll-behavior: contain;
-  padding: calc(env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px); }
-.fin2-in { max-width: 34rem; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; gap: 16px; }
-.fin2-hero { position: relative; display: grid; gap: 6px; padding-top: 8px; }
-.fin2-check { width: 56px; height: 56px; }
-.fin2-check circle { fill: var(--accent); }
-.fin2-check path { fill: none; stroke: var(--on-accent); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; stroke-dashoffset: 0; }
-.fin2 .fin-t { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(3.2rem, 16vw, 4.4rem); line-height: .9; }
-.fin2-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.fin2-stats div { display: grid; gap: 2px; padding: 14px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
-.fin2-stats b { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.fin2-stats span { font-size: .85rem; color: var(--ink-2); }
-.fin2 .fdiff { margin: -4px 0 0; color: var(--ink-2); font-weight: 600; }
-.fin2 .fdiff.up { color: var(--ink); }
-.fin2-rec { display: grid; gap: 8px; padding: 14px 16px; border-radius: 18px; border: 1.5px solid var(--gold); background: var(--surface); }
-.fin2-rec ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.fin2-rec li { display: flex; gap: 10px; align-items: baseline; font-weight: 700; }
-.fin2-rec li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); transform: translateY(-1px); }
-.fin2-coach { margin: 0; font-size: 1.1rem; line-height: 1.45; }
-.fin2-foot { margin-top: auto; position: sticky; bottom: 0; padding-top: 6px; background: var(--bg); }
-/* the one finish moment: light rises, check mark draws, title settles */
-.fin2.fresh .fin2-check path { animation: fin-draw .5s ease-out .25s both; }
-.fin2.fresh .fin2-check { animation: fin-pop .45s cubic-bezier(.2,1.3,.4,1) both; }
-.fin2.fresh .fin-t { animation: fin-rise .45s ease-out .2s both; }
-@keyframes fin-draw { from { stroke-dashoffset: 34; } }
-@keyframes fin-pop { from { transform: scale(.4); opacity: 0; } }
-@keyframes fin-rise { from { transform: translateY(10px); opacity: 0; } }
 
 
 /* haftalık özet (GÖREV 14) */
@@ -949,13 +957,10 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<div class="rest" id="rest" hidden>
-  <div class="rest-in" role="timer">
-    <div class="rest-ring" id="rest-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="rr-track" cx="32" cy="32" r="27"/><circle class="rr-arc" id="rr-arc" cx="32" cy="32" r="27"/></svg></div>
-    <div class="rest-t"><span class="rest-l" id="rest-l">Dinlenme</span><span class="rest-time" id="rest-time">0:00</span></div>
-    <button type="button" class="rb" id="rest-add">+15 sn</button>
-    <button type="button" class="rb" id="rest-skip">Geç</button>
-  </div>
+<div class="rest" id="rest" role="timer" aria-label="Dinlenme" hidden>
+  <div class="rl"><span class="rest-l" id="rest-l">Dinlen</span><span class="rest-time" id="rest-time">0:00</span><p class="rest-s"></p><p class="rest-n"></p></div>
+  <div class="rl rl-b" id="rest-fill" aria-hidden="true"><span class="rest-l">Dinlen</span><span class="rest-time">0:00</span><p class="rest-s"></p><p class="rest-n"></p></div>
+  <div class="rest-a"><button type="button" class="rb" id="rest-min">Küçült</button><button type="button" class="rb" id="rest-add">+15 sn</button><button type="button" class="rb" id="rest-skip">Geç</button></div>
 </div>
 
 <nav class="tabbar" aria-label="Bölümler">
@@ -3105,7 +3110,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     '<div><dt>Uyku ve beslenme</dt><dd>Gelişim antrenmanda değil, dinlenirken olur. Gecede 7–9 saat uyu, Günlük’teki protein hedefini çoğu gün tuttur.</dd></div>' +
     '</dl></details>';
 
-  function summaryHTML(doc, day) {
+  function daySummaryHTML(doc, day) {
     var st = docStats(doc, day);
     return '<section class="summary"><p class="sum-t">' + CHECK + 'Antrenman tamamlandı</p><div class="sum-grid four">' +
       '<div><b>' + st.sets + '</b><span>set</span></div><div><b>' + st.moves + '</b><span>hareket</span></div>' +
@@ -3137,10 +3142,9 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       var total = totalSets(day, doc);
       h += '<p class="meta">' + day.ex.length + ' hareket · ' + total + ' set' + (day.extra ? ' · ' + day.extra : '') + '</p>' +
         '<div class="prog"><span class="track"><i class="fill" id="fill"></i></span><span id="plabel"></span></div></section>';
-      if (!doc.fin) { h += '<section class="focus" id="focus" aria-label="Şimdiki set"></section><p class="list-h">Tüm hareketler</p>'; }
-      exList(day, doc).forEach(function (e, i) { h += exHTML(e, i, doc, i === 0); });
+            exList(day, doc).forEach(function (e, i) { h += exHTML(e, i, doc, i === 0); });
       h += '<input class="tin" id="sess-note" type="text" maxlength="200" autocomplete="off" aria-label="Seans notu" placeholder="Seans notu (ör. omuz hafif ağrıdı, enerji düşüktü)" value="' + esc(doc.note) + '">';
-      h += doc.fin ? summaryHTML(doc, day) : '<button type="button" class="btn" data-act="finish">Antrenmanı bitir</button>';
+      h += doc.fin ? daySummaryHTML(doc, day) : '<button type="button" class="btn" data-act="finish">Antrenmanı bitir</button>';
     }
     h += NOTES;
     dayEl.innerHTML = h;
@@ -3149,8 +3153,9 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       var effL = exList(day, doc);
       for (var i = 0; i < cards.length; i++) { updateCard(cards[i], effL[i], doc); }
       updateProgress(doc);
-      renderFocus();
     }
+    placeDrawer();
+    renderFocus();
   }
   /* GÖREV 15: the one set to do now. It writes into the real set row and presses its ✓, so validation,
      auto-fill, rest timer, records and swaps all run exactly as before. */
@@ -3164,50 +3169,67 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     }
     return null;
   }
+  /* the floor being built: a window per set, filled when done, lit when it is a record */
+  function planSVG(day, next) {
+    var rows = Array.prototype.slice.call(document.querySelectorAll('#day .set')), n = rows.length || 1, bw = 318 / n, g = '', dn = 0;
+    rows.forEach(function (r, k) {
+      var on = r.classList.contains('done'), rec = on && !r.querySelector('.pr').hidden;
+      if (on) { dn++; }
+      g += winSVG(day.type, 16 + k * bw + bw * .14, 24, bw * .72, 'pw' + (rec ? ' rec' : (on ? ' on' : (r === next ? ' now' : ''))));
+    });
+    return '<svg class="fx-plan" viewBox="0 0 350 84" role="img" aria-label="' + dn + ' / ' + n + ' set bitti"><path d="M4 8h342M4 14h342M8 14v46M342 14v46M4 60h342" fill="none" stroke="#16151A" stroke-width="2"/>' + g + '<text x="8" y="79">' + titleCase(day.title) + '</text><text x="342" y="79" text-anchor="end">' + dn + ' / ' + n + ' set</text></svg>';
+  }
   function renderFocus() {
     var el = document.getElementById('focus');
     if (!el || !cur) { return; }
-    var f = focusRow(), cards = document.querySelectorAll('#day .ex');
+    var tr = trainMode(), f = tr ? focusRow() : null, cards = document.querySelectorAll('#day .ex'), day = PROGRAM[sel];
     for (var c = 0; c < cards.length; c++) { cards[c].classList.toggle('is-active', !!f && c === f.i); }
+    if (!tr) { el.innerHTML = ''; return; }
+    el.setAttribute('data-type', day.type);
+    var close = '<button type="button" class="fx-x" data-act="train-close">Kapat</button>', list = '<button type="button" class="fx-x" data-act="drawer">Hareketler</button>';
     if (!f || !f.row) {
-      el.innerHTML = '<div class="fx-done"><b>Bütün setler tamam</b><p>Güzel iş. Seansı kaydetmek için bitir.</p><button type="button" class="btn go" data-act="finish">Antrenmanı bitir</button></div>';
+      el.innerHTML = '<div class="fx-head">' + close + '</div>' + planSVG(day, null) + '<div class="fx-done"><b>Bütün setler tamam</b><p>Güzel iş. Seansı kaydetmek için bitir.</p></div><button type="button" class="fx-check" data-act="finish">Antrenmanı bitir</button><div class="fx-foot">' + list + '</div>';
       return;
     }
-    var e = f.e, last = lastFor(e.id, cur), sn = e.unit === 'sn';
+    var e = f.e, last = lastFor(e.id, cur), sn = e.unit === 'sn', card = f.row.closest('.ex');
     var lastTxt = last ? e.parts.map(function (pn, p) {
       var lw = lastVal(last, f.j, p, 'w'), lr = lastVal(last, f.j, p, 'r');
       return (e.parts.length > 1 ? pn.split(' ')[0] + ' ' : '') + (lw !== null ? (e.bw ? '+' : '') + fmt(lw) + ' kg × ' : '') + (lr !== null ? fmt(lr) : '–');
-    }).join(' · ') : '';
-    var h = '<div class="fx-top"><span>Hareket ' + (f.i + 1) + ' / ' + f.n + '</span><span>Set ' + (f.j + 1) + ' / ' + setsOf(cur, e).length + '</span></div>' +
-      '<div class="fx-bar" aria-hidden="true"><i style="transform:scaleX(' + (f.i / f.n).toFixed(3) + ')"></i></div>' +
-      '<h2 class="fx-name">' + esc(e.name) + '</h2>' +
-      '<p class="fx-last">' + (lastTxt ? '<span>Geçen: <b>' + lastTxt + '</b></span>' : '<span>İlk kez</span>') + '<span>Hedef ' + (e.reps ? e.reps[0] + '–' + e.reps[1] + (sn ? ' sn' : ' tekrar') : 'maksimum tekrar') + '</span></p>';
+    }).join(', ') : '';
+    /* one line of coaching: the advice under the set just done, else warm-up and target on the first set */
+    var fb = f.j ? card.querySelector('.fb[data-j="' + (f.j - 1) + '"]') : null, tip = '';
+    if (fb && !fb.hidden && !fb.classList.contains('ok')) { tip = fb.innerHTML; }
+    else if (!f.j) {
+      var ls = statusLast(e.id, today);
+      if (ls && partTop(e, ls, 0) && e.parts.length === 1) { var mw = 0; ls.forEach(function (x) { if (x.w[0] > mw) { mw = x.w[0]; } }); tip = '<span>Hazırsın, ' + (e.bw ? '+' : '') + fmt(mw + incOf(e)) + ' kg dene.</span>'; }
+      if (!f.i) { var wl = card.querySelector('.warm'); if (wl) { tip += '<span>' + wl.innerHTML.replace(' · ', ', ') + '</span>'; } }
+    }
+    var h = '<div class="fx-head">' + close + '<span>' + (f.j + 1) + '. set, toplam ' + setsOf(cur, e).length + '</span></div>' + planSVG(day, f.row) +
+      '<h2 class="fx-name' + (e.parts.length > 1 ? ' two' : '') + '">' + esc(e.name) + '</h2>' +
+      '<p class="fx-last">' + (lastTxt ? 'Geçen sefer <b>' + lastTxt + '</b>. ' : 'İlk kez. ') + 'Hedef ' + (e.reps ? e.reps[0] + '–' + e.reps[1] + (sn ? ' sn' : ' tekrar') : 'maksimum tekrar') + '.</p>' + (tip ? '<div class="fx-tip">' + tip + '</div>' : '');
+    h += '<div class="fx-dials">';
     e.parts.forEach(function (pn, p) {
       if (e.parts.length > 1) { h += '<p class="fx-part">' + esc(pn) + '</p>'; }
-      h += '<div class="fx-steps">' + ['w', 'r'].map(function (k) {
+      h += '<div class="fx-steps' + (e.parts.length > 1 ? ' two' : '') + '">' + ['w', 'r'].map(function (k) {
         var inp = f.row.querySelector('input[data-k="' + k + '"][data-p="' + p + '"]');
-        var v = inp ? inp.value : '', ph = !v && inp && inp.getAttribute('data-ph');
+        var v = inp ? inp.value : '', ph = !v && inp && inp.getAttribute('data-ph'), t = v || ph || '–', em = 0;
+        for (var q = 0; q < t.length; q++) { em += /\d/.test(t[q]) ? .6 : .32; }
+        var wide = k === 'w' ? 47 : 39, max = e.parts.length > 1 ? 56 : 124;
         var lab = k === 'w' ? (e.bw ? 'Ek kilo' : 'Kilo') : (sn ? 'Saniye' : 'Tekrar');
-        return '<div class="fx-st"><span class="fx-l">' + lab + '</span><div class="fx-row">' +
+        return '<div class="fx-st"><button type="button" class="fx-v' + (ph ? ' ph' : '') + '" data-act="fx-type" data-id="' + (inp ? inp.id : '') + '" data-k="' + k + '" data-p="' + p + '" aria-label="' + lab + ' ' + t + ', elle yaz" style="font-size:min(' + max + 'px,15vh,' + Math.min(27, wide / em).toFixed(1) + 'vw,' + Math.round(4.3 * wide / em) + 'px)"><span>' + t + '</span></button>' +
+          '<span class="fx-u">' + (k === 'w' ? (e.bw ? 'kg ek' : 'kg') : (sn ? 'saniye' : 'tekrar')) + '</span><div class="fx-row">' +
           '<button type="button" class="fx-b" data-act="fx-step" data-k="' + k + '" data-p="' + p + '" data-d="-1" aria-label="' + lab + ' azalt">−</button>' +
-          '<b class="fx-v' + (ph ? ' ph' : '') + '" data-k="' + k + '" data-p="' + p + '"><span>' + (v || ph || '–') + '</span></b>' +
-          '<button type="button" class="fx-b" data-act="fx-step" data-k="' + k + '" data-p="' + p + '" data-d="1" aria-label="' + lab + ' artır">+</button></div>' +
-          '<span class="fx-u">' + (k === 'w' ? 'kg' : (sn ? 'sn' : 'tekrar')) + '</span></div>';
+          '<button type="button" class="fx-b" data-act="fx-step" data-k="' + k + '" data-p="' + p + '" data-d="1" aria-label="' + lab + ' artır">+</button></div></div>';
       }).join('') + '</div>';
     });
-    h += '<p class="fx-err" role="status">' + esc(focusErr) + '</p>' +
-      '<button type="button" class="fx-check" data-act="fx-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Seti tamamla</button>';
+    var ab = card.querySelector('.alt-b'), gk = guideKeys(e.name);
+    h += '</div><p class="fx-err" role="status">' + esc(focusErr) + '</p><button type="button" class="fx-check" data-act="fx-check">Set bitti</button>' +
+      '<div class="fx-foot">' + list + (gk.length ? '<button type="button" class="fx-x" data-act="guide" data-g="' + esc(gk.join('|')) + '">Nasıl yapılır</button>' : '') + (ab && !ab.hidden ? '<button type="button" class="fx-x" data-act="alt-open" data-ex="' + ab.getAttribute('data-ex') + '">Alet dolu</button>' : '') + '</div>';
     var prevF = focusLast;
     el.innerHTML = h;
     focusErr = '';
-    focusLast = { i: f.i, j: f.j, p: f.i / f.n };
-    if (prevF && motionOK()) {
-      var bar = el.querySelector('.fx-bar i');
-      if (bar && prevF.p !== focusLast.p) { bar.animate([{ transform: 'scaleX(' + prevF.p.toFixed(3) + ')' }, { transform: 'scaleX(' + focusLast.p.toFixed(3) + ')' }], { duration: 450, easing: M_OUT }); }
-      if (prevF.i !== f.i) {
-        Array.prototype.forEach.call(el.children, function (c, n) { c.animate([{ transform: 'translateX(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: n * 25, easing: M_OUT, fill: 'backwards' }); });
-      }
-    }
+    focusLast = { i: f.i, j: f.j };
+    if (prevF && motionOK() && prevF.i !== f.i) { el.querySelector('.fx-name').animate([{ transform: 'translateX(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: M_OUT }); }
   }
   function focusStep(b) {
     var f = focusRow();
@@ -3224,6 +3246,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     inp.dispatchEvent(new Event('input', { bubbles: true }));
     renderFocus();
     roll(document.querySelector('#focus .fx-v[data-k="' + k + '"][data-p="' + p + '"] span'), d);
+    firstGuide(f.e);
   }
   function focusCheck() {
     var f = focusRow();
@@ -3232,8 +3255,12 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     if (!chk) { return; }
     toggleSet(chk);
     if (!f.row.classList.contains('done')) { focusErr = 'Tekrar sayısını yaz ya da + ile seç.'; }
-    else if (motionOK()) { flashEl(document.getElementById('focus'), 'focus-flash', 420); }
     renderFocus();
+    if (f.row.classList.contains('done') && motionOK()) {
+      /* the new window drops into the plan */
+      var ws = document.querySelectorAll('.fx-plan .pw'), wi = Array.prototype.indexOf.call(document.querySelectorAll('#day .set'), f.row);
+      if (ws[wi]) { ws[wi].animate([{ transform: 'translateY(-26px)', opacity: 0 }, { transform: 'translateY(3px)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'ease-in' }); }
+    }
   }
 
   var finishFresh = false;
@@ -3247,9 +3274,29 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       if (hy) { view.querySelector('.home-s').scrollTop = hy; }
       drawFloors(); return;
     }
-    setScreen('day'); setLive(true);
-    view.innerHTML = '<div id="week" class="brief-w"></div><div id="strip" class="strip"></div><div id="day"></div>';
+    setLive(true);
+    var od = document.getElementById('drawer'), oy = od ? od.scrollTop : 0;
+    view.innerHTML = '<section class="focus" id="focus" aria-label="Şimdiki set"></section><div class="drawer" id="drawer"><div class="dr-h"><h2>Hareketler</h2><button type="button" class="mini" data-act="drawer">Kapat</button></div><div id="week" class="brief-w"></div><div id="strip" class="strip"></div><div id="day"></div></div>';
     renderWeek(); renderStrip(); renderDay();
+    if (oy) { document.getElementById('drawer').scrollTop = oy; }
+  }
+  /* the set screen is for a running session; rest days, finished sessions and old records use the plain page */
+  function trainMode() { return !!cur && !editKey && PROGRAM[sel].type !== 'rest' && !cur.fin; }
+  function placeDrawer() {
+    var dr = document.getElementById('drawer'), tr = trainMode();
+    if (!dr) { return; }
+    if (!tr) { drawerOpen = false; }
+    setScreen(tr ? 'train' : 'day');
+    dr.classList.toggle('open', drawerOpen); dr.inert = tr && !drawerOpen;
+    if (drawerOpen) { document.documentElement.setAttribute('data-drawer', ''); } else { document.documentElement.removeAttribute('data-drawer'); }
+    restPlace();
+  }
+  function setDrawer(on, inputId) {
+    drawerOpen = on; placeDrawer();
+    if (!on) { renderFocus(); return; }
+    var act = document.querySelector('#day .ex.is-active'), dr = document.getElementById('drawer'), inp = inputId && document.getElementById(inputId);
+    if (act) { dr.scrollTop += act.getBoundingClientRect().top - dr.getBoundingClientRect().top - 72; }
+    if (inp) { inp.focus({ preventScroll: true }); inp.select(); }
   }
 
   /* ================= tab: takviye ================= */
@@ -4175,15 +4222,6 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     while (n < 520 && weekMet(ws)) { n++; ws = addDays(ws, -7); }
     return n;
   }
-  function weekDotsHTML(popToday) {
-    var names = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'], h = '<div class="wdots" role="img" aria-label="Bu haftanın günleri">';
-    for (var i = 0; i < 7; i++) {
-      var d = addDays(weekStart, i), on = d <= today && trainedOn(d);
-      h += '<span class="wdd"><i class="' + (on ? 'on' : '') + (d === today ? ' now' : '') + (d > today ? ' fut' : '') + (on && popToday && d === today ? ' pop' : '') + '"></i><em>' + names[i] + '</em></span>';
-    }
-    var st = weekStreak();
-    return h + '</div><div class="wrow"><b>Bu hafta ' + weekDoneN() + '/' + liftTarget() + '</b><span>' + (st ? st + ' hafta üst üste' : 'Hedefi tutturduğun hafta seriye eklenir') + '</span></div>';
-  }
   function sessionMinutes(day, doc) {
     var sec = exList(day, doc).reduce(function (a, e) { return a + setCount(doc, e) * ((e.rest || 90) + 40); }, 0);
     return Math.max(5, Math.round(sec / 300) * 5);
@@ -4452,7 +4490,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   }
   function themeColor() {
     var de = document.documentElement, sc = de.getAttribute('data-screen'), el = document.getElementById('tc-now');
-    var c = sc === 'home' || sc === 'fin' ? { gece: '#111A3D', sabah: '#F59E8B', gun: '#3FA4E0', aksam: '#4B2E7F' }[de.getAttribute('data-sky')] : null;
+    var c = sc === 'train' ? { push: '#EE5A3C', pull: '#EFE6D6', leg: '#F2B632' }[PROGRAM[sel].type] : sc === 'home' || sc === 'fin' ? { gece: '#111A3D', sabah: '#F59E8B', gun: '#3FA4E0', aksam: '#4B2E7F' }[de.getAttribute('data-sky')] : null;
     if (!c) { if (el) { el.remove(); } return; }
     if (!el) { el = document.createElement('meta'); el.id = 'tc-now'; el.name = 'theme-color'; document.head.insertBefore(el, document.head.firstChild); }
     el.content = c;
@@ -4470,7 +4508,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
         : '<rect class="' + cls + '" x="' + X + '" y="' + y + '" width="' + W + '" height="28"/>');
   }
   function floorSVG(f, i, y, hang) {
-    var n = Math.max(1, f.total), w = Math.max(158, Math.min(236, 158 + (f.vol / 1000 - 4) * 27)), x = 160 - w / 2 + (hang ? 0 : (rnd(i + 3) - .5) * 16), bw = (w - 16) / n, g = '', bal = '';
+    var n = Math.max(1, f.total), w = Math.max(158, Math.min(236, 158 + (f.vol / 1000 - 4) * 27)), x = 160 - w / 2 + (rnd(i + 3) - .5) * 16, bw = (w - 16) / n, g = '', bal = '';
     for (var k = 0; k < n; k++) { g += winSVG(f.type, x + 8 + k * bw + bw * .17, y + 13, bw * .66, 'w ' + (k >= f.n ? 'todo' : (f.recs.indexOf(k) >= 0 ? 'rec' : 'gl'))); }
     f.recs.forEach(function (r) { var bx = x + 6 + r * bw; bal += 'M' + bx.toFixed(1) + ' ' + (y + 41) + 'h' + (bw + 4).toFixed(1) + 'M' + (bx + 1).toFixed(1) + ' ' + (y + 41) + 'v-8h' + (bw + 2).toFixed(1) + 'v8'; });
     var X = x.toFixed(1), W = w.toFixed(1), base = '';
@@ -4497,7 +4535,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   /* the scene on screen: item positions, so only the floors near the viewport are in the page */
   var homeB = null;
   function sceneHTML(b, o) {
-    var top = o.load ? STOP : STOP - FH, y = top, items = [];
+    var tf = b.floors[b.floors.length - 1], top = o.load || o.hang ? STOP : STOP - FH - (tf && tf.garden ? GH : 0), y = top, items = [];
     for (var i = b.floors.length - 1; i >= 0; i--) {
       if (o.hang && i === b.floors.length - 1) { continue; }
       if (b.floors[i].garden) { items.push({ g: true, id: 'g' + i, y: y, h: GH }); y += GH; }
@@ -4605,40 +4643,59 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     });
     return out;
   }
-  /* GÖREV 15: full-screen summary after "Antrenmanı bitir" (the session is already saved when it opens) */
+  /* the finish: the crane lowers this session's floor, its windows light up, the summary waits below
+     (the session is already saved when this opens) */
   function finishHTML(key, fresh) {
     var doc = log[key];
     if (!doc) { return landingHTML(); }
-    var day = PROGRAM[idxOfSid(doc.s)], st = docStats(doc, day), prev = prevSameType(doc.s, doc);
+    var day = PROGRAM[idxOfSid(doc.s)], st = docStats(doc, day), prev = prevSameType(doc.s, doc), b = buildingData(), no = 0, name = titleCase(day.title);
+    b.floors.forEach(function (f, i) { if (f.key === key) { no = i + 1; } });
+    var hang = fresh && no > 0 && no === b.n && motionOK();
     var diff = '', pc = null;
     if (prev) {
       var pv = docStats(prev, PROGRAM[idxOfSid(prev.s)]).vol;
       if (pv > 0) {
         pc = Math.round((st.vol - pv) / pv * 100);
-        diff = '<p class="fdiff' + (pc > 0 ? ' up' : '') + '">' + (pc > 0 ? '+%' + pc : (pc < 0 ? '−%' + Math.abs(pc) : 'Aynı hacim,')) + ' önceki ' + titleCase(day.title) + ' seansına göre</p>';
+        diff = '<p class="fdiff">Önceki ' + name + ' seansına göre ' + (pc > 0 ? '%' + pc + ' daha fazla' : (pc < 0 ? '%' + Math.abs(pc) + ' daha az' : 'aynı')) + ' hacim.</p>';
       }
     }
-    var recs = sessionRecords(doc, day), total = totalSets(day, doc);
+    var recs = sessionRecords(doc, day), total = totalSets(day, doc), sm = weekSummary(mondayOf(doc.date)).sessions, sk = weekStreak();
     var coach = recs.length ? (recs.length === 1 ? 'Bir rekor kırdın; ilerleme tam olarak budur.' : recs.length + ' rekor kırdın; güçlü bir seans.')
       : (pc !== null && pc > 0 ? 'Önceki seansından daha fazla iş çıkardın; sağlam ilerleme.'
         : (st.sets < total ? 'Gelmen yeterliydi; bir sonraki seansta kaldığın yerden devam.' : 'Seans tamam. Su iç, iyi uyu; kaslar dinlenirken büyür.'));
-    var h = '<div class="fin2' + (fresh ? ' fresh' : '') + '" role="dialog" aria-modal="true" aria-label="Antrenman özeti"><div class="fin2-in">' +
-      '<section class="fin2-hero" id="fin-card">' +
-      '<svg class="fin2-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg>' +
-      '<span class="lbl">' + titleCase(day.title) + ' · ' + longDate(doc.date) + '</span><h1 class="fin-t">Antrenman tamam</h1></section>' +
-      '<div class="fin2-stats"><div><b' + (st.dur ? ' data-to="' + st.dur + '"' : '') + '>' + (st.dur ? st.dur : '–') + '</b><span>dakika</span></div><div><b data-to="' + Math.round(st.vol) + '">' + Math.round(st.vol).toLocaleString('tr-TR') + '</b><span>kg hacim</span></div><div><b data-to="' + st.sets + '">' + st.sets + '</b><span>set</span></div></div>' + diff;
-    if (recs.length) { h += '<section class="fin2-rec"><span class="lbl">Kırılan rekorlar</span><ul>' + recs.map(function (r, i) { return '<li style="--i:' + i + '">' + r + '</li>'; }).join('') + '</ul></section>'; }
-    h += '<p class="fin2-coach">' + coach + '</p>';
-    h += '<section class="card wkc">' + weekDotsHTML(fresh) + '</section>';
+    var h = '<div class="home fin2' + (fresh ? ' fresh' : '') + '" role="dialog" aria-modal="true" aria-label="Antrenman özeti" data-sky="' + skyOf(new Date(Date.now()).getHours()) + '" data-type="' + day.type + '"' + (hang ? ' data-hang' : '') + '><div class="home-s">' +
+      sceneHTML(b, { hang: hang }) + '<div class="grnd"></div></div><div class="head"><h1><span id="cnt">' + (hang ? b.n - 1 : b.n) + '</span> kat</h1><p class="goal-l">' + goalLine(b) + '</p>' +
+      '<p class="wkc">Bu hafta ' + sm.done + '/' + sm.planned + (sk ? ', ' + sk + ' hafta üst üste' : '') + '</p></div>';
+    h += '<div class="foot"><div class="fin2-in"><div><h1 class="fin-t">' + (no ? no + '. kat yerinde' : 'Antrenman tamam') + '</h1><p>' + (no ? 'Antrenman tamam. ' : '') + name + (no && b.floors[no - 1].garden ? '. Hafta tamam, bahçe katı eklendi.' : '') + '</p></div>' +
+      '<div class="fin2-stats"><div><b data-to="' + st.sets + '">' + st.sets + '</b><span>set</span></div><div><b data-to="' + Math.round(st.vol) + '">' + Math.round(st.vol).toLocaleString('tr-TR') + '</b><span>kg toplam</span></div><div><b' + (st.dur ? ' data-to="' + st.dur + '"' : '') + '>' + (st.dur ? st.dur : '–') + '</b><span>dakika</span></div></div>';
+    if (recs.length) { h += '<section class="fin2-rec"><ul aria-label="Kırılan rekorlar">' + recs.map(function (r) { return '<li>' + r.replace(' · ', ', ') + '</li>'; }).join('') + '</ul></section>'; }
     if (doc.date === today) { h += '<section class="fin2-q"><span class="lbl">Bugün için</span>' + quickHTML('fin') + '</section>'; }
-    return h + '<div class="fin2-foot"><button type="button" class="btn go" data-act="fin-close">' + (fresh ? 'Kaydet ve bitir' : 'Kapat') + '</button></div></div></div>';
+    h += '<p class="fin2-coach">' + coach + '</p>' + diff + '</div>';
+    return h + '<div class="fin2-foot"><button type="button" class="gob" data-act="fin-close"><b>Tamam</b></button></div></div></div>';
   }
-  /* the finish moment is the screen's own light and check mark (CSS, once); nothing under reduced motion */
+  /* after the page is in place: show the top floor, then (once, with motion allowed) lower the load */
   function finishBurst() {
-    var bs = document.querySelectorAll('.fin2.fresh .fin2-stats b[data-to]');
-    Array.prototype.forEach.call(bs, function (b, i) {
-      countUp(b, +b.getAttribute('data-to'), 520, 180 + i * 140, function (v) { return Math.round(v).toLocaleString('tr-TR'); });
+    var fin = document.querySelector('.fin2'), sc = fin && fin.querySelector('.home-s');
+    if (!sc) { return; }
+    var k = sc.clientWidth / 390;
+    sc.scrollTop = Math.max(0, (STOP + 14) * k - sc.clientHeight);
+    drawFloors();
+    if (!fin.hasAttribute('data-hang')) { return; }
+    Array.prototype.forEach.call(fin.querySelectorAll('.fin2-stats b[data-to]'), function (x, i) {
+      countUp(x, +x.getAttribute('data-to'), 520, 180 + i * 140, function (v) { return Math.round(v).toLocaleString('tr-TR'); });
     });
+    var a = fin.querySelector('#load').animate([{ transform: 'translateY(-44px)' }, { transform: 'translateY(26px)', offset: .72, easing: 'ease-in' }, { transform: 'translateY(41px)', offset: .86 }, { transform: 'translateY(38px)' }], { id: 'crane', duration: 1500, easing: 'cubic-bezier(.3,.7,.3,1)', fill: 'both' });
+    a.onfinish = function () {
+      if (!fin.isConnected) { return; }
+      var y = sc.scrollTop, b = buildingData(), box = document.createElement('div');
+      fin.removeAttribute('data-hang');
+      box.innerHTML = sceneHTML(b, {}); sc.replaceChild(box.firstChild, sc.querySelector('.scene'));
+      sc.scrollTop = y; drawFloors();
+      var c = fin.querySelector('#cnt'); c.textContent = b.n; roll(c, 1);
+      sc.classList.add('shake'); setTimeout(function () { sc.classList.remove('shake'); }, 320);
+      haptic(30);
+      Array.prototype.forEach.call(fin.querySelectorAll('.fl[data-i="' + (b.n - 1) + '"] .w'), function (w, i) { w.animate([{ opacity: .12 }, { opacity: 1 }], { id: 'window', duration: 240, delay: 120 + i * 65, fill: 'backwards' }); });
+    };
   }
   /* a record: a short gold glow on the set row and on the focus panel, no pop-up */
   function recordGlow(row) {
@@ -5112,7 +5169,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     else { renderHistory(); }
   }
   /* which full screen is showing: home | train | fin (no page scroll) or day | page (normal pages) */
-  function setScreen(x) { document.documentElement.setAttribute('data-screen', x); if (x !== 'home' && x !== 'fin') { homeB = null; } themeColor(); }
+  function setScreen(x) { document.documentElement.setAttribute('data-screen', x); if (x !== 'home' && x !== 'fin') { homeB = null; } if (x !== 'train') { document.documentElement.removeAttribute('data-drawer'); } themeColor(); if (typeof restPlace === 'function' && restState !== 'off') { restPlace(); } }
   function renderDaily() {
     if (dayView === 'takviye') { renderSupps(); } else { renderNutrition(); }
     var seg = '<div class="seg" role="group" aria-label="Günlük görünümü">' + [['beslenme', 'Beslenme'], ['takviye', 'Takviye']].map(function (o) { return '<button type="button" data-act="dview" data-v="' + o[0] + '" aria-pressed="' + (dayView === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
@@ -5128,10 +5185,12 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   var tabAt = 0;
   function goTab(t, push) {
     var dv = dayView; t = tabOf(t);
+    /* "Başla" on a plain session page (rest day, old record) goes back to the building */
+    if (t === tab && push && t === 'antrenman' && document.documentElement.getAttribute('data-screen') === 'day') { editKey = null; todayMode = 'home'; sel = startSel(); render(); window.scrollTo(0, 0); return; }
     if (t === tab && push && dv === dayView) { return; }
     tab = t; vd = today; pickMeal = null;
     if (t !== 'antrenman') { editKey = null; }
-    if (t === 'antrenman') { todayMode = null; landGrid = false; landPicked = false; }
+    if (t === 'antrenman') { todayMode = null; landGrid = false; landPicked = false; drawerOpen = false; }
     closeSheet();
     if (push) { try { history.replaceState(null, '', '#' + t); } catch (e) { try { location.hash = t; } catch (e2) {} } }
     render();
@@ -5259,14 +5318,17 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     var inp = ev.target;
     if (!beginnerOn() || !inp.matches || !inp.matches('.set input.in') || sheetEl) { return; }
     var card = inp.closest('.ex'), e = card ? exById(card.getAttribute('data-ex')) : null;
-    if (!e) { return; }
+    if (e) { firstGuide(e); }
+  });
+  function firstGuide(e) {
+    if (!beginnerOn() || sheetEl) { return; }
     var ks = guideKeys(e.name);
     if (!ks.length) { return; }
     var gk = ks.join('|');
     if (profile.guideSeen[gk] || lastFor(e.id, cur)) { return; }
     profile.guideSeen[gk] = true; touchProfile();
     openGuide(gk, null);
-  });
+  }
   view.addEventListener('click', function (ev) {
     var bmg = ev.target.closest('.bm-m');
     if (bmg) { bmSelect(bmg.getAttribute('data-m')); return; }
@@ -5277,13 +5339,13 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       renderDay(); renderWeek(); revealNextSet(false); return;
     }
     var chk = ev.target.closest('.set .chk');
-    if (chk) { toggleSet(chk); renderFocus(); return; }
+    if (chk) { toggleSet(chk); renderFocus(); if (restState === 'run') { setRestH(); } return; }
     var b = ev.target.closest('[data-act]');
     if (!b) { return; }
     var act = b.getAttribute('data-act');
     if (act === 'finish') {
       var fday = PROGRAM[sel], fdn = doneCount(cur, fday), ftot = totalSets(fday, cur), fdoc = cur;
-      var finishNow = function () { haptic([30, 90, 30]); fdoc.fin = true; fdoc.t1 = Date.now(); touch(fdoc); stopRest(); finishKey = keyOf(fdoc.date, fdoc.s); todayMode = 'finish'; finishFresh = true; render(); window.scrollTo(0, 0); finishBurst(); };
+      var finishNow = function () { haptic([30, 90, 30]); hideToast(); fdoc.fin = true; fdoc.t1 = Date.now(); touch(fdoc); stopRest(); finishKey = keyOf(fdoc.date, fdoc.s); todayMode = 'finish'; finishFresh = true; render(); window.scrollTo(0, 0); finishBurst(); };
       if (fdn >= ftot) { finishNow(); }
       else {
         confirmSheet(fdn ? ftot + ' setten ' + fdn + '’' + possSuffix(fdn) + ' yapıldı. Yine de bitirelim mi?' : 'Hiç set işaretlenmedi. Yine de bitirelim mi?', 'Devam et', 'Bitir', finishNow);
@@ -5303,9 +5365,9 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     }
     else if (act === 'bm-pick') { bmSelect(b.getAttribute('data-m')); }
     else if (act === 'bm-sex') { profile.sex = b.getAttribute('data-v') === 'k' ? 'k' : 'e'; sexKnown = true; touchProfile(); render(); }
-    else if (act === 'start') { todayMode = 'workout'; render(); window.scrollTo(0, 0); revealNextSet(false); }
+    else if (act === 'start') { todayMode = 'workout'; drawerOpen = false; focusLast = null; render(); window.scrollTo(0, 0); revealNextSet(false); }
     else if (act === 'land-grid') { landGrid = !landGrid; render(); }
-    else if (act === 'fin-open') { var fd = findDoc(PROGRAM[sel].sid); finishKey = keyOf(fd.date, fd.s); todayMode = 'finish'; finishFresh = false; render(); window.scrollTo(0, 0); }
+    else if (act === 'fin-open') { var fd = findDoc(PROGRAM[sel].sid); finishKey = keyOf(fd.date, fd.s); todayMode = 'finish'; finishFresh = false; render(); window.scrollTo(0, 0); finishBurst(); }
     else if (act === 'guide') {
       var gk = b.getAttribute('data-g');
       if (beginnerOn() && !profile.guideSeen[gk]) { profile.guideSeen[gk] = true; touchProfile(); }
@@ -5325,6 +5387,9 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     else if (act === 'sum-week') { if (sumWeek === b.getAttribute('data-v')) { return; } sumWeek = b.getAttribute('data-v'); sumAnim = true; render(); }
     else if (act === 'fx-step') { focusStep(b); }
     else if (act === 'fx-check') { focusCheck(); }
+    else if (act === 'fx-type') { setDrawer(true, b.getAttribute('data-id')); }
+    else if (act === 'drawer') { setDrawer(!drawerOpen); }
+    else if (act === 'train-close') { drawerOpen = false; todayMode = 'home'; landGrid = false; render(); }
     else if (act === 'al-off') { profile.plan.alisma = 'off'; touchProfile(); render(); }
     else if (act === 'tips-off') { profile.firstTips = true; touchProfile(); render(); }
     else if (act === 'term-rir') {
@@ -5341,7 +5406,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       if (!navigator.vibrate) { toast('İki tık gönderildi. Hissetmediysen telefonun dokunuş ayarına bak.'); }
     }
     else if (act === 'brief') { briefOpen = !briefOpen; renderWeek(); }
-    else if (act === 'edit-exit') { editKey = null; sel = startSel(); renderDay(); renderWeek(); window.scrollTo(0, 0); }
+    else if (act === 'edit-exit') { editKey = null; todayMode = null; sel = startSel(); render(); window.scrollTo(0, 0); }
     else if (act === 'hist') { showDetail([b.getAttribute('data-k')]); }
     else if (act === 'hist-day') {
       var hd = b.getAttribute('data-d');
@@ -5489,12 +5554,12 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     updateProgress(cur);
     renderWeek();
     if (on) {
-      startRest(e.rest);
+      if (focusRow()) { startRest(e.rest); } else { stopRest(); }
       btn.classList.remove('go'); void btn.offsetWidth; btn.classList.add('go');
       if (motionOK()) { flashEl(set, 'row-flash', 420); if (card.classList.contains('done')) { flashEl(card.querySelector('.ex-n'), 'badge-pop', 420); } }
       var pr = set.querySelector('.pr');
       /* one tick for a set, a double tick when it is also a record */
-      if (pr && !pr.hidden) { setTimeout(function () { haptic(30); }, 90); recordGlow(set); }
+      if (pr && !pr.hidden) { setTimeout(function () { haptic(30); }, 90); recordGlow(set); restPut('.rest-s', 'Yeni rekor: ' + esc(e.name)); }
       if (filled.length) {
         /* quick log from last session: mark it and offer an undo */
         filled.forEach(function (f) { autoMark[autoKey(sdoc, e.id, j, f.p, f.k)] = true; f.inp.setAttribute('data-auto', '1'); f.inp.classList.add('auto'); });
@@ -5521,12 +5586,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   /* keep the next unfinished set in view, above the tab bar and the rest bar */
   function revealNextSet(smooth) {
     var go = function () {
-      var fo = document.getElementById('focus');
-      if (fo && fo.firstChild) {
-        var fr = fo.getBoundingClientRect();
-        if (fr.top < 0 || fr.top > window.innerHeight * 0.45) { window.scrollTo({ top: Math.max(0, window.scrollY + fr.top - 12), behavior: 'auto' }); }
-        return;
-      }
+      if (document.documentElement.getAttribute('data-screen') === 'train') { return; }
       var row = document.querySelector('#day .set:not(.done)');
       if (!row) { return; }
       var r = row.getBoundingClientRect();
@@ -5607,7 +5667,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   }
 
   /* ================= rest timer ================= */
-  var restEl = document.getElementById('rest'), restTime = document.getElementById('rest-time'), restLab = document.getElementById('rest-l');
+  var restEl = document.getElementById('rest');
   var restEnd = 0, restInt = null, restToken = 0, audioCtx = null, restStats = { beeps: 0 };
   function primeAudio() {
     try {
@@ -5637,15 +5697,39 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     } catch (e) {}
     haptic([200, 100, 200]);
   }
-  /* The ring and the clock both read one absolute end time (restEnd) and the total (restTotal) on every frame and
-     every tick. Nothing is driven by a CSS transition or a counter, so a locked phone or a throttled tab cannot
-     leave the ring behind the clock. States: 'off' | 'run' | 'end' (the "Sıradaki set" banner, 6 s). */
-  var RR_C = 2 * Math.PI * 27, rrArc = document.getElementById('rr-arc'), rrWrap = document.getElementById('rest-ring'), restTotal = 0;
+  /* The filling ground and the clock both read one absolute end time (restEnd) and the total (restTotal) on every
+     frame and every tick. Nothing is driven by a CSS transition or a counter, so a locked phone or a throttled tab
+     cannot leave the fill behind the clock. States: 'off' | 'run' | 'end' ("Sıradaki set", 6 s).
+     The same words are drawn twice, light on dark and dark on paint; the fill uncovers the second copy. */
+  var restFill = document.getElementById('rest-fill'), restTotal = 0, restCut = 100, restMin = false, drawerOpen = false;
   var restState = 'off', restRaf = 0, END_SHOW = 6000;
-  rrArc.style.transition = 'none';
+  function restPut(sel, h) { Array.prototype.forEach.call(restEl.querySelectorAll(sel), function (x) { if (x.innerHTML !== h) { x.innerHTML = h; } }); }
   function ringDraw(remain) {
     var f = restTotal ? Math.max(0, Math.min(1, remain / restTotal)) : 0;
-    rrArc.style.strokeDashoffset = (RR_C * (1 - f)).toFixed(2);
+    restCut = f * 100;
+    restFill.style.clipPath = 'inset(' + restCut.toFixed(2) + '% 0 0 0)';
+  }
+  /* full screen on the set screen; a small bar everywhere else, with the list open, or after "Küçült" */
+  function restPlace() {
+    var full = document.documentElement.getAttribute('data-screen') === 'train' && !drawerOpen && !restMin;
+    restEl.classList.toggle('mini', !full);
+    if (!cur && restState === 'off') { return; }
+    restEl.setAttribute('data-type', PROGRAM[sel] ? PROGRAM[sel].type : 'rest');
+    setRestH();
+  }
+  /* what was just done and what comes next, read from the session itself */
+  function restInfoText() {
+    var f = restState === 'off' ? null : focusRow();
+    if (!cur || !PROGRAM[sel] || PROGRAM[sel].type === 'rest') { restPut('.rest-s', ''); restPut('.rest-n', ''); return; }
+    var dn = doneCount(cur, PROGRAM[sel]), tot = totalSets(PROGRAM[sel], cur);
+    restPut('.rest-s', dn + ' set bitti, ' + (tot - dn) + ' kaldı');
+    if (!f || !f.row) { restPut('.rest-n', ''); return; }
+    var v = f.e.parts.map(function (pn, p) {
+      function g(k) { var x = f.row.querySelector('input[data-k="' + k + '"][data-p="' + p + '"]'); return x ? x.value || x.getAttribute('data-ph') || '' : ''; }
+      var w = g('w'), r = g('r');
+      return w && r ? w + ' kg × ' + r : (w ? w + ' kg' : (r ? r + (f.e.unit === 'sn' ? ' sn' : ' tekrar') : ''));
+    }).filter(Boolean).join(', ');
+    restPut('.rest-n', 'Sırada<b>' + esc(f.e.name) + '</b>' + (f.j + 1) + '. set' + (v ? ', ' + esc(v) : ''));
   }
   /* one place that turns "now" into what is on screen: ring, clock text, pulse, and the end of the rest */
   function restRender() {
@@ -5659,8 +5743,8 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       return;
     }
     var left = Math.ceil(remain / 1000), txt = mmss(left);
-    if (restTime.textContent !== txt) { restTime.textContent = txt; }
-    rrWrap.classList.toggle('pulse', left <= 3);
+    restPut('.rest-time', txt);
+    restEl.classList.toggle('pulse', left <= 3);
     ringDraw(remain);
   }
   function tick() { restRender(); }
@@ -5684,22 +5768,27 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     restEnd = Date.now() + sec * 1000;
     restTotal = sec * 1000;
     restToken++;
-    restLab.textContent = 'Dinlenme';
+    restMin = false;
+    restShow();
+  }
+  function restShow() {
+    restPut('.rest-l', 'Dinlen');
     restEl.hidden = false;
     restEl.classList.remove('end');
-    setRestH();
+    restState = 'run'; restInfoText(); restPlace();
     restRun();
   }
   function endRest(silent) {
     clearInterval(restInt);
     if (restRaf) { cancelAnimationFrame(restRaf); restRaf = 0; }
     restState = 'end';
-    restTime.textContent = '0:00';
-    restLab.textContent = 'Sıradaki set';
-    rrWrap.classList.remove('pulse');
+    restPut('.rest-time', '0:00');
+    restPut('.rest-l', 'Sıradaki set'); restPut('.rest-s', '');
+    ringDraw(0);
+    restEl.classList.remove('pulse');
     restEl.hidden = false;
     restEl.classList.add('end');
-    setRestH();
+    restPlace();
     if (!silent) { beep(); }
     var tok = ++restToken;
     setTimeout(function () { if (tok === restToken) { stopRest(); } }, Math.max(0, restEnd + END_SHOW - Date.now()));
@@ -5710,17 +5799,13 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     restEnd += 15000;
     restTotal += 15000;
     restToken++;
-    restLab.textContent = 'Dinlenme';
-    restEl.hidden = false;
-    restEl.classList.remove('end');
-    setRestH();
-    restRun();
+    restShow();
   });
   function stopRest() {
     clearInterval(restInt);
     if (restRaf) { cancelAnimationFrame(restRaf); restRaf = 0; }
     restState = 'off';
-    restToken++; restEl.hidden = true; rrWrap.classList.remove('pulse'); setRestH();
+    restToken++; restEl.hidden = true; restEl.classList.remove('pulse', 'end'); setRestH();
     syncAwake();
   }
   /* back from a locked screen / the bfcache / another app: recompute at once, never wait for a timer */
@@ -5728,8 +5813,14 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     if (restState === 'run') { restRender(); restKick(); }
     else if (restState === 'end' && Date.now() - restEnd >= END_SHOW) { stopRest(); }
   }
-  function setRestH() { document.documentElement.style.setProperty('--rest-h', restEl.hidden ? '0px' : restEl.offsetHeight + 'px'); }
+  function setRestH() { document.documentElement.style.setProperty('--rest-h', restEl.hidden || !restEl.classList.contains('mini') ? '0px' : restEl.offsetHeight + 'px'); }
   document.getElementById('rest-skip').addEventListener('click', stopRest);
+  document.getElementById('rest-min').addEventListener('click', function () { restMin = true; restPlace(); });
+  /* the finished rest closes with a tap anywhere; the small bar on the set screen opens again */
+  restEl.addEventListener('click', function (ev) {
+    if (ev.target.closest('button')) { return; }
+    if (restState === 'end') { stopRest(); } else if (restMin) { restMin = false; restInfoText(); restPlace(); }
+  });
 
   /* ================= screen stays on while training =================
      Wanted while a workout screen is showing or a rest is running, and the device setting is on (default on).
@@ -6002,7 +6093,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   window.AD.normProfile = normProfile;
   window.AD.startRest = startRest;
   window.AD.restWake = restWake;
-  window.AD.restInfo = function () { return { state: restState, end: restEnd, total: restTotal, beeps: restStats.beeps, hidden: restEl.hidden, ended: restEl.classList.contains('end'), text: restTime.textContent, label: restLab.textContent, offset: parseFloat(rrArc.style.strokeDashoffset), c: RR_C }; };
+  window.AD.restInfo = function () { return { state: restState, end: restEnd, total: restTotal, beeps: restStats.beeps, hidden: restEl.hidden, ended: restEl.classList.contains('end'), text: document.getElementById('rest-time').textContent, label: document.getElementById('rest-l').textContent, fill: 1 - restCut / 100, mini: restEl.classList.contains('mini') }; };
   window.AD.awakeInfo = function () { return { wanted: !!awakeWanted(), held: !!wakeLock, live: workoutLive, pref: uiPrefs.awake }; }; window.AD.figHTML = figHTML; window.AD.figData = function (k) { return GUIDE[k] && GUIDE[k].fig; }; window.AD.figKeys = function () { return Object.keys(GUIDE).filter(function (k) { return GUIDE[k] && GUIDE[k].fig; }); };
   /* GÖREV 20 test hooks */
   window.AD.eodHour = eodHour;

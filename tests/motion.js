@@ -1,5 +1,5 @@
 /* Test only. GÖREV 16 motion. Every animation that answers an action lasts 150–600 ms (plus a short stagger delay);
-   the only endless ones are the crane load, the takviye bottle wave and the rest pulse.
+   the only endless ones are the crane load, the takviye bottle wave and the rest pulse. The crane (1.5 s, lets go of nothing: every button works meanwhile) and its windows are the brief's own moment.
    With reduced motion nothing animates and numbers show their end value at once.
    Phases: boot (right after a reload), step, check, water, finish, summary. window.__REDUCED = true for the reduced run. */
 (function () {
@@ -13,12 +13,12 @@
   function anims() {
     return document.getAnimations().map(function (a) {
       var t = a.effect && a.effect.getTiming ? a.effect.getTiming() : {}, name = a.animationName || (a.effect && a.effect.target && a.effect.target.className && String(a.effect.target.className.baseVal !== undefined ? a.effect.target.className.baseVal : a.effect.target.className)) || 'waapi';
-      return { name: name, dur: +t.duration || 0, delay: +t.delay || 0, iter: t.iterations, state: a.playState, prop: a.transitionProperty || '' };
+      return { id: a.id, name: name, dur: +t.duration || 0, delay: +t.delay || 0, iter: t.iterations, state: a.playState, prop: a.transitionProperty || '' };
     });
   }
   /* checks the animations running right now */
   function judge(where) {
-    var list = anims(), finite = list.filter(function (a) { return a.iter !== Infinity && !ENDLESS.test(a.name) && a.prop !== 'stroke-dashoffset'; });
+    var list = anims(), finite = list.filter(function (a) { return a.iter !== Infinity && !ENDLESS.test(a.name) && !/^(crane|window)$/.test(a.id) && a.prop !== 'stroke-dashoffset'; });
     if (RED) {
       var running = list.filter(function (a) { return a.state === 'running' && a.prop !== 'stroke-dashoffset'; });
       ok(running.length === 0, where + ': hareketi azaltta çalışan animasyon var: ' + JSON.stringify(running.slice(0, 3)));
@@ -84,11 +84,11 @@
       var n5 = judge('bitiş');
       var b = $$('.fin2-stats b').map(txt);
       out.finStart = b;
-      if (!RED) { ok(n5 >= 3, 'bitiş anı yok (' + n5 + ')'); }
-      await wait(1300);
+      out.crane = document.getAnimations().some(function (a) { return a.id === 'crane'; }); ok(out.crane === !RED, 'vinç animasyonu: ' + out.crane + ' (' + n5 + ')');
+      await wait(1700);
       var b2 = $$('.fin2-stats b').map(txt);
       out.finEnd = b2;
-      ok(b2.length === 3 && b2[2] !== '0', 'bitiş rakamları son değerde: ' + b2.join(' | '));
+      ok(b2.length === 3 && b2[0] !== '0', 'bitiş rakamları son değerde: ' + b2.join(' | '));
       if (RED) { ok(JSON.stringify(b) === JSON.stringify(b2), 'hareketi azaltta rakamlar saymadan son değerde'); }
       $('[data-act="fin-close"]').click(); await wait(300);
       return done();

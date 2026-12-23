@@ -14,12 +14,14 @@
   Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return vis !== 'visible'; } });
   function setVis(v) { vis = v; document.dispatchEvent(new Event('visibilitychange')); }
   function near(a, b, tol) { return Math.abs(a - b) <= tol; }
-  /* ring offset expected for `remain` ms of `total` */
-  function want(info, remainMs) { return info.c * (1 - remainMs / info.total); }
+  /* fill (percent) expected for `remain` ms of `total` */
+  function want(info, remainMs) { return 100 * (1 - remainMs / info.total); }
   function done() {
     Date.now = realNow;
     return JSON.stringify({ pass: errs.length === 0, phase: ph, errors: errs.slice(0, 8), out: out });
   }
+  /* what is really painted: the clip on the filling layer, as percent filled */
+  function pct(info) { var m = /inset\(([\d.]+)%/.exec(document.getElementById('rest-fill').style.clipPath); return Math.abs(info.fill * 100 - (100 - m[1])) < .1 ? 100 - m[1] : -999; }
   async function run() {
     var t0 = $('.tb[data-tab="antrenman"]'); if (t0) { t0.click(); await wait(200); }
     if (ph === 'ring') {
@@ -27,22 +29,22 @@
       window.AD.startRest(90); await wait(60);
       var i0 = window.AD.restInfo();
       ok(i0.state === 'run' && !i0.hidden, 'sayaç başlamadı');
-      ok(near(i0.offset, 0, 1.5), 'başlangıçta çark dolu değil: ' + i0.offset);
+      ok(near(pct(i0), 0, 1.5), 'başlangıçta zemin dolu değil: ' + pct(i0));
       /* A: locked, 45 s pass, unlocked. Freeze the ring at a stale place first, so only the wake-up can fix it. */
       setVis('hidden'); off += 45000;
-      document.getElementById('rr-arc').style.strokeDashoffset = String(i0.c * 0.25);
+      document.getElementById('rest-fill').style.clipPath = 'inset(75% 0 0 0)';
       setVis('visible');                       /* checked right now, before any timer can run */
       var a = window.AD.restInfo();
       ok(a.text === '0:45', 'yarıda: yazı ' + a.text);
-      ok(near(a.offset, want(a, 45000), 1.2), 'yarıda: çark ' + a.offset + ' beklenen ' + want(a, 45000).toFixed(2));
+      ok(near(pct(a), want(a, 45000), 1.2), 'yarıda: zemin ' + pct(a) + ' beklenen ' + want(a, 45000).toFixed(2));
       /* B: 2 s left, ring must be almost empty (the old bug showed a quarter) */
       setVis('hidden'); off += 43000;
-      document.getElementById('rr-arc').style.strokeDashoffset = String(i0.c * 0.25);
+      document.getElementById('rest-fill').style.clipPath = 'inset(75% 0 0 0)';
       window.dispatchEvent(new Event('pageshow'));
       var b = window.AD.restInfo();
       ok(b.text === '0:02', '2 sn kala: yazı ' + b.text);
-      ok(near(b.offset, want(b, 2000), 1.2), '2 sn kala: çark ' + b.offset + ' beklenen ' + want(b, 2000).toFixed(2));
-      ok(b.offset > b.c * 0.9, '2 sn kala çark çeyrekte kaldı: ' + b.offset);
+      ok(near(pct(b), want(b, 2000), 1.2), '2 sn kala: zemin ' + pct(b) + ' beklenen ' + want(b, 2000).toFixed(2));
+      ok(pct(b) > 90, '2 sn kala zemin çeyrekte kaldı: ' + pct(b));
       vis = 'visible';
       /* C: finished 3 s ago while away: finished state, no beep */
       var beeps0 = window.AD.restInfo().beeps;
@@ -75,7 +77,7 @@
       document.getElementById('rest-add').click(); await wait(40);
       var f = window.AD.restInfo();
       ok(f.total === 75000 || near(f.total, 75000, 300), 'toplam +15 olmadı: ' + f.total);
-      ok(near(f.offset, want(f, f.end - Date.now()), 1.5), '+15 sonrası çark yazıyla uyumsuz');
+      ok(near(pct(f), want(f, f.end - Date.now()), 1.5), '+15 sonrası zemin yazıyla uyumsuz');
       document.getElementById('rest-skip').click();
       ok(window.AD.restInfo().state === 'off', 'Geç çalışmadı');
       return done();

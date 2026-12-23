@@ -41,14 +41,14 @@
       var fin = $('.fin2'); ok(!!fin, 'bitiş ekranı yok');
       var q = $('.fin2-q', fin); ok(!!q && /Bugün için/.test(txt(q)), 'Bugün için satırı yok');
       var foot = $('.fin2-foot', fin);
-      ok(q && foot && q.getBoundingClientRect().top < foot.getBoundingClientRect().top, 'Bugün için, Kaydet ve bitir’in üstünde değil');
+      ok(q && foot && q.getBoundingClientRect().top < foot.getBoundingClientRect().top, 'Bugün için, Tamam’ın üstünde değil');
       var labels = $$('.qc', q).map(txt);
       out.labels = labels;
       ok(labels.join('|') === 'Su +500 ml|Su +1 L|Kreatin|Whey', 'çipler: ' + labels.join('|'));
       ok($$('.qc', q).every(function (b) { return b.getBoundingClientRect().height >= 44; }), '44 px altı çip');
       ok($('[data-act="q-supp"][data-sid="whey"]').getAttribute('aria-pressed') === 'true', 'bugün işaretli whey dolu gelmedi');
       ok($('[data-act="q-supp"][data-sid="kreatin"]').getAttribute('aria-pressed') === 'false', 'kreatin boş gelmeli');
-      var hero = $('.fin2-hero'), w0 = tday().water || 0;
+      var hero = $('.fin-t'), w0 = tday().water || 0;
       $('[data-act="q-water"][data-v="500"]').click(); await wait(100);
       ok(tday().water === w0 + 500, 'su +500 yazılmadı: ' + tday().water);
       ok($('[data-act="q-water"][data-v="500"]').getAttribute('aria-pressed') === 'true', 'su çipi dolu değil');
@@ -60,7 +60,7 @@
       ok(tday().s.kreatin === true, 'kreatin yazılmadı');
       $('[data-act="q-supp"][data-sid="whey"]').click(); await wait(100);
       ok(!tday().s.whey, 'whey geri alınmadı');
-      ok($('.fin2-hero') === hero, 'bitiş ekranı yeniden çizildi');
+      ok($('.fin-t') === hero, 'bitiş ekranı yeniden çizildi');
       ok(/Su bugün 1,0/.test(txt($('.fin2-q'))) || w0 > 0, 'su toplamı yazısı: ' + txt($('.fin2-q')));
       ok(tday().u > 0, 'günlük u yok');
       /* Takviye tab sees the same record */

@@ -77,6 +77,7 @@
       $('[data-act="start"]').click(); await wait(300);
       var card = $('#day .ex'), name = txt($('h3', card)), inp = $('.set input.in', card);
       ok(!$('.sheet'), 'panel kendiliğinden açılmamalı (henüz dokunulmadı)');
+      $('.fx-foot [data-act="drawer"]').click(); await wait(400);
       inp.focus(); await wait(300);
       if (!$('.sheet-guide')) { inp.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); await wait(300); }
       ok(!!$('.sheet-guide'), 'ilk dokunuşta panel açılmadı');
@@ -96,14 +97,22 @@
       /* "?" still opens it any time */
       $('.gd-b', card).click(); await wait(250); ok(!!$('.sheet-guide'), '? butonu yine açmalı');
       $('.sheet-guide [data-sheet="close"]').click(); await wait(150);
+      /* the set screen itself: the first + on a third, new exercise opens its guide too */
+      $('.dr-h [data-act="drawer"]').click(); await wait(350);
+      $('[data-act="fx-step"]').click(); await wait(250); ok(!$('.sheet'), 'görülmüş hareketin rehberi + ile yeniden açıldı');
+      var pf = prof(), k0 = Object.keys(pf.guideSeen).sort().join();
+      $$('#day .ex').slice(0, 2).forEach(function (c) { $$('.set:not(.done)', c).forEach(function (r) { var i = $('input[data-k="r"]', r); i.value = '10'; i.dispatchEvent(new Event('input', { bubbles: true })); $('.chk', r).click(); }); });
+      $('#rest-skip').click(); await wait(150); $('[data-act="fx-step"][data-k="r"]').click(); await wait(300);
+      ok(!!$('.sheet-guide') && Object.keys(prof().guideSeen).length === 3, 'set ekranında ilk + rehberi açmadı');
+      $('.sheet-guide [data-sheet="close"]').click(); await wait(150);
       return done({ seen: Object.keys(prof().guideSeen) });
     }
     if (ph === 'panelAfter') {
       $('.tb[data-tab="antrenman"]').click(); await wait(300);
       var st2 = $('[data-act="start"]'); if (st2) { st2.click(); await wait(300); }
       var c0 = $('#day .ex'), i0 = $('.set input.in', c0);
-      ok(Object.keys(prof().guideSeen).length === 2, 'guideSeen yenilemeden sonra kayboldu');
-      i0.focus(); await wait(300);
+      ok(Object.keys(prof().guideSeen).length === 3, 'guideSeen yenilemeden sonra kayboldu');
+      $('.fx-foot [data-act="drawer"]').click(); await wait(400); i0.focus(); await wait(300);
       ok(!$('.sheet'), 'yenilemeden sonra aynı hareket tekrar açıldı');
       return done();
     }

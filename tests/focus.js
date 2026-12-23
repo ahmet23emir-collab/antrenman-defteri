@@ -3,7 +3,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var txt = function (el) { return el ? el.innerText.replace(/\s+/g, ' ').trim() : ''; };
-  var errs = [], ph = window.__PHASE, out = {};
+  var errs = [], ph = window.__PHASE, AD = window.AD, out = {};
   function ok(c, m) { if (!c) { errs.push(m); } }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function small() { return $$('#view button, #view a, #view input').filter(function (b) { var r = b.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 44); }).map(function (b) { return txt(b) || b.className || b.id; }); }
@@ -29,11 +29,18 @@
     if (ph === 'focus') {
       $('[data-act="start"]').click(); await wait(400);
       var f = $('#focus');
-      ok(!!f && /Hareket 1 \/ \d/.test(txt(f)) && /Set 1 \/ \d/.test(txt(f)), 'odak paneli: ' + txt(f).slice(0, 80));
-      ok(f.getBoundingClientRect().top >= 0 && f.getBoundingClientRect().top < 430, 'açılışta panel görünür (üst ' + Math.round(f.getBoundingClientRect().top) + ')');
+      ok(!!f && /1\. set, toplam \d/.test(txt(f)) && $$('.fx-plan .pw', f).length === $$('#day .set').length && $$('.fx-plan .pw.now', f).length === 1, 'odak paneli: ' + txt(f).slice(0, 80));
+      var cb = $('.fx-check').getBoundingClientRect(); ok(f.getBoundingClientRect().top === 0 && cb.bottom <= innerHeight && f.scrollHeight <= f.clientHeight, 'tek set ekrana sığıyor (alt ' + Math.round(cb.bottom) + ')');
+      ok($('#drawer').inert && $('#drawer').getBoundingClientRect().top >= innerHeight, 'liste kapalı çekmecede');
+      $('.fx-foot [data-act="drawer"]').click(); await wait(400);
+      ok(!$('#drawer').inert && $('#drawer').getBoundingClientRect().top < 120 && !!$('#drawer [data-act="chg-open"]'), 'çekmece açıldı, Bu hareketi değiştir duruyor');
+      $('.dr-h [data-act="drawer"]').click(); await wait(400);
+      $('.fx-v[data-k="w"]').click(); await wait(400); ok(document.activeElement && document.activeElement.getAttribute('data-k') === 'w', 'büyük rakama dokununca satır yazmaya açılıyor');
+      $('.dr-h [data-act="drawer"]').click(); await wait(400);
+      f = $('#focus');
       var name = txt($('.fx-name')), card = $('#day .ex.is-active'), row = $('.set:not(.done)', card);
       ok(card && txt($('h3', card)) === name, 'listede etkin kart işaretli');
-      ok(/Geçen: /.test(txt($('.fx-last'))), 'geçen seansın değeri');
+      ok(/Geçen sefer /.test(txt($('.fx-last'))), 'geçen seansın değeri');
       var w = $('input[data-k="w"]', row), r = $('input[data-k="r"]', row);
       var ph0 = w.getAttribute('data-ph');
       $('[data-act="fx-step"][data-k="w"][data-d="1"]').click(); await wait(80);
@@ -50,7 +57,9 @@
       $('[data-act="fx-check"]').click(); await wait(300);
       ok(row.classList.contains('done'), 'panelden ✓ satırı işaretledi');
       ok(!!$('#rest:not([hidden])') || !$('#rest').hidden, 'dinlenme sayacı başladı');
-      ok(/Set 2 \/ /.test(txt($('#focus'))) || /Hareket 2/.test(txt($('#focus'))), 'panel sıradaki sete geçti: ' + txt($('#focus')).slice(0, 40));
+      var R = $('#rest'); ok(!R.classList.contains('mini') && R.getBoundingClientRect().height === innerHeight && /Sırada/.test(txt(R)) && /1 set bitti|Yeni rekor/.test(txt(R)), 'dinlenme tüm ekran: ' + txt(R).slice(0, 60));
+      $('#rest-min').click(); ok(R.classList.contains('mini') && R.getBoundingClientRect().height < 90, 'Küçült');
+      ok(/2\. set/.test(txt($('#focus'))) && $$('.fx-plan .pw.on, .fx-plan .pw.rec').length === 1, 'panel sıradaki sete geçti: ' + txt($('#focus')).slice(0, 40));
       var sk = $('#rest-skip'); if (sk) { sk.click(); }
       /* a set with no reps and no earlier value: the panel says so, nothing is marked */
       var f2 = $('#day .ex.is-active'), row2 = $('.set:not(.done)', f2), r2 = $('input[data-k="r"]', row2);
@@ -78,10 +87,12 @@
       var f = $('.fin2');
       ok(!!f && getComputedStyle(f).position === 'fixed', 'tam ekran özet');
       ok(/Antrenman tamam/.test(txt(f)) && $$('.fin2-stats > div').length === 3 && !!$('.fin2-coach') && txt($('.fin2-coach')).length > 10, 'süre, hacim, set ve koç notu');
-      ok(/Kaydet ve bitir/.test(txt($('[data-act="fin-close"]'))), 'Kaydet ve bitir düğmesi');
-      var anim = getComputedStyle($('.fin2-check')).animationName;
+      ok(txt($('[data-act="fin-close"]')) === 'Tamam', 'Tamam düğmesi');
+      var anim = document.getAnimations().map(function (a) { return a.id; }).join();
       out.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      ok(out.reduce ? anim === 'none' : f.classList.contains('fresh'), 'bitiş anı (hareketi azaltta yok): ' + anim);
+      ok(out.reduce ? !/crane|window/.test(anim) && !f.hasAttribute('data-hang') : /crane/.test(anim) && f.hasAttribute('data-hang'), 'vinç (hareketi azaltta yok): ' + anim);
+      await wait(2600);
+      var N = AD.building().n; ok(txt($('#cnt')) === String(N) && /yerinde/.test(txt($('.fin-t'))) && $$('.fl[data-i="' + (N - 1) + '"] .w').length === AD.building().floors[N - 1].n, 'kat yerine oturdu');
       ok(!small().length, '44 px altı: ' + small().join(','));
       $('[data-act="fin-close"]').click(); await wait(300);
       ok(!$('.fin2') && /bugün tamam/.test(txt($('.foot'))), 'kapanınca Bugün tamam');

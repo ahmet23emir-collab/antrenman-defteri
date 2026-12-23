@@ -113,7 +113,7 @@
     /* close: Kapat */
     $('.sheet-guide [data-sheet="close"]').click(); await wait(100);
     ok(!$('.sheet'), 'Kapat kapatmadı');
-    ok(getComputedStyle(document.documentElement).overflow !== 'hidden', 'kaydırma kilidi kalktı');
+    ok(!document.documentElement.classList.contains('sheet-open'), 'kaydırma kilidi kalktı');
     ok(inp.value === '7' && wInp.value === '42,5', 'set girişi bozuldu');
     ok(window.scrollY === yBefore, 'sayfa kaydı');
     /* close: outside tap, Escape */
