@@ -10,17 +10,18 @@
   async function run() {
     if (ph === 'land') {
       $('.tb[data-tab="antrenman"]').click(); await wait(300);
-      ok(!!$('.lh .ldate') && !!$('.wring svg') && $$('.wring .wr-a').length === 7, 'üst satır: tarih ve 7 dilimli halka');
-      ok(/Bu hafta \d\/\d/.test(txt($('.wkc'))), 'halka metni: ' + txt($('.wkc')));
-      var star = $('.today2');
-      ok(!!star && /Bugünün antrenmanı/.test(txt(star)) && $$('.t2-map svg', star).length === 2 && $$('.mm-m.hi', star).length > 0, 'yıldız kart, vurgulu kas haritası');
-      ok(/Antrenmana başla|Devam et/.test(txt($('[data-act="start"]'))), 'büyük başla düğmesi');
-      ok(!!$('.land .wsum-card') && !!$('.land #wc-card'), 'Bu hafta kartı ve kompakt su kartı');
+      ok(/^\d+ kat$/.test(txt($('.head h1'))) && /metre\. .+ kat kaldı\./.test(txt($('.goal-l'))) && $$('.scene .fl').length > 0, 'bina, kat sayısı ve hedef');
+      ok(/Bu hafta \d\/\d/.test(txt($('.wkc'))), 'hafta metni: ' + txt($('.wkc')));
+      $('[data-act="land-grid"]').click(); await wait(250);
+      var star = $('.foot');
+      ok(!!star && /Başka antrenman seç/.test(txt(star)) && $$('.t2-map svg', star).length === 2 && $$('.mm-m.hi', star).length > 0, 'Bugünün planı: vurgulu kas haritası');
+      ok(/^Başla .+ set, \d+ dakika$/.test(txt($('[data-act="start"]'))), 'büyük Başla: ad, set, süre: ' + txt($('[data-act="start"]')));
+      ok($$('.tabbar .tb').filter(function (b) { return b.offsetParent; }).map(txt).join('|') === 'Günlük|Denge' && !!$('.tb-me').offsetParent, 'alt gezinme ve Profil');
       ok(!small().length, '44 px altı: ' + small().join(','));
       ok(document.documentElement.scrollWidth <= 400, 'yatay taşma');
-      /* Bu hafta card opens the weekly summary in Geçmiş */
-      $('.land .wsum-card').click(); await wait(300);
-      ok(!!$('.wsum') && $('.tb[data-tab="gecmis"]').getAttribute('aria-current') === 'page', 'Bu hafta kartı özeti açmadı');
+      /* the week card on Denge opens the weekly summary */
+      $('.tb[data-tab="denge"]').click(); await wait(300); $('.wsum-card').click(); await wait(300);
+      ok(!!$('.wsum') && $('.tb[data-tab="denge"]').getAttribute('aria-current') === 'page', 'Bu hafta kartı özeti açmadı');
       $('[data-act="sum-close"]').click(); await wait(200);
       $('.tb[data-tab="antrenman"]').click(); await wait(300);
       return done();
@@ -83,7 +84,7 @@
       ok(out.reduce ? anim === 'none' : f.classList.contains('fresh'), 'bitiş anı (hareketi azaltta yok): ' + anim);
       ok(!small().length, '44 px altı: ' + small().join(','));
       $('[data-act="fin-close"]').click(); await wait(300);
-      ok(!$('.fin2') && /Bugün tamam/.test(txt($('.today2'))), 'kapanınca Bugün tamam');
+      ok(!$('.fin2') && /bugün tamam/.test(txt($('.foot'))), 'kapanınca Bugün tamam');
       return done();
     }
     return done({ unknown: ph });

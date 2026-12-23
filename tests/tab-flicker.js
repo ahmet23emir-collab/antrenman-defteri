@@ -21,22 +21,22 @@
   var errs = [], out = {};
   function ok(c, m) { if (!c) { errs.push(m); } }
   async function run() {
-    tabBtn('vucut').click(); await wait(400);
+    tabBtn('profil').click(); await wait(400);
     var p = probe();
-    tabBtn('vucut').click(); await wait(30); tabBtn('vucut').click(); await wait(300);
+    tabBtn('profil').click(); await wait(30); tabBtn('profil').click(); await wait(300);
     p.stop(); out.same = { renders: p.renders, minOp: p.minOp };
     ok(p.renders === 0 && p.minOp === 1, 'açık sekmeye basınca yeniden çizim/animasyon var: ' + JSON.stringify(out.same));
     /* the first tap may fade normally; every later quick tap must keep the view fully opaque */
-    tabBtn('takviye').click(); await wait(40);
-    tabBtn('vucut').click();
+    tabBtn('gunluk').click(); await wait(40);
+    tabBtn('profil').click();
     p = probe();
     await wait(40);
-    for (var i = 2; i < 6; i++) { tabBtn(i % 2 ? 'vucut' : 'takviye').click(); await wait(40); }
+    for (var i = 2; i < 6; i++) { tabBtn(i % 2 ? 'profil' : 'gunluk').click(); await wait(40); }
     var right = +getComputedStyle(view).opacity;
     await wait(300);
     p.stop(); out.switch = { renders: p.renders, minOp: p.minOp, opacityRightAfterLastTap: right };
     ok(p.minOp >= 0.99 && right >= 0.99, 'hızlı geçişte görünüm soluyor: ' + JSON.stringify(out.switch));
-    tabBtn('gecmis').click(); await wait(400);
+    tabBtn('denge').click(); await wait(400);
     var sb = function (v) { return $('[data-act="hview"][data-v="' + v + '"]'); };
     var cur = $('[data-act="hview"][aria-pressed="true"]').getAttribute('data-v');
     p = probe();
@@ -57,7 +57,7 @@
     out.bmAnim = m ? getComputedStyle(m).animationName : 'harita yok';
     ok(out.bmAnim === 'none', 'vücut haritası yeniden çizimde yine soluyor: ' + out.bmAnim);
     /* water: +250 three times quickly on Takviye */
-    tabBtn('takviye').click(); await wait(400);
+    tabBtn('gunluk').click(); await wait(200); $('[data-act="dview"][data-v="takviye"]').click(); await wait(400);
     p = probe();
     for (var w = 0; w < 3; w++) { var wb = $('.wb-plus'); if (wb) { wb.click(); } await wait(40); }
     await wait(300);

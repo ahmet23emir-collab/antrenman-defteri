@@ -17,7 +17,7 @@
   function prof() { return JSON.parse(localStorage.getItem('antrenman-defteri-profile-v1') || '{}'); }
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   async function openDay(i) {
-    await tab('gecmis'); await tab('antrenman');
+    await tab('denge'); await tab('antrenman');
     var g = $('[data-act="land-grid"]'); if (g) { g.click(); await wait(100); }
     var w = $('.land .wk[data-i="' + i + '"]'); if (w) { w.click(); await wait(100); }
     var s = $('[data-act="start"]'); if (s) { s.click(); await wait(300); }
@@ -116,7 +116,7 @@
       var c2 = $$('#day .ex')[1];
       ok(txt($('h3', c2)) === 'Smith Machine Low Incline Press', 'ikinci hareket');
       /* Vücut: list and undo */
-      await tab('vucut');
+      await tab('profil');
       var lst = $('.swp-list');
       ok(!!lst && /Plate Loaded Chest Press/.test(txt(lst)) && /Dumbbell Bench Press/.test(txt(lst)), 'Değiştirilen hareketler listesi');
       var rb = $('[data-act="swap-revert"][data-v="chest-press"]');

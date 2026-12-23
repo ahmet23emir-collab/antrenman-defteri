@@ -1,5 +1,5 @@
 /* Test only. GÖREV 16 motion. Every animation that answers an action lasts 150–600 ms (plus a short stagger delay);
-   the only endless ones are the breathing muscles, the takviye bottle wave and the rest-ring pulse.
+   the only endless ones are the crane load, the takviye bottle wave and the rest pulse.
    With reduced motion nothing animates and numbers show their end value at once.
    Phases: boot (right after a reload), step, check, water, finish, summary. window.__REDUCED = true for the reduced run. */
 (function () {
@@ -9,7 +9,7 @@
   var errs = [], ph = window.__PHASE, RED = !!window.__REDUCED, out = {};
   function ok(c, m) { if (!c) { errs.push(m); } }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  var ENDLESS = /mm-breathe|wb-wave|beat|end-beat/;
+  var ENDLESS = /^sw$|wb-wave|beat|end-beat/;
   function anims() {
     return document.getAnimations().map(function (a) {
       var t = a.effect && a.effect.getTiming ? a.effect.getTiming() : {}, name = a.animationName || (a.effect && a.effect.target && a.effect.target.className && String(a.effect.target.className.baseVal !== undefined ? a.effect.target.className.baseVal : a.effect.target.className)) || 'waapi';
@@ -34,14 +34,8 @@
     if (ph === 'boot') {
       /* the app-open moment, played again here so it can be measured while it runs */
       document.getAnimations().forEach(function (a) { if (a.effect.getTiming().iterations !== Infinity) { a.finish(); } });
-      window.AD.bootMotion();
-      var n = judge('açılış');
-      if (!RED) { ok(n >= 5, 'açılışta kademeli giriş yok (' + n + ')'); }
-      var cur = txt($('.wr-n b')), fin = String($('.wring').getAttribute('data-done'));
-      out.ringStart = cur;
-      if (RED) { ok(cur === fin, 'hareketi azaltta halka sayısı hemen son değerde: ' + cur + ' / ' + fin); }
-      await wait(900);
-      ok(txt($('.wr-n b')) === fin, 'halka sayısı son değere ulaştı: ' + txt($('.wr-n b')) + ' / ' + fin);
+      var n = judge('açılış'); out.n = n;
+      ok(txt($('#cnt')) === String(window.AD.building().n), 'kat sayısı açılışta hemen doğru: ' + txt($('#cnt')));
       return done();
     }
     if (ph === 'step') {
@@ -65,15 +59,15 @@
       return done();
     }
     if (ph === 'water') {
-      $('.tb[data-tab="gecmis"]').click(); await wait(250); $('.tb[data-tab="antrenman"]').click(); await wait(400);
+      $('.tb[data-tab="denge"]').click(); await wait(250); $('.tb[data-tab="gunluk"]').click(); await wait(400);
       document.getAnimations().forEach(function (a) { if (a.effect.getTiming().iterations !== Infinity) { a.finish(); } });
       var plus = $$('#wc-card .wc-b').filter(function (b) { return txt(b) === '+1 L'; })[0];
       if (plus) {
         plus.click(); var n4 = judge('su +'); if (!RED) { ok(n4 >= 2, 'su animasyonu yok (' + n4 + ')'); }
         await wait(600); plus = $$('#wc-card .wc-b').filter(function (b) { return txt(b) === '+1 L'; })[0]; plus.click(); await wait(50); judge('su +2');
         await wait(600); plus = $$('#wc-card .wc-b').filter(function (b) { return txt(b) === '+1 L'; })[0]; plus.click(); await wait(50); judge('su hedef');
-      } else { errs.push('su kartı yok (yarım seans varken Bugün açılmaz)'); }
-      await wait(600);
+      } else { errs.push('su kartı yok'); }
+      await wait(600); $('.tb[data-tab="antrenman"]').click(); await wait(300);
       return done();
     }
     if (ph === 'finish') {
@@ -101,7 +95,7 @@
     }
     if (ph === 'summary') {
       /* a second finished session this week, so the summary shows its muscle bars (not the low-data view) */
-      $('.tb[data-tab="gecmis"]').click(); await wait(200); $('.tb[data-tab="antrenman"]').click(); await wait(300);
+      $('.tb[data-tab="denge"]').click(); await wait(200); $('.tb[data-tab="antrenman"]').click(); await wait(300);
       var g = $('[data-act="land-grid"]'); if (g) { g.click(); await wait(150); }
       var other = $$('.land .wk').filter(function (w) { return !w.classList.contains('st-done'); })[0];
       if (other) { other.click(); await wait(150); }
@@ -114,7 +108,7 @@
       var fb = $('#focus [data-act="finish"]') || $('[data-act="finish"]'); if (fb) { fb.click(); await wait(200); }
       var y2 = $('[data-sheet="ok"]'); if (y2) { y2.click(); await wait(200); }
       var fc = $('[data-act="fin-close"]'); if (fc) { fc.click(); await wait(300); }
-      $('.tb[data-tab="gecmis"]').click(); await wait(300);
+      $('.tb[data-tab="denge"]').click(); await wait(300);
       var seg = $$('button').filter(function (x) { return txt(x) === 'İlerleme'; })[0]; if (seg) { seg.click(); await wait(250); }
       document.getAnimations().forEach(function (a) { if (a.effect.getTiming().iterations !== Infinity) { a.finish(); } });
       $('.wsum-card').click(); await wait(30);

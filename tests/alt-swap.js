@@ -15,7 +15,7 @@
   function v1() { return JSON.parse(localStorage.getItem('antrenman-defteri-v1') || '{}'); }
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   async function openDay(i) {
-    await tab('gecmis'); await tab('antrenman');
+    await tab('denge'); await tab('antrenman');
     var g = $('[data-act="land-grid"]'); if (g) { g.click(); await wait(100); }
     var w = $('.land .wk[data-i="' + i + '"]'); if (w) { w.click(); await wait(100); }
     var s = $('[data-act="start"]'); if (s) { s.click(); await wait(300); }
@@ -92,7 +92,7 @@
       await tab('antrenman');
       ok(/Bu hafta 1\/5/.test(txt($('.wkc'))) || /Bu hafta 1\/5/.test(document.body.innerText), 'Bu hafta 1/5: ' + txt($('.wkc')));
       /* İlerleme: the alternative has its own line */
-      await tab('gecmis');
+      await tab('denge');
       var seg = $$('button').filter(function (b) { return txt(b) === 'İlerleme'; })[0]; if (seg) { seg.click(); await wait(200); }
       var opt = $$('#prog-sel option').filter(function (o) { return o.textContent === 'Dumbbell Bench Press'; })[0];
       ok(!!opt, 'İlerleme listesinde alternatif yok');
@@ -125,7 +125,7 @@
     if (ph === 'backupIn') {
       var k2 = ymd(new Date()) + '_push1', d2 = v1()[k2];
       ok(d2 && d2.sw && d2.sw['chest-press'] === 'db-bench', 'yedekten sw gelmedi: ' + JSON.stringify(d2 && d2.sw));
-      await tab('gecmis');
+      await tab('denge'); $('[data-act="hview"][data-v="seans"]').click(); await wait(200);
       var s2 = $('.sess[data-k="' + k2 + '"]'); ok(!!s2, 'yedekten gelen seans listede yok');
       if (s2) { s2.click(); await wait(200); ok(/Dumbbell Bench Press/.test(txt($('.sheet-in'))), 'yedekten gelen detayda alternatif yok'); }
       return done();

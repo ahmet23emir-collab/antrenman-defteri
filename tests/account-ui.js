@@ -7,7 +7,7 @@
   function ok(c, m) { if (!c) { errs.push(m); } }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function type(id, v) { var i = document.getElementById(id); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }
-  async function vucut() { $('.tb[data-tab="vucut"]').click(); await wait(250); $('#acct').scrollIntoView({ block: 'start' }); await wait(100); }
+  async function vucut() { $('.tb[data-tab="profil"]').click(); await wait(250); $('#acct').scrollIntoView({ block: 'start' }); await wait(100); }
   function big() { return $$('#acct button, #acct input').filter(function (b) { var r = b.getBoundingClientRect(); return r.height < 44; }).map(function (b) { return b.textContent || b.id; }); }
   async function run() {
     if (ph === 'out') {

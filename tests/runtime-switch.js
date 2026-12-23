@@ -40,7 +40,7 @@
       ok(/Antrenman tamam/.test(document.body.innerText), 'bitiş ekranı');
     }
   }
-  tab('gecmis');
+  tab('denge');
   var segS = $$('button').filter(function (b) { return txt(b) === 'Seanslar'; })[0]; if (segS) { segS.click(); }
   /* every stored record with a done set or done cardio must be listed, from both programs */
   var v1 = JSON.parse(localStorage.getItem('antrenman-defteri-v1') || '{}'), want = Object.keys(v1).filter(function (k) {

@@ -32,7 +32,7 @@
     var days = $$('.land .wk').map(function (b) { return b.getAttribute('data-i'); });
     var seenWith = 0, seenWithout = 0, rowShift = 0, sample = null, supSeen = 0;
     for (var di = 0; di < days.length; di++) {
-      if (!$('.land')) { await tabBtn('gecmis'); await tabBtn('antrenman'); }
+      if (!$('.land')) { await tabBtn('denge'); await tabBtn('antrenman'); }
       var g2 = $('[data-act="land-grid"]'); if (g2 && !$('.land .wk')) { g2.click(); await wait(100); }
       var wk = $('.land .wk[data-i="' + days[di] + '"]'); if (!wk) { continue; }
       wk.click(); await wait(100);
@@ -67,7 +67,7 @@
           $('.sheet-guide [data-sheet="close"]').click(); await wait(100);
         }
       }
-      await tabBtn('gecmis'); await tabBtn('antrenman');
+      await tabBtn('denge'); await tabBtn('antrenman');
     }
     out.counts = { withGuide: seenWith, without: seenWithout };
     ok(seenWith > 0 && seenWithout === 0, 'her hareketin rehberi olmalı: rehbersiz ' + seenWithout);
@@ -76,7 +76,7 @@
     /* 3. panel on a real day: pick the first day that has a guided exercise */
     var started = false;
     for (var dj = 0; dj < days.length && !started; dj++) {
-      await tabBtn('gecmis'); await tabBtn('antrenman');
+      await tabBtn('denge'); await tabBtn('antrenman');
       var g3 = $('[data-act="land-grid"]'); if (g3) { g3.click(); await wait(100); }
       var w3 = $('.land .wk[data-i="' + days[dj] + '"]'); if (!w3) { continue; }
       w3.click(); await wait(100);
@@ -131,7 +131,7 @@
     ok(inp.value === '7', 'set girişi bozuldu (kaydırma sonrası)');
     var sk = $('#rest-skip'); if (sk) { sk.click(); }
     /* 4. İlerleme */
-    await tabBtn('gecmis');
+    await tabBtn('denge');
     var seg = $$('button').filter(function (b) { return txt(b) === 'İlerleme'; })[0]; if (seg) { seg.click(); await wait(200); }
     var sel = $('#prog-sel'), opts = $$('option', sel);
     var withG = opts.filter(function (o) { return AD.guideKey(o.textContent); })[0], withoutG = opts.filter(function (o) { return !AD.guideKey(o.textContent); })[0];

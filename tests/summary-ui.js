@@ -9,7 +9,7 @@
   function store() { return [localStorage.getItem('antrenman-defteri-v1'), localStorage.getItem('antrenman-defteri-daily-v1'), localStorage.getItem('antrenman-defteri-profile-v1')].join('|'); }
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   async function prog() {
-    $('.tb[data-tab="gecmis"]').click(); await wait(250);
+    $('.tb[data-tab="denge"]').click(); await wait(250);
     var s = $$('button').filter(function (b) { return txt(b) === 'İlerleme'; })[0]; if (s && s.getAttribute('aria-pressed') !== 'true') { s.click(); await wait(250); }
   }
   function small() { return $$('#view button, #view a').filter(function (b) { var r = b.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 44); }).map(function (b) { return txt(b) || b.className; }); }

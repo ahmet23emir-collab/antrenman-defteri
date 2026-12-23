@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Antrenman Defteri</title>
 <meta name="description" content="Kişisel antrenman, beslenme ve takviye takibi.">
-<meta name="theme-color" content="#F3F5F8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C0E12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4EEE2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16151A" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,77 +14,63 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Antrenman">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/familjen-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Familjen Grotesk (SIL OFL), served from this folder and cached by sw.js: works offline from the first start */
+@font-face { font-family: 'Familjen Grotesk Variable'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/familjen-grotesk-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0; }
+@font-face { font-family: 'Familjen Grotesk Variable'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/familjen-grotesk-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 :root { padding-top: env(safe-area-inset-top, 0px); }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
 body { margin: 0; }
 img { max-width: 100%; }
 [hidden]:not([hidden=until-found i]) { display: none !important; }
 
-/* Layout: one phone column with a fixed bottom tab bar (Antrenman, Takviye, Vücut, Geçmiş).
-   Dark first. One accent (lime) means "done" and the primary action; water is cyan, records are gold.
-   Session types (push rose, pull violet-blue, legs amber, rest grey) appear as small marks and bars, always next to the session name. */
+/* "Yapı" (GÖREV 21). Every workout is a floor of one building: window = set, width = volume, colour = type.
+   The building, the workout, the rest and the finish use the fixed paints (--b-*); the paper pages (Günlük, Denge, Profil)
+   follow the phone's light or dark theme. Green means done, a lit window means a record. */
 :root {
-  --m-fast: 180ms; --m-mid: 320ms; --m-slow: 600ms; --e-out: cubic-bezier(.2,.8,.2,1); --e-spring: cubic-bezier(.3,1.6,.5,1);
-  --font-display: 'Big Shoulders Display', 'Arial Narrow', Impact, sans-serif;
-  --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --bg: #0C0E12; --surface: #151922; --surface-2: #1D2230; --ink: #F3F6FA; --ink-2: #9BA6B5; --line: #2A3140;
-  --accent: #C8F55A; --on-accent: #10140A;
-  --push: #FF6B81; --on-push: #1F0A0E;
-  --pull: #8C9CFF; --on-pull: #0B0F2A;
-  --leg: #FFB547;  --on-leg: #1F1404;
-  --rest: #8E98A9; --on-rest: #0C0E12;
-  --done: #C8F55A; --on-done: #10140A; --done-soft: #2A3424;
-  --fig: #B9BFC9; --fig-far: #5E6573;
-  --warn: #FF9A5C; --warn-soft: #3A2618;
-  --bad: #FF6B6B;  --on-bad: #2A0D0A;  --bad-soft: #3D1B1E;
-  --water: #3CC8F5; --water-deep: #1479C9; --on-water: #04121A;
-  --gold: #FFD25E; --on-gold: #1E1505;
+  --m-fast: 180ms; --m-mid: 320ms; --e-out: cubic-bezier(.2,.8,.2,1);
+  --font-body: 'Familjen Grotesk Variable', 'Avenir Next', system-ui, -apple-system, 'Segoe UI', sans-serif; --font-display: var(--font-body);
+  --b-push: #EE5A3C; --b-pull: #EFE6D6; --b-leg: #F2B632; --b-rest: #C9C2B4; --dark: #16151A; --bone: #F4EEE2; --slab: #C9C2B4; --rec: #FFF7D9;
+  --bg: #16151A; --surface: #211F26; --surface-2: #2C2A33; --ink: #F4EEE2; --ink-2: #B9B2A6; --line: #3D3A44;
+  --accent: #F4EEE2; --on-accent: #16151A;
+  --push: #EE5A3C; --on-push: #16151A; --pull: #EFE6D6; --on-pull: #16151A; --leg: #F2B632; --on-leg: #16151A; --rest: #9C968C; --on-rest: #16151A;
+  --done: #7CC79A; --on-done: #16151A; --done-soft: #26352D;
+  --fig: #B9B2A6; --fig-far: #85808A;
+  --warn: #F59A5C; --warn-soft: #3A2618;
+  --bad: #FF8F7D; --on-bad: #16151A; --bad-soft: #44211E;
+  --water: #7CBFE6; --on-water: #16151A;
+  --gold: #FFE08A; --on-gold: #16151A;
   --scrim: rgba(0,0,0,.6);
-  --bar: #262D3D;  --on-bar: #F3F6FA; --bar-accent: #C8F55A;
-  --shadow: 0 0 0 1px rgba(255,255,255,.02);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --bg: #F3F5F8; --surface: #FFFFFF; --surface-2: #EDF0F5; --ink: #10141B; --ink-2: #566172; --line: #DCE1E9;
-    --accent: #4E7D00; --on-accent: #FFFFFF;
-    --push: #D2344F; --on-push: #FFFFFF;
-    --pull: #5B4BD1; --on-pull: #FFFFFF;
-    --leg: #A86300;  --on-leg: #FFFFFF;
-    --rest: #677184; --on-rest: #FFFFFF;
-    --done: #4E7D00; --on-done: #FFFFFF; --done-soft: #E7F1D6;
-    --fig: #7F858F; --fig-far: #B8BDC6;
-    --warn: #B33A0A; --warn-soft: #FDEBDD;
-    --bad: #C81E3A;  --on-bad: #FFFFFF;  --bad-soft: #FCE4E8;
-    --water: #0874B0; --water-deep: #065A92; --on-water: #FFFFFF;
-    --gold: #8F6A00; --on-gold: #FFFFFF;
-    --scrim: rgba(16,20,27,.45);
-    --bar: #10141B;  --on-bar: #F3F5F8; --bar-accent: #C8F55A;
-    --shadow: 0 1px 0 rgba(16,20,27,.04), 0 8px 20px -12px rgba(16,20,27,.25);
+    --bg: #F4EEE2; --surface: #FCF9F2; --surface-2: #E9E1D2; --ink: #16151A; --ink-2: #5A5560; --line: #D8D0C1;
+    --accent: #16151A; --on-accent: #F4EEE2;
+    --push: #C2401F; --on-push: #FFFFFF; --pull: #75695A; --on-pull: #FFFFFF; --leg: #8A6100; --on-leg: #FFFFFF; --rest: #6B6660; --on-rest: #FFFFFF;
+    --done: #2B7347; --on-done: #FFFFFF; --done-soft: #DCE8D5;
+    --fig: #7D766C; --fig-far: #8B8377;
+    --warn: #9A3A10; --warn-soft: #F8DFCC;
+    --bad: #B3261E; --on-bad: #FFFFFF; --bad-soft: #F7DAD3;
+    --water: #1B6791; --on-water: #FFFFFF;
+    --gold: #7E5C00; --on-gold: #FFFFFF;
+    --scrim: rgba(22,21,26,.5);
     color-scheme: light;
   }
 }
 :root[data-theme="light"] {
-  --bg: #F3F5F8; --surface: #FFFFFF; --surface-2: #EDF0F5; --ink: #10141B; --ink-2: #566172; --line: #DCE1E9;
-  --accent: #4E7D00; --on-accent: #FFFFFF;
-  --push: #D2344F; --on-push: #FFFFFF;
-  --pull: #5B4BD1; --on-pull: #FFFFFF;
-  --leg: #A86300;  --on-leg: #FFFFFF;
-  --rest: #677184; --on-rest: #FFFFFF;
-  --done: #4E7D00; --on-done: #FFFFFF; --done-soft: #E7F1D6;
-  --fig: #7F858F; --fig-far: #B8BDC6;
-  --warn: #B33A0A; --warn-soft: #FDEBDD;
-  --bad: #C81E3A;  --on-bad: #FFFFFF;  --bad-soft: #FCE4E8;
-  --water: #0874B0; --water-deep: #065A92; --on-water: #FFFFFF;
-  --gold: #8F6A00; --on-gold: #FFFFFF;
-  --scrim: rgba(16,20,27,.45);
-  --bar: #10141B;  --on-bar: #F3F5F8; --bar-accent: #C8F55A;
-  --shadow: 0 1px 0 rgba(16,20,27,.04), 0 8px 20px -12px rgba(16,20,27,.25);
-  color-scheme: light;
+    --bg: #F4EEE2; --surface: #FCF9F2; --surface-2: #E9E1D2; --ink: #16151A; --ink-2: #5A5560; --line: #D8D0C1;
+    --accent: #16151A; --on-accent: #F4EEE2;
+    --push: #C2401F; --on-push: #FFFFFF; --pull: #75695A; --on-pull: #FFFFFF; --leg: #8A6100; --on-leg: #FFFFFF; --rest: #6B6660; --on-rest: #FFFFFF;
+    --done: #2B7347; --on-done: #FFFFFF; --done-soft: #DCE8D5;
+    --fig: #7D766C; --fig-far: #8B8377;
+    --warn: #9A3A10; --warn-soft: #F8DFCC;
+    --bad: #B3261E; --on-bad: #FFFFFF; --bad-soft: #F7DAD3;
+    --water: #1B6791; --on-water: #FFFFFF;
+    --gold: #7E5C00; --on-gold: #FFFFFF;
+    --scrim: rgba(22,21,26,.5);
+    color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -105,8 +91,6 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 #view, #day { display: flex; flex-direction: column; gap: 14px; }
 
 /* header */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.brand { margin: 0; font-weight: 600; font-size: 1rem; line-height: 1.2; color: var(--ink-2); }
 
 /* section headings inside tabs */
 .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: .9rem; font-weight: 600; letter-spacing: 0; color: var(--ink-2); margin: 0; }
@@ -115,9 +99,9 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 /* this week */
 .rgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .wk { appearance: none; cursor: pointer; min-width: 0; text-align: left; display: flex; align-items: center; gap: 8px; padding: 9px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-.wk .pl { flex: none; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at center, var(--surface) 0 2.5px, var(--c) 3px); }
+.wk .pl { flex: none; width: 12px; height: 18px; border-radius: 1px; background: var(--c); }
 .wk .dtx { display: grid; gap: 2px; min-width: 0; }
-.wk .dtx b { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; font-size: 1.1rem; line-height: 1.05; }
+.wk .dtx b { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; font-size: 1.1rem; line-height: 1.05; }
 .wk .dtx span { display: inline-flex; align-items: center; gap: 3px; font-size: .75rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wk .dtx svg { width: 11px; height: 11px; color: var(--done); }
 .wk.st-done .dtx span, .wk.next .dtx span { color: var(--ink); }
@@ -145,7 +129,7 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 .hero[data-type="rest"] { --day: var(--rest); --on-day: var(--on-rest); }
 .hero > * { position: relative; }
 .eyebrow { margin: 0; font-size: .85rem; font-weight: 500; }
-.hero h1 { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; font-size: 1.4rem; line-height: 1.05; text-wrap: balance; }
+.hero h1 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; font-size: 1.4rem; line-height: 1.05; text-wrap: balance; }
 .meta { margin: 0; font-size: .85rem; font-weight: 600; }
 .hero-r { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .prog { display: flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -155,7 +139,7 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 
 /* coach tip */
 .tip { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 4px; }
-.tip b { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; font-size: 1.05rem; }
+.tip b { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; font-size: 1.05rem; }
 .tip p { margin: 0; font-size: .92rem; color: var(--ink-2); line-height: 1.5; max-width: 62ch; }
 .tip.warn { background: var(--warn-soft); border-color: var(--warn); }
 .tip.warn b { color: var(--warn); }
@@ -164,7 +148,7 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 .ex { background: none; border: 0; border-radius: 0; padding: 4px 0 0; display: flex; flex-direction: column; gap: 10px; box-shadow: none; }
 .ex + .ex { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 4px; }
 .ex-h { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; align-items: start; }
-.ex-n { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.ex-n { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 .ex-n svg { width: 18px; height: 18px; }
 .ex.done .ex-n { background: var(--done); border-color: var(--done); color: var(--on-done); }
 .ex h3 { margin: 0; font-size: 1.02rem; line-height: 1.2; font-weight: 700; text-wrap: balance; }
@@ -212,28 +196,28 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 .mini { appearance: none; cursor: pointer; border: 1px solid var(--line); background: transparent; border-radius: 8px; min-height: 2.75rem; min-width: 2.75rem; padding: 0 12px; font-size: .8rem; font-weight: 600; color: var(--ink-2); }
 
 /* buttons, cards */
-.btn { appearance: none; border: 0; border-radius: 16px; min-height: 3.25rem; padding: 0 18px; width: 100%; font-weight: 700; font-size: 1rem; background: var(--accent); color: var(--on-accent); cursor: pointer; box-shadow: 0 8px 22px -12px color-mix(in srgb, var(--accent) 60%, transparent); }
+.btn { appearance: none; border: 0; border-radius: 16px; min-height: 3.25rem; padding: 0 18px; width: 100%; font-weight: 700; font-size: 1rem; background: var(--accent); color: var(--on-accent); cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
 .btn.sm { min-height: 2.75rem; width: auto; font-size: .9rem; border-radius: 10px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
+.card { background: var(--surface); border: 0; border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
 .card p { margin: 0; max-width: 62ch; }
 .card .lbl, .lbl { font-size: .8rem; color: var(--ink-2); }
 .card .fld { max-width: 9rem; }
-.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 12px; }
-.summary .sum-t { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.summary { background: var(--surface); border: 0; border-radius: 14px; padding: 18px; display: grid; gap: 12px; }
+.summary .sum-t { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; color: var(--ink); }
 .summary .sum-t svg { width: 20px; height: 20px; color: var(--done); }
 .sum-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .sum-grid.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sum-grid div { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; display: grid; gap: 2px; min-width: 0; }
-.sum-grid b { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sum-grid b { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .sum-grid span { font-size: .75rem; color: var(--ink-2); }
 
 /* trackers (water, protein) */
-.trk { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: grid; gap: 10px; }
+.trk { background: var(--surface); border: 0; border-radius: 14px; padding: 18px; display: grid; gap: 10px; }
 .trk-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.trk-top b { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.trk-top b { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .trk-top b small { font-size: 1.1rem; color: var(--ink-2); }
-.trk-top span { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; font-size: 1.15rem; color: var(--ink); }
+.trk-top span { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; font-size: 1.15rem; color: var(--ink); }
 .bar2 { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .bar2 i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--c, var(--pull)); transition: width .25s; }
 .btns { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -274,9 +258,9 @@ button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px
 details.sess { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 details.sess summary { list-style: none; cursor: pointer; padding: 12px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 details.sess summary::-webkit-details-marker { display: none; }
-details.sess .pl { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at center, var(--surface) 0 2.5px, var(--c) 3px); }
+details.sess .pl { flex: none; width: 12px; height: 18px; border-radius: 1px; background: var(--c); }
 .ss-t { display: grid; gap: 1px; min-width: 0; }
-.ss-t b { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; font-size: 1.2rem; line-height: 1.05; }
+.ss-t b { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; font-size: 1.2rem; line-height: 1.05; }
 .ss-t span { font-size: .78rem; color: var(--ink-2); }
 .ss-r { font-size: .8rem; color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; }
 .ss-d { padding: 0 12px 12px; display: grid; gap: 6px; }
@@ -297,16 +281,16 @@ details.notes[open] summary::after { content: "–"; }
 /* rest timer, sits above the tab bar */
 .rest { position: fixed; left: 0; right: 0; bottom: calc(4rem + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; z-index: 20; pointer-events: none;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-bottom: 10px; }
-.rest-in { pointer-events: auto; width: 100%; max-width: 34rem; background: var(--bar); color: var(--on-bar); border-radius: 16px; padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 10px; box-shadow: 0 12px 30px -8px rgba(0,0,0,.45); }
+.rest-in { pointer-events: auto; width: 100%; max-width: 34rem; background: var(--dark); color: var(--bone); border-radius: 16px; padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 10px; box-shadow: 0 12px 30px -8px rgba(0,0,0,.45); }
 .rest-t { display: grid; gap: 0; flex: 1; min-width: 0; }
 .rest-l { font-size: .85rem; font-weight: 600; opacity: .85; }
 .rest-ring { position: relative; width: 56px; height: 56px; flex: none; }
 .rest-ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
 .rr-track { fill: none; stroke: currentColor; stroke-opacity: .2; stroke-width: 6; }
-.rr-arc { fill: none; stroke: var(--bar-accent); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 169.65; stroke-dashoffset: 0; }
+.rr-arc { fill: none; stroke: var(--b-leg); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 169.65; stroke-dashoffset: 0; }
 .rest.end .rr-arc { opacity: 0; }
 /* rest over: the ring turns lime and beats twice (sound may be muted, iOS gives no haptic without a touch) */
-.rest.end .rr-track { stroke: var(--bar-accent); stroke-opacity: 1; }
+.rest.end .rr-track { stroke: var(--b-leg); stroke-opacity: 1; }
 .rest.end .rest-ring { animation: end-beat .6s ease-in-out 5; } /* ~3 s */
 .rest.end .rest-in { background: var(--accent); color: var(--on-accent); transition: background .25s ease; }
 .rest.end .rr-track { stroke: var(--on-accent); }
@@ -314,20 +298,25 @@ details.notes[open] summary::after { content: "–"; }
 @keyframes end-beat { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.18); } }
 .rest-ring.pulse { animation: beat 1s ease-in-out infinite; }
 @keyframes beat { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.08); } 36% { transform: scale(1); } 52% { transform: scale(1.04); } }
-.rest-time { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.rest-time { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .rb { appearance: none; border: 1.5px solid currentColor; background: transparent; color: inherit; border-radius: 10px; min-height: 2.75rem; min-width: 2.75rem; padding: 0 12px; font-weight: 700; font-size: .9rem; cursor: pointer; }
 
 /* toast */
-.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(4rem + var(--rest-h, 0px) + 10px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 12px; width: max-content; cursor: pointer; background: var(--bar); color: var(--on-bar); border-radius: 12px; padding: 10px 14px; font-size: .9rem; font-weight: 600; max-width: calc(100% - 32px); box-shadow: 0 12px 30px -8px rgba(0,0,0,.45); }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(4rem + var(--rest-h, 0px) + 10px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; align-items: center; gap: 12px; width: max-content; cursor: pointer; background: var(--dark); color: var(--bone); border-radius: 12px; padding: 10px 14px; font-size: .9rem; font-weight: 600; max-width: calc(100% - 32px); box-shadow: 0 12px 30px -8px rgba(0,0,0,.45); }
 
-/* bottom tab bar */
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--surface); border-top: 1px solid var(--line);
+/* page head and the bottom bar: Başla / Günlük / Denge, Profil top right */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; margin-bottom: 4px; }
+.top h1 { margin: 0; font-size: 2rem; line-height: 1.05; font-weight: 700; letter-spacing: -.02em; }
+.tb-me { appearance: none; border: 0; background: none; color: inherit; width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.tb-me svg { width: 26px; height: 26px; }
+.tb-me[aria-current="page"] { visibility: hidden; }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--dark); color: var(--bone);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.tabbar-in { max-width: 34rem; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tb { appearance: none; background: none; border: 0; position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 4rem; font-size: .75rem; min-width: 0; white-space: nowrap; letter-spacing: -.01em; font-weight: 700; color: var(--ink-2); cursor: pointer; }
-.tb svg { width: 22px; height: 22px; }
-.tb[aria-current="page"] { color: var(--ink); }
-.tb[aria-current="page"]::before { content: ""; position: absolute; top: -1px; left: 25%; right: 25%; height: 3px; border-radius: 0 0 3px 3px; background: var(--ink); }
+.tabbar-in { max-width: 34rem; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.tabbar .tb { appearance: none; background: none; border: 0; position: relative; min-height: 3.5rem; font-size: 1rem; font-weight: 600; color: #C9C3B8; cursor: pointer; }
+.tabbar .tb[aria-current="page"] { color: var(--bone); }
+.tabbar .tb[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 4px; background: var(--slab); }
+.tb.due::after { content: ""; display: inline-block; width: 8px; height: 10px; margin-left: 8px; background: var(--rec); }
 
 .muted { color: var(--ink-2); font-size: .85rem; margin: 0; }
 .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -381,9 +370,9 @@ details.how[open] summary::after { content: "–"; }
 .mrow { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: .85rem; }
 .mrow span:first-child { font-weight: 700; }
 .mrow em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
-.meal { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; display: grid; gap: 8px; }
+.meal { background: var(--surface); border: 0; border-radius: 14px; padding: 16px; display: grid; gap: 8px; }
 .meal-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
-.meal-h b { font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; font-size: 1.3rem; line-height: 1.05; }
+.meal-h b { font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; font-size: 1.3rem; line-height: 1.05; }
 .meal-h span { font-size: .8rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .fi { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); }
 .fi-t { display: grid; gap: 1px; min-width: 0; }
@@ -397,7 +386,7 @@ details.how[open] summary::after { content: "–"; }
 .pk { appearance: none; cursor: pointer; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
 .pk b { font-size: .9rem; font-weight: 600; }
 .pk span { font-size: .75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.pk i { font-style: normal; font-weight: 800; font-size: 1.2rem; }
+.pk i { font-style: normal; font-weight: 700; font-size: 1.2rem; }
 .addf.five { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .addf.five .tin { padding: 0 .5rem; }
 
@@ -411,7 +400,7 @@ details.how[open] summary::after { content: "–"; }
 .sheet { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: flex; align-items: flex-end; justify-content: center;
   padding: 16px max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .sheet-in { width: 100%; max-width: 34rem; max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px)); overflow: auto; overscroll-behavior: contain; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: grid; gap: 12px; box-shadow: 0 20px 40px -12px rgba(0,0,0,.5); }
-.sheet-in h2 { margin: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: .01em; font-size: 1.6rem; line-height: 1.05; }
+.sheet-in h2 { margin: 0; font-family: var(--font-display); font-weight: 700; letter-spacing: -.01em; font-size: 1.6rem; line-height: 1.05; }
 .sheet-in .muted { margin-top: -6px; }
 .sheet-msg { margin: 0; font-size: 1rem; line-height: 1.45; }
 .sheet-act { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
@@ -422,7 +411,7 @@ details.how[open] summary::after { content: "–"; }
 .dx ol li span { display: inline-block; min-width: 1.6rem; color: var(--ink); font-weight: 600; }
 .dx .skip { font-size: .85rem; color: var(--ink-2); }
 button.sess { appearance: none; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
-button.sess .pl { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at center, var(--surface) 0 2.5px, var(--c) 3px); }
+button.sess .pl { flex: none; width: 12px; height: 18px; border-radius: 1px; background: var(--c); }
 button.cd { appearance: none; border: 0; font: inherit; color: inherit; cursor: pointer; }
 button.cd:focus-visible, button.sess:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .editbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--warn-soft); border: 1px solid var(--warn); border-radius: 12px; padding: 10px 12px; font-size: .88rem; font-weight: 600; }
@@ -482,7 +471,7 @@ button, summary, label, a, input, select, textarea, .chk { touch-action: manipul
 @keyframes wb-wave { to { transform: translateX(-120px); } }
 .wb-bubble { fill: #fff; fill-opacity: .55; transform-box: fill-box; transform-origin: center; animation: wb-rise 1.4s cubic-bezier(.3,.6,.5,1) forwards; }
 @keyframes wb-rise { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 15% { opacity: .9; } 100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; } }
-.wb-big { font-family: var(--font-display); font-size: 2.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.wb-big { font-family: var(--font-display); font-size: 2.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .wb-big small { font-size: 1.1rem; color: var(--ink-2); }
 .wb-sub { margin: 4px 0 0; font-size: .85rem; color: var(--ink-2); }
 .wb-bar { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: 10px; }
@@ -501,20 +490,6 @@ button, summary, label, a, input, select, textarea, .chk { touch-action: manipul
 @keyframes wb-pop { 0% { transform: translate(0,0) rotate(0) scale(.6); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1); opacity: 0; } }
 .wb-ring { position: absolute; border-radius: 50%; border: 3px solid var(--water); pointer-events: none; opacity: 0; animation: ring-out .9s ease-out forwards; }
 
-/* GÖREV 8a: record medal (from the prototype) */
-.medal-pop { position: fixed; left: 50%; top: 40%; width: 150px; height: 170px; margin: -85px 0 0 -75px; z-index: 45; pointer-events: none; transition: opacity .35s ease; }
-.medal-pop.out { opacity: 0; }
-.medal-pop svg.md { width: 112px; height: 140px; position: absolute; left: 19px; top: 15px; opacity: 0; }
-.medal-pop.play svg.md { animation: md-pop .62s cubic-bezier(.2,1.4,.4,1) forwards; }
-@keyframes md-pop { 0% { opacity: 0; transform: scale(.45) rotate(-14deg); } 60% { opacity: 1; transform: scale(1.1) rotate(4deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
-.medal-pop .sweep { transform: translateX(-90px) skewX(-18deg); }
-.medal-pop.play .sweep { animation: md-sweep .7s ease-out .22s forwards; }
-@keyframes md-sweep { to { transform: translateX(90px) skewX(-18deg); } }
-.medal-pop .spark { position: absolute; left: 50%; top: 58%; width: 14px; height: 14px; margin: -7px 0 0 -7px; opacity: 0; color: var(--gold); }
-.medal-pop .spark svg { width: 100%; height: 100%; display: block; }
-.medal-pop.play .spark { animation: md-spark .85s cubic-bezier(.2,.8,.3,1) forwards; animation-delay: var(--d); }
-@keyframes md-spark { 0% { opacity: 0; transform: translate(0,0) scale(.2) rotate(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1) rotate(90deg); } }
-
 /* GÖREV 8a: body map (from the prototype) */
 .bm-figs { --figure: var(--surface-2); --figure-line: var(--line); --heat: var(--done); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .bm-fig { display: grid; gap: 2px; justify-items: center; }
@@ -527,7 +502,7 @@ button, summary, label, a, input, select, textarea, .chk { touch-action: manipul
 @keyframes bm-in { from { opacity: 0; } }
 .bm-m.sel { stroke: var(--ink); stroke-width: 2.4; }
 .bm-legend { display: flex; align-items: center; gap: 8px; font-size: .8rem; color: var(--ink-2); }
-.bm-legend i { flex: 1; height: 8px; border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--done) 14%, transparent), var(--done)); }
+.bm-legend i { flex: 1; height: 8px; border-radius: 99px; background: var(--done); }
 .bm-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
 .bm-info b { font-weight: 600; font-size: 1rem; }
 .bm-info em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -537,54 +512,88 @@ button, summary, label, a, input, select, textarea, .chk { touch-action: manipul
 .bm-chip { appearance: none; cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: transparent; font: inherit; font-size: .88rem; font-weight: 600; color: var(--ink); text-align: left; }
 .bm-chip em { font-style: normal; color: var(--ink-2); font-weight: 600; font-size: .82rem; font-variant-numeric: tabular-nums; }
 .bm-chip[aria-pressed="true"] { border-color: var(--done); background: var(--surface-2); }
-/* GÖREV 10: Bugün screen */
-.land { display: flex; flex-direction: column; gap: 14px; min-height: calc(100dvh - 4rem - 96px - env(safe-area-inset-bottom, 0px)); }
-.greet { margin: 0; font-size: 1.05rem; font-weight: 600; color: var(--ink-2); }
-.today { position: relative; overflow: hidden; border-radius: 24px; padding: 22px 18px 20px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 4px; }
-.today[data-type="push"] { --day: var(--push); } .today[data-type="pull"] { --day: var(--pull); } .today[data-type="leg"] { --day: var(--leg); } .today[data-type="rest"] { --day: var(--rest); }
-.today::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 110% at 100% 0%, color-mix(in srgb, var(--day) 34%, transparent), color-mix(in srgb, var(--day) 10%, transparent) 45%, transparent 75%); pointer-events: none; }
-.today > * { position: relative; }
-.today-t { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 15vw, 4.2rem); line-height: .92; letter-spacing: .005em; text-wrap: balance; }
-.today-m { margin: 8px 0 0; font-size: 1rem; font-weight: 600; color: var(--ink-2); max-width: 34ch; }
-.ready { display: grid; gap: 6px; padding: 0 4px; }
-.ready p { margin: 0; display: flex; align-items: baseline; gap: 10px; font-weight: 600; font-size: .98rem; }
-.ready p::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); transform: translateY(-1px); }
-.wkc { gap: 12px; }
+/* the day's targets, recovering muscles */
+.today-m { margin: 0; font-size: .95rem; color: var(--ink-2); max-width: 40ch; }
+.ready { display: grid; gap: 6px; }
+.ready p { margin: 0; font-weight: 600; font-size: .98rem; }
 .wdots { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .wdd { display: grid; justify-items: center; gap: 6px; }
-.wdd i { position: relative; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--ink-2); }
-.wdd i::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; background: var(--accent); transform: scale(0); }
-.wdd i.on { border-color: var(--accent); }
-.wdd i.on::after { transform: scale(1); }
-.wdd i.now { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+.wdd i { width: 22px; height: 26px; border: 2px solid var(--ink-2); }
+.wdd i.on { background: var(--done); border-color: var(--done); }
+.wdd i.now { outline: 2px solid var(--ink); outline-offset: 2px; }
 .wdd i.fut { opacity: .45; }
-.wdd i.pop::after { animation: dot-fill .6s cubic-bezier(.2,1.5,.4,1) .35s backwards; }
-@keyframes dot-fill { from { transform: scale(0); } }
 .wdd em { font-style: normal; font-size: .75rem; font-weight: 600; color: var(--ink-2); }
 .wrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .wrow b { font-weight: 700; }
 .wrow span { font-size: .85rem; color: var(--ink-2); }
-.land-more { align-self: flex-start; }
-.go-wrap { margin-top: auto; position: sticky; bottom: calc(4rem + env(safe-area-inset-bottom, 0px) + 12px); z-index: 5; padding-top: 6px; }
-.btn.go { min-height: 3.75rem; font-size: 1.15rem; border-radius: 18px; }
-.restc .rc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.rc-big { display: block; font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
-.rc-big small { font-size: 1rem; color: var(--ink-2); }
-.rc-water { appearance: none; cursor: pointer; min-height: 2.75rem; padding: 0 16px; border: 0; border-radius: 12px; background: var(--water); color: var(--on-water); font: inherit; font-weight: 700; }
+/* ---- bina (ana ekran) ---- */
+html[data-screen="home"], html[data-screen="home"] body { overflow: hidden; height: 100%; }
+html[data-screen="home"] .top { position: fixed; z-index: 12; right: max(18px, calc(50% - 222px)); top: calc(env(safe-area-inset-top, 0px) + 14px); margin: 0; }
+html[data-screen="home"] .top h1 { display: none; }
+html[data-screen="home"] .tabbar .tb[data-tab="antrenman"] { display: none; }
+.home { position: fixed; z-index: 10; inset: 0 0 calc(3.5rem + env(safe-area-inset-bottom, 0px)) 0; width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; background: var(--s1) linear-gradient(var(--s1), var(--s2) 70%); color: var(--sky-ink); }
+[data-sky="gece"] { --s1: #111A3D; --s2: #33468C; --far: #1D2A5A; --near: #162048; --sky-ink: #F4EEE2; --glass: #2A2740; --leaf: #3F8F63; --orb: #F4EEE2; }
+[data-sky="sabah"] { --s1: #F59E8B; --s2: #FCD9AE; --far: #EDA48C; --near: #D98975; --sky-ink: #2B1220; --glass: #4A3344; --leaf: #4E9A5E; --orb: #FFF1D6; }
+[data-sky="gun"] { --s1: #3FA4E0; --s2: #B5E2F3; --far: #86C5E4; --near: #63AED6; --sky-ink: #0A1E30; --glass: #24445E; --leaf: #3C9A55; --orb: #FFF6CF; }
+[data-sky="aksam"] { --s1: #4B2E7F; --s2: #B2476A; --far: #8E3F70; --near: #6B3166; --sky-ink: #FFF3E4; --glass: #3B2247; --leaf: #3F8F63; --orb: #FFD27A; }
+html[data-screen="home"][data-sky="gece"], html[data-screen="home"][data-sky="aksam"] { color-scheme: dark; }
+html[data-screen="home"] .tb-me { color: var(--sky-ink); }
+.home-s { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-top: env(safe-area-inset-top, 0px); scrollbar-width: none; display: flex; flex-direction: column; }
+.home-s::-webkit-scrollbar { display: none; }
+.scene { position: relative; flex: none; }
+.scene svg { display: block; width: 100%; height: auto; overflow: visible; }
+.scene .crane { position: absolute; left: 0; top: 0; pointer-events: none; }
+.scene text { font-size: 13px; fill: var(--sky-ink); }
+.scene .cap-a { fill: #F4EEE2; font-size: 17px; font-weight: 600; } .scene .cap-b { fill: #C9C3B8; font-size: 14px; }
+.scene .fl { cursor: pointer; outline: none; }
+.scene .fl:focus-visible .hit { stroke: var(--sky-ink); stroke-width: 2.5; }
+.scene .gl { fill: var(--glass); } .scene .rec { fill: var(--rec); } .scene .todo { fill: none; stroke: var(--dark); stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+.scene .ln { stroke: var(--sky-ink); fill: none; }
+.scene .star { fill: #F4EEE2; opacity: 0; } [data-sky="gece"] .star { opacity: .9; }
+.scene .orb { fill: var(--orb); }
+.scene .sun { display: none; } .home:not([data-sky="gece"]) .sun { display: block; } .home:not([data-sky="gece"]) .moon { display: none; }
+.home-s .grnd { flex: 1 0 0; background: var(--dark); margin-top: -1px; }
+.swing { animation: sw 5s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 160px 246px; }
+@keyframes sw { from { transform: rotate(-1.1deg); } to { transform: rotate(1.1deg); } }
+.head { position: absolute; left: 24px; right: 72px; top: calc(env(safe-area-inset-top, 0px) + 28px); pointer-events: none; }
+.head p { margin: 0; font-size: 1rem; line-height: 1.45; max-width: 17rem; }
+.head h1 { margin: 4px 0 8px; font-size: 4.25rem; line-height: .95; font-weight: 700; letter-spacing: -.03em; }
+.head h1 span { display: inline-block; }
+.foot { flex: none; background: var(--dark); color: var(--bone); padding: 8px 16px 6px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+  --bg: #16151A; --surface: #211F26; --surface-2: #2C2A33; --ink: #F4EEE2; --ink-2: #B9B2A6; --line: #3D3A44; --done: #7CC79A; --on-done: #16151A; --done-soft: #26352D; --warn: #F59A5C; --warn-soft: #3A2618; --push: #EE5A3C; --pull: #EFE6D6; --leg: #F2B632; --rest: #9C968C; }
+.foot-n { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; max-height: min(42dvh, calc(100dvh - 27.5rem)); overflow-y: auto; overscroll-behavior: contain; }
+.plan-b { appearance: none; border: 0; background: none; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px; text-align: left; font-weight: 600; cursor: pointer; }
+.plan-b em { font-style: normal; font-weight: 500; font-size: .92rem; color: #C9C3B8; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-b em.w { color: var(--warn); }
+.plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 4px 6px 8px; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; }
+.plan-b span { flex: none; }
+html[data-screen="home"] .toast { bottom: calc(3.5rem + 144px + env(safe-area-inset-bottom, 0px)); }
+.wkc { margin: 0; }
+.plan .t2-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.plan .rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.gob { appearance: none; border: 0; display: flex; width: 100%; min-height: 68px; align-items: center; justify-content: space-between; gap: 14px; padding: 8px 22px; border-radius: 14px; background: var(--day-paint, var(--b-rest)); color: var(--dark); text-align: left; cursor: pointer; }
+.gob b { font-size: 1.5rem; line-height: 1.1; font-weight: 700; flex: none; }
+.gob > span { font-size: .95rem; font-weight: 500; text-align: right; line-height: 1.25; min-width: 0; }
+.gob .today-t, .gob .today-m { display: block; color: inherit; font-size: inherit; margin: 0; }
+.gob .today-t { font-weight: 700; }
+[data-type="push"] { --day: var(--push); --day-paint: var(--b-push); } [data-type="pull"] { --day: var(--pull); --day-paint: var(--b-pull); } [data-type="leg"] { --day: var(--leg); --day-paint: var(--b-leg); } [data-type="rest"] { --day: var(--rest); --day-paint: var(--b-rest); }
+/* balance: how the floors are shared between the types */
+.bal-t { margin: 0; font-size: 1.6rem; line-height: 1.05; letter-spacing: -.02em; font-weight: 700; }
+.bal { display: grid; grid-template-columns: 62px minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-weight: 600; }
+.bal i { display: block; height: 34px; border-radius: 4px; border: 1.5px solid var(--ink); min-width: 4px; }
+.bal span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 /* finish screen */
-.fin { position: relative; overflow: hidden; border-radius: 24px; padding: 22px 18px; background: var(--surface); border: 1px solid var(--line); display: grid; gap: 14px; }
-.fin-t { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(2.8rem, 14vw, 3.8rem); line-height: .95; }
+.fin-t { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 14vw, 3.8rem); line-height: .95; }
 .fdiff { font-size: .9rem; font-weight: 600; color: var(--ink-2); }
 .fdiff.up { color: var(--done); }
 .frec ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .frec li { display: flex; align-items: baseline; gap: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .frec li::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); transform: translateY(-1px); }
-.fin-ring { border-color: var(--accent); }
 /* GÖREV 10b: press feedback and tab fade */
 button:not(:disabled):active, label.btn:active { transform: scale(.97); transition: transform .1s ease; }
-.sec-h > span:first-child { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; letter-spacing: .01em; color: var(--ink); }
+.sec-h > span:first-child { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; letter-spacing: -.01em; color: var(--ink); }
 #view.tab-in { animation: tab-in var(--m-fast) var(--e-out); }
-@keyframes tab-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes tab-in { from { opacity: 0; } }
 .ver { margin: 4px 0 0; text-align: center; font-size: .75rem; color: var(--ink-2); }
 /* onboarding (GÖREV 11b): full screen, one question per screen */
 html.ob-open, html.ob-open body { overflow: hidden; }
@@ -630,7 +639,7 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 /* onboarding polish (GÖREV 11b, commit 2): display headings, lime selection, one soft light in the hero only */
 .ob-fade { animation: ob-in .15s ease-out; }
 @keyframes ob-in { from { opacity: 0; } to { opacity: 1; } }
-.ob-q { font-family: var(--font-display); font-weight: 800; font-size: 2.35rem; line-height: .98; letter-spacing: .005em; text-wrap: balance; margin-top: 18px; }
+.ob-q { font-family: var(--font-display); font-weight: 700; font-size: 2.35rem; line-height: .98; letter-spacing: -.02em; text-wrap: balance; margin-top: 18px; }
 .ob-sub { line-height: 1.45; }
 .ob-dots { align-items: center; }
 .ob-dots i { transition: width .15s ease-out, background-color .15s ease-out; }
@@ -646,51 +655,26 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .ob-ct { font-size: 1.15rem; }
 .ob-fld input { min-height: 3.5rem; font-size: 1.25rem; font-weight: 600; }
 .ob-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 22px 18px 20px; margin-top: 4px; background: var(--surface); border: 1px solid var(--line); }
-.ob-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 90% 110% at 100% 0%, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 7%, transparent) 55%, transparent 80%); }
-.ob-hero > * { position: relative; }
-.ob-h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.8rem, 13vw, 3.6rem); line-height: .92; letter-spacing: .005em; }
+.ob-h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(2.8rem, 13vw, 3.6rem); line-height: .92; letter-spacing: -.02em; }
 .ob-sum { font-weight: 600; margin-top: 6px; }
 .ob-day { border-radius: 16px; }
 .ob-day b { font-weight: 700; }
 .ob-foot { position: sticky; bottom: 0; padding-bottom: 4px; background: var(--bg); }
 .ob-foot .btn { transition: transform .1s ease-out; }
-/* GÖREV 15: Bugün ekranı v2 */
-.land.v2 { gap: 16px; }
-.lh { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.lh-t { display: grid; gap: 2px; min-width: 0; }
-.ldate { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1; }
-.lstreak { margin: 4px 0 0; font-size: .85rem; font-weight: 600; color: var(--ink-2); }
-.wring { position: relative; width: 92px; height: 92px; flex: none; display: block; }
-.wring svg { width: 100%; height: 100%; display: block; }
-.wr-a { fill: none; stroke: var(--line); stroke-width: 7; stroke-linecap: round; }
-.wr-a.on { stroke: var(--accent); }
-.wr-a.now:not(.on) { stroke: var(--ink-2); }
-.wr-a.fut { opacity: .55; }
-.wr-n { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; line-height: 1; }
-.wr-n b { font-size: 1.9rem; }
-.wr-n small { font-size: 1rem; color: var(--ink-2); margin-left: 1px; }
-.wr-n { display: flex; align-items: baseline; justify-content: center; padding-top: 30px; }
-.today2 { gap: 14px; padding: 22px 18px 18px; }
-.t2-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; }
-.t2-txt { display: grid; gap: 4px; min-width: 0; }
 .t2-map { --figure: color-mix(in srgb, var(--ink-2) 16%, var(--surface)); --figure-line: color-mix(in srgb, var(--ink-2) 40%, transparent); display: flex; gap: 2px; height: 128px; }
 .t2-map > div { width: 56px; height: 100%; }
 .t2-map svg { width: 100%; height: 100%; display: block; }
 .mm-m { fill: color-mix(in srgb, var(--ink-2) 18%, transparent); }
 .mm-m.mid { fill: color-mix(in srgb, var(--day) 50%, transparent); }
 .mm-m.hi { fill: var(--day); }
-.t2-go { margin-top: 2px; }
 .t2-rec { display: grid; gap: 8px; }
-.today2 .gd-chips span { background: var(--surface-2); }
-.land.v2 .wb { margin: 0; }
 /* Bugün: kompakt su kartı */
 .wc { gap: 8px; padding: 14px 16px; }
 .wc-top { display: flex; align-items: center; gap: 10px; }
 .wc-ico { width: 18px; height: 28px; flex: none; }
 .wc-out { fill: none; stroke: var(--water); stroke-width: 1.6; stroke-linejoin: round; }
 .wc-fill { fill: var(--water); opacity: .85; }
-.wc-n { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wc-n { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wc-n small { font-size: 1rem; color: var(--ink-2); font-weight: 700; }
 .wc-ok { font-size: .8rem; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .wc-bar { flex: 1; min-width: 28px; height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
@@ -723,11 +707,8 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .eod-hide { justify-self: start; min-height: 44px; }
 .wsum-prot { margin: 10px 0 0; color: var(--ink-2); }
 /* GÖREV 16: ana düğmeler basınca içe çöker, bırakınca yaylanarak döner */
-.btn, .fx-check, .fx-b, .wc-b, .wsum-card, .t2-go { transition: transform 360ms var(--e-spring); }
+.btn, .fx-check, .fx-b, .wc-b, .wsum-card { transition: transform .12s; }
 .btn:not(:disabled):active, .fx-check:active, .fx-b:active, .wc-b:active, .wsum-card:active { transform: scale(.95); transition: transform 90ms ease-out; }
-/* bugün çalışacak kaslar yavaşça nefes alır (tek sürekli hareket; hareketi azaltta yok) */
-.mm-m.hi { animation: mm-breathe 2.4s ease-in-out infinite; }
-@keyframes mm-breathe { 50% { opacity: .62; } }
 .fx-v { overflow: hidden; }
 .fx-v span, .wc-now { display: inline-block; }
 .wc-n { overflow: hidden; }
@@ -737,14 +718,8 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .set.row-flash::after, .focus.focus-flash::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--done); pointer-events: none; animation: m-flash 420ms var(--e-out); }
 .focus { position: relative; }
 @keyframes m-flash { 0% { opacity: 0; } 30% { opacity: .26; } 100% { opacity: 0; } }
-.badge-pop { animation: m-pop 420ms var(--e-spring); }
+.badge-pop { animation: m-pop 320ms var(--e-out); }
 @keyframes m-pop { from { transform: scale(.5); } }
-.set.rec-glow, .focus.rec-glow { overflow: hidden; }
-.set.rec-glow::before, .focus.rec-glow::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
-  background: linear-gradient(105deg, transparent 25%, color-mix(in srgb, var(--gold) 55%, transparent) 50%, transparent 75%); animation: m-sheen 600ms var(--e-out); }
-@keyframes m-sheen { from { transform: translateX(-100%); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
-#edge-glow { position: fixed; inset: 0; z-index: 25; pointer-events: none; opacity: 0;
-  box-shadow: inset 0 0 0 3px var(--accent), inset 0 0 44px color-mix(in srgb, var(--accent) 55%, transparent); }
 .fin2.fresh .fin2-rec li { animation: m-rise 320ms var(--e-out) both; animation-delay: calc(420ms + var(--i, 0) * 120ms); }
 @keyframes m-rise { from { transform: translateY(10px); opacity: 0; } }
 .wsum.enter .wsum-m .bar2 i { transform-origin: left center; animation: m-grow 480ms var(--e-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
@@ -757,7 +732,7 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .fx-top { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .fx-bar { height: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin-top: -4px; }
 .fx-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
-.fx-name { margin: 2px 0 0; font-family: var(--font-display); font-weight: 800; font-size: 2.1rem; line-height: 1; text-wrap: balance; }
+.fx-name { margin: 2px 0 0; font-family: var(--font-display); font-weight: 700; font-size: 2.1rem; line-height: 1; text-wrap: balance; }
 .fx-last { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--ink-2); font-size: .95rem; }
 .fx-last b { color: var(--ink); font-weight: 700; }
 .fx-part { margin: 4px 0 -4px; font-weight: 700; font-size: .9rem; }
@@ -767,14 +742,14 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .fx-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; width: 100%; }
 .fx-b { appearance: none; width: 44px; height: 52px; border: 0; border-radius: 14px; background: transparent; color: var(--ink); font: inherit; font-size: 1.7rem; font-weight: 700; line-height: 1; cursor: pointer; touch-action: manipulation; }
 .fx-b:active { background: var(--surface); }
-.fx-v { text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 2.9rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fx-v { text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 2.9rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fx-v.ph { color: var(--ink-2); }
 .fx-err { margin: -4px 0 0; min-height: 0; color: var(--bad); font-size: .9rem; font-weight: 600; }
 .fx-err:empty { display: none; }
-.fx-check { appearance: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border: 0; border-radius: 20px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer; touch-action: manipulation; }
+.fx-check { appearance: none; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; border: 0; border-radius: 20px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer; touch-action: manipulation; }
 .fx-check svg { width: 26px; height: 26px; }
 .fx-done { display: grid; gap: 8px; }
-.fx-done b { font-family: var(--font-display); font-weight: 800; font-size: 1.9rem; line-height: 1; }
+.fx-done b { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1; }
 .fx-done p { margin: 0; color: var(--ink-2); }
 .list-h { margin: 6px 2px -4px; font-size: .9rem; font-weight: 700; color: var(--ink-2); }
 .ex.is-active .ex-n { background: var(--accent); color: var(--on-accent); border-color: transparent; }
@@ -786,16 +761,13 @@ html.ob-open, html.ob-open body { overflow: hidden; }
   padding: calc(env(safe-area-inset-top, 0px) + 18px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px); }
 .fin2-in { max-width: 34rem; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; gap: 16px; }
 .fin2-hero { position: relative; display: grid; gap: 6px; padding-top: 8px; }
-.fin2-hero > *:not(.fin2-glow) { position: relative; }
-.fin2-glow { position: absolute; left: -16px; right: -16px; top: -40px; height: 260px; pointer-events: none; opacity: .55;
-  background: radial-gradient(60% 70% at 30% 35%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%); }
 .fin2-check { width: 56px; height: 56px; }
 .fin2-check circle { fill: var(--accent); }
 .fin2-check path { fill: none; stroke: var(--on-accent); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; stroke-dashoffset: 0; }
-.fin2 .fin-t { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: clamp(3.2rem, 16vw, 4.4rem); line-height: .9; }
+.fin2 .fin-t { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(3.2rem, 16vw, 4.4rem); line-height: .9; }
 .fin2-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .fin2-stats div { display: grid; gap: 2px; padding: 14px 12px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
-.fin2-stats b { font-family: var(--font-display); font-weight: 800; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fin2-stats b { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .fin2-stats span { font-size: .85rem; color: var(--ink-2); }
 .fin2 .fdiff { margin: -4px 0 0; color: var(--ink-2); font-weight: 600; }
 .fin2 .fdiff.up { color: var(--ink); }
@@ -806,15 +778,12 @@ html.ob-open, html.ob-open body { overflow: hidden; }
 .fin2-coach { margin: 0; font-size: 1.1rem; line-height: 1.45; }
 .fin2-foot { margin-top: auto; position: sticky; bottom: 0; padding-top: 6px; background: var(--bg); }
 /* the one finish moment: light rises, check mark draws, title settles */
-.fin2.fresh .fin2-glow { animation: fin-glow .6s ease-out both; }
 .fin2.fresh .fin2-check path { animation: fin-draw .5s ease-out .25s both; }
 .fin2.fresh .fin2-check { animation: fin-pop .45s cubic-bezier(.2,1.3,.4,1) both; }
 .fin2.fresh .fin-t { animation: fin-rise .45s ease-out .2s both; }
-@keyframes fin-glow { 0% { opacity: 0; transform: scale(.6); } 45% { opacity: 1; } 100% { opacity: .55; transform: scale(1); } }
 @keyframes fin-draw { from { stroke-dashoffset: 34; } }
 @keyframes fin-pop { from { transform: scale(.4); opacity: 0; } }
 @keyframes fin-rise { from { transform: translateY(10px); opacity: 0; } }
-/* a record: one short gold glow */
 
 
 /* haftalık özet (GÖREV 14) */
@@ -823,7 +792,7 @@ button.wsum-card { appearance: none; width: 100%; text-align: left; font: inheri
 .wsum-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .wsum-row { display: flex; align-items: baseline; gap: 8px 10px; flex-wrap: wrap; }
 .wsum-row .pchip { margin-left: auto; align-self: center; }
-.wsum-n { font-family: var(--font-display); font-weight: 800; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.wsum-n { font-family: var(--font-display); font-weight: 700; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .wsum-n small { font-size: 1.4rem; color: var(--ink-2); font-weight: 700; }
 .wsum-u { color: var(--ink-2); }
 .wsum-line { line-height: 1.4; }
@@ -832,7 +801,7 @@ button.wsum-card { appearance: none; width: 100%; text-align: left; font: inheri
 .wsum-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .wsum-back { display: inline-flex; align-items: center; gap: 2px; padding-left: 10px; }
 .wsum-back svg { width: 18px; height: 18px; }
-.wsum-head h2 { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 2.3rem; line-height: 1; }
+.wsum-head h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2.3rem; line-height: 1; }
 .wsum-head p { margin: 6px 0 0; color: var(--ink-2); }
 .wsum-days { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
 .wsum-days li { display: grid; justify-items: center; gap: 4px; font-size: .75rem; color: var(--ink-2); }
@@ -966,32 +935,20 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 .fg-fl { stroke: var(--line); stroke-width: 1.5; }
 @media (prefers-reduced-motion: reduce) { .fg-anim { display: none; } .fg-still { display: grid; } }
 .gd-gen { color: var(--ink-2); font-size: .85rem; opacity: .85; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .wb-bubble, .wb-burst, .wb-ring, .medal-pop .spark { display: none !important; } .medal-pop.play svg.md { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } .wb-bubble, .wb-burst, .wb-ring { display: none !important; } }
 </style>
 </head>
 <body>
 
 <div class="app">
   <header class="top">
-    <p class="brand">Antrenman Defteri</p>
+    <h1 id="ttl">Antrenman Defteri</h1>
+    <button type="button" class="tb tb-me" data-tab="profil" aria-label="Profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/></svg></button>
   </header>
   <main id="view"></main>
 </div>
 
 <div class="toast" id="toast" role="status" hidden></div>
-<div class="medal-pop" id="medal-pop" aria-hidden="true" hidden><svg class="md" viewBox="0 0 112 140">
-        <defs>
-          <linearGradient id="md-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset=".55" stop-color="#F6B73C"/><stop offset="1" stop-color="#C98A12"/></linearGradient>
-          <clipPath id="md-disc"><circle cx="56" cy="88" r="40"/></clipPath>
-        </defs>
-        <path d="M30 4 h18 l14 42 h-18z" fill="#3B6FD9"/><path d="M82 4 h-18 l-14 42 h18z" fill="#5C8CF0"/>
-        <circle cx="56" cy="88" r="44" fill="#9A6A0E"/>
-        <circle cx="56" cy="88" r="40" fill="url(#md-gold)"/>
-        <circle cx="56" cy="88" r="31" fill="none" stroke="#FFF2C4" stroke-opacity=".7" stroke-width="2"/>
-        <path d="M56 68 l6 12.5 13.6 1.6-10 9.4 2.6 13.5L56 98.4 43.8 105l2.6-13.5-10-9.4 13.6-1.6z" fill="#FFF7DA"/>
-        <g clip-path="url(#md-disc)"><rect class="sweep" x="36" y="40" width="16" height="100" fill="#FFFFFF" opacity=".55"/></g>
-      </svg></div>
-
 <div class="rest" id="rest" hidden>
   <div class="rest-in" role="timer">
     <div class="rest-ring" id="rest-ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="rr-track" cx="32" cy="32" r="27"/><circle class="rr-arc" id="rr-arc" cx="32" cy="32" r="27"/></svg></div>
@@ -1003,11 +960,9 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 
 <nav class="tabbar" aria-label="Bölümler">
   <div class="tabbar-in">
-    <button type="button" class="tb" data-tab="antrenman"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Antrenman</button>
-    <button type="button" class="tb" data-tab="beslenme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 8c0-1.5 1.5-1.5 1.5-3M13.5 8c0-1.5 1.5-1.5 1.5-3"/></svg>Beslenme</button>
-    <button type="button" class="tb" data-tab="takviye"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)"/><path d="M9.8 8.9l4.4 6.2"/></svg>Takviye</button>
-    <button type="button" class="tb" data-tab="vucut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 9.5a5 5 0 0 1 7 0M12 9.5l1.6-2"/></svg>Vücut</button>
-    <button type="button" class="tb" data-tab="gecmis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5h16M6.5 16V11M11 16V6.5M15.5 16v-6M20 16V8.5"/></svg>Geçmiş</button>
+    <button type="button" class="tb" data-tab="antrenman">Başla</button>
+    <button type="button" class="tb" data-tab="gunluk">Günlük</button>
+    <button type="button" class="tb" data-tab="denge">Denge</button>
   </div>
 </nav>
 
@@ -1973,7 +1928,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     syncState = 'idle';
     clearTimeout(syncTimer); clearTimeout(retryTimer);
     syncUI();
-    if (tab === 'vucut') { softRender(); }
+    if (tab === 'profil') { softRender(); }
   }
   /* a token that is good for at least another minute; refreshed in one shared request */
   function freshToken(force) {
@@ -2609,10 +2564,10 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     return '<section class="trk wb" id="wb-card"><div class="wb-row">' +
       '<svg class="wb-bottle" viewBox="0 0 176 330" role="img" aria-label="Su şişesi"><defs>' +
       '<clipPath id="wb-inner"><path d="M66,34 L94,34 L94,52 C94,70 133,74 133,102 L133,170 C133,190 127,200 127,212 C127,224 133,234 133,252 L133,294 C133,308 123,317 108,317 L52,317 C37,317 27,308 27,294 L27,252 C27,234 33,224 33,212 C33,200 27,190 27,170 L27,102 C27,74 66,70 66,52 Z"/></clipPath>' +
-      '<linearGradient id="wb-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)"/><stop offset="1" stop-color="var(--water-deep)"/></linearGradient></defs>' +
+      '<linearGradient id="wb-grad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--water)"/><stop offset="1" stop-color="var(--water)"/></linearGradient></defs>' +
       '<path class="glass" d="M62,30 L98,30 L98,52 C98,66 138,72 138,100 L138,170 C138,190 132,200 132,212 C132,224 138,234 138,252 L138,296 C138,312 126,322 110,322 L50,322 C34,322 22,312 22,296 L22,252 C22,234 28,224 28,212 C28,200 22,190 22,170 L22,100 C22,72 62,66 62,52 Z"/>' +
       '<g clip-path="url(#wb-inner)"><g class="wb-level" id="wb-level" style="transform: translateY(' + wbY(ml, goal).toFixed(1) + 'px)">' +
-      '<path class="wb-wave back" fill="var(--water-deep)" d="' + wbWave(4, 1.3) + '"/><path class="wb-wave" fill="url(#wb-grad)" d="' + wbWave(5.5, 0) + '"/><g id="wb-bubbles"></g></g></g>' +
+      '<path class="wb-wave back" fill="var(--water)" d="' + wbWave(4, 1.3) + '"/><path class="wb-wave" fill="url(#wb-grad)" d="' + wbWave(5.5, 0) + '"/><g id="wb-bubbles"></g></g></g>' +
       '<rect class="shine" x="34" y="112" width="7" height="176" rx="3.5"/><rect class="cap" x="56" y="4" width="48" height="28" rx="7"/>' +
       '<line class="ridge" x1="66" y1="10" x2="66" y2="26"/><line class="ridge" x1="76" y1="10" x2="76" y2="26"/><line class="ridge" x1="86" y1="10" x2="86" y2="26"/><line class="ridge" x1="96" y1="10" x2="96" y2="26"/>' + ticks + '</svg>' +
       '<div><div class="wb-big" aria-live="polite"><span id="wb-now">' + liters(ml) + '</span> <small>/ ' + liters(goal) + ' L</small></div>' +
@@ -2655,7 +2610,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     var burst = document.createElement('span');
     burst.className = 'wb-burst';
     burst.style.left = cx + 'px'; burst.style.top = cy + 'px';
-    var colors = ['var(--water)', 'var(--accent)', 'var(--water-deep)', 'var(--gold)'], html = '';
+    var colors = ['var(--water)', 'var(--accent)', 'var(--water)', 'var(--gold)'], html = '';
     for (var i = 0; i < 14; i++) {
       var a = (i / 14) * Math.PI * 2, d = 60 + Math.random() * 40;
       html += '<i style="--c:' + colors[i % 4] + ';--x:' + (Math.cos(a) * d).toFixed(0) + 'px;--y:' + (Math.sin(a) * d - 20).toFixed(0) + 'px;--r:' + (Math.random() * 360).toFixed(0) + 'deg"></i>';
@@ -2696,23 +2651,6 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   }
   function tapSwitch(lb) { var y = window.scrollY; lb.click(); if (window.scrollY !== y) { window.scrollTo(0, y); } }
   function vibrate(pat) { haptic(pat); }
-
-  /* ================= record medal (from prototip.html) ================= */
-  var medalEl = document.getElementById('medal-pop'), medalT = 0;
-  medalEl.insertAdjacentHTML('beforeend', [[-62, -40], [64, -46], [-52, 34], [58, 30], [0, -66], [-80, -4], [82, 2], [0, 60]].map(function (q, i) {
-    return '<span class="spark" style="--x:' + q[0] + 'px;--y:' + q[1] + 'px;--d:' + (180 + i * 40) + 'ms"><svg viewBox="0 0 20 20"><path d="M10 0 C11 7 13 9 20 10 C13 11 11 13 10 20 C9 13 7 11 0 10 C7 9 9 7 10 0 Z" fill="currentColor"/></svg></span>';
-  }).join(''));
-  function medalPop() {
-    clearTimeout(medalT);
-    medalEl.hidden = false;
-    medalEl.classList.remove('out', 'play');
-    void medalEl.getBoundingClientRect();
-    medalEl.classList.add('play');
-    medalT = setTimeout(function () {
-      medalEl.classList.add('out');
-      medalT = setTimeout(function () { medalEl.hidden = true; medalEl.classList.remove('out', 'play'); }, 400);
-    }, 1050);
-  }
 
   /* ================= hareket sistemi (GÖREV 16) =================
      Motion is feedback: it tells that something changed. Only transform and opacity, 150–600 ms,
@@ -2759,38 +2697,19 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + 0.05);
     } catch (e) {}
   }
-  /* rest over: a short lime light around the screen edge */
-  function edgeGlow() {
-    if (!motionOK()) { return; }
-    var g = document.getElementById('edge-glow');
-    if (!g) { g = document.createElement('div'); g.id = 'edge-glow'; g.setAttribute('aria-hidden', 'true'); document.body.appendChild(g); }
-    g.animate([{ opacity: 0 }, { opacity: 1, offset: .3 }, { opacity: 0 }], { duration: 600, easing: 'ease-out' });
-  }
-  /* app open: Bugün comes in piece by piece, the weekly ring fills and its number counts up */
-  function bootMotion() {
-    var land = document.querySelector('#view .land.v2');
-    if (!land || !motionOK()) { return; }
-    var kids = Array.prototype.slice.call(land.children);
-    kids.forEach(function (k, i) {
-      k.animate([{ transform: 'translateY(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, delay: Math.min(i, 7) * 50, easing: M_OUT, fill: 'backwards' });
-    });
-    var arcs = land.querySelectorAll('.wr-a.on');
-    for (var a = 0; a < arcs.length; a++) {
-      arcs[a].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: 120 + a * 70, easing: M_OUT, fill: 'backwards' });
-    }
-    var num = land.querySelector('.wr-n b');
-    if (num) { var to = +num.textContent || 0; countUp(num, to, Math.min(560, 120 + to * 90), 120, function (v) { return String(Math.round(v)); }); }
-  }
-
   /* ================= state ================= */
   var view = document.getElementById('view');
-  var TABS = ['antrenman', 'beslenme', 'takviye', 'vucut', 'gecmis'];
+  var TABS = ['antrenman', 'gunluk', 'denge', 'profil'];
+  /* addresses of the old five tabs keep working */
+  var OLD_TABS = { beslenme: ['gunluk', 'beslenme'], takviye: ['gunluk', 'takviye'], vucut: ['profil'], gecmis: ['denge'] };
+  var dayView = 'beslenme'; /* Günlük: which half is open */
+  function tabOf(t) { var o = OLD_TABS[t]; if (o) { if (o[1]) { dayView = o[1]; } return o[0]; } return TABS.indexOf(t) >= 0 ? t : 'antrenman'; }
   var tab = 'antrenman';
   var sel = 0;
   var cur = null;
   var suppEdit = false;
   var progKey = ALL_EX.length ? ALL_EX[0].key : null;
-  var histView = 'seans', progRange = '12';
+  var histView = 'ilerleme', progRange = '12';
   var needsRender = false;
   var vd = today; /* the day shown on the Beslenme and Takviye tabs */
   var editKey = null; /* a past session opened from Geçmiş for editing */
@@ -3183,7 +3102,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     '<div><dt>İlerleme ve rekor</dt><dd>Bir hareketin tüm setlerinde aralığın üst sayısına ulaşınca bir sonraki seferde ağırlığı artır: üst vücutta 2,5 kg, bacakta 5 kg. Tekrarlar alt sayıya düşer. Bir set kilo ve tekrara göre en güçlü setin olduğunda REKOR etiketi çıkar.</dd></div>' +
     '<div><dt>Kilo girişi</dt><dd>İlk sete yazdığın kilo sonraki setlere kendiliğinden geçer. Bir sette farklı kilo kullandıysan o sete dokunup değiştir; sonraki setler o yeni kiloyu takip eder.</dd></div>' +
     '<div><dt>Barfiks, chin-up, dips</dt><dd>Kilo alanına yalnızca taktığın ek ağırlığı yaz. Vücut ağırlığıyla yapıyorsan boş bırak.</dd></div>' +
-    '<div><dt>Uyku ve beslenme</dt><dd>Gelişim antrenmanda değil, dinlenirken olur. Gecede 7–9 saat uyu, Beslenme sekmesindeki protein hedefini çoğu gün tuttur.</dd></div>' +
+    '<div><dt>Uyku ve beslenme</dt><dd>Gelişim antrenmanda değil, dinlenirken olur. Gecede 7–9 saat uyu, Günlük’teki protein hedefini çoğu gün tuttur.</dd></div>' +
     '</dl></details>';
 
   function summaryHTML(doc, day) {
@@ -3319,9 +3238,16 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 
   var finishFresh = false;
   function renderTraining() {
-    if (todayMode === 'finish' && finishKey && log[finishKey]) { setLive(false); view.innerHTML = finishHTML(finishKey, finishFresh); finishFresh = false; return; }
-    if (todayMode !== 'workout' && wantLanding()) { setLive(false); view.innerHTML = landingHTML(); return; }
-    setLive(true);
+    document.getElementById('ttl').textContent = 'Antrenman';
+    if (todayMode === 'finish' && finishKey && log[finishKey]) { setScreen('fin'); setLive(false); view.innerHTML = finishHTML(finishKey, finishFresh); finishFresh = false; return; }
+    if (todayMode !== 'workout' && wantLanding()) {
+      setLive(false);
+      var hs = view.querySelector('.home-s'), hy = hs ? hs.scrollTop : 0;
+      view.innerHTML = landingHTML(); setScreen('home');
+      if (hy) { view.querySelector('.home-s').scrollTop = hy; }
+      drawFloors(); return;
+    }
+    setScreen('day'); setLive(true);
     view.innerHTML = '<div id="week" class="brief-w"></div><div id="strip" class="strip"></div><div id="day"></div>';
     renderWeek(); renderStrip(); renderDay();
   }
@@ -3334,7 +3260,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     var h = dayNav(taken + ' / ' + profile.supps.length + ' alındı');
 
     /* water: bottle from the prototype; writes the same daily water field */
-    h += bottleHTML(water, wg).replace('</section>', '<p class="note">' + (latestBw() ? 'Kilogram başına 35 ml' + (trainedOn(vd) ? ', antrenman günü +500 ml.' : '.') : 'Kilonu Vücut sekmesine yazınca hedef sana göre hesaplanır.') + ' Kreatin kullanırken suyu aksatma.</p></section>');
+    h += bottleHTML(water, wg).replace('</section>', '<p class="note">' + (latestBw() ? 'Kilogram başına 35 ml' + (trainedOn(vd) ? ', antrenman günü +500 ml.' : '.') : 'Kilonu Profil’e yazınca hedef sana göre hesaplanır.') + ' Kreatin kullanırken suyu aksatma.</p></section>');
 
     /* checklist */
     h += '<div class="sec-h"><span>Takviyeler</span><button type="button" class="mini" data-act="supp-edit">' + (suppEdit ? 'Bitti' : 'Düzenle') + '</button></div>';
@@ -3461,7 +3387,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
               : mrow('Kalori', t.kcal, kg, 'kcal', 'push') + mrow('Protein', t.p, pg, 'g', 'leg') + mrow('Karbonhidrat', t.c, null, 'g', 'pull') + mrow('Yağ', t.f, null, 'g', 'rest')) + nutAvgLine() +
       '<div class="row2"><div style="display:grid;gap:4px"><label class="lbl" for="goal">Hedef</label><select class="sel" id="goal">' +
       [['al', 'Kas / kilo al (+' + goalK('al') + ')'], ['koru', 'Kilomu koru'], ['ver', 'Yağ yak (−' + Math.abs(goalK('ver')) + ')']].map(function (g) { return '<option value="' + g[0] + '"' + (profile.goal === g[0] ? ' selected' : '') + '>' + g[1] + '</option>'; }).join('') +
-      '</select></div><p class="muted" style="align-self:end">' + (kg ? 'Kilona göre yaklaşık hedef. Tartı 2–3 haftada beklediğin gibi gitmezse 200 kcal oynat.' : 'Kilonu Vücut sekmesine yazınca kalori ve protein hedefi hesaplanır.') + '</p></div></section>';
+      '</select></div><p class="muted" style="align-self:end">' + (kg ? 'Kilona göre yaklaşık hedef. Tartı 2–3 haftada beklediğin gibi gitmezse 200 kcal oynat.' : 'Kilonu Profil’e yazınca kalori ve protein hedefi hesaplanır.') + '</p></div></section>';
 
     MEALS.forEach(function (mm) {
       var key = mm[0];
@@ -3524,10 +3450,16 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     h += '<section class="card"><span class="lbl">Titreşim</span><p class="muted">iPhone’da iOS 18 ve sonrası gerekir; Ayarlar › Ses ve Dokunuş › Sistem Dokunuşları açık olmalı.</p><button type="button" class="btn ghost sm" data-act="haptic-test">Titreşimi dene</button></section>';
     h += programCardHTML();
     h += termsHTML();
-    h += acctHTML();
+    h += acctHTML() + backupHTML();
     h += '<p class="ver" id="app-ver">' + (appVer ? 'Sürüm ' + esc(appVer) : '') + '</p>';
     view.innerHTML = h;
     loadVer();
+  }
+  function backupHTML() {
+    return '<section class="card"><span class="lbl">Yedek · Bu cihazda kayıtlı</span><p class="muted">Kayıtların bu cihazda saklanıyor. Ara ara dosya olarak yedek al.</p><p class="muted">Eski uygulamadan aldığın yedeği buradan yükle.</p>' +
+      '<div class="row2"><button type="button" class="btn ghost sm" data-act="export">Yedeği indir</button>' +
+      '<label class="btn ghost sm" style="display:grid;place-items:center" for="import-file">Yedekten yükle</label></div>' +
+      '<input class="filein" id="import-file" type="file" accept=".json,application/json"><div id="dump"></div></section>';
   }
   /* version = sw.js VERSION: read from the active cache name ("antrenman-v10d"), which also works offline; else from sw.js itself */
   var appVer = '';
@@ -3601,7 +3533,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   function scheduleBody() {
     clearTimeout(bodyT);
     bodyT = setTimeout(function () {
-      if (tab !== 'vucut') { return; }
+      if (tab !== 'profil') { return; }
       var parts = { 'body-avg': bodyAvgHTML, 'body-trend': bodyTrendHTML, 'body-goals': bodyGoalsHTML, 'body-kmsg': bodyKmsgHTML };
       Object.keys(parts).forEach(function (id) { var el = document.getElementById(id); if (el) { el.innerHTML = parts[id](); } });
     }, 300);
@@ -3618,7 +3550,8 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   /* read-only view of one or more sessions; "Düzenle" opens the record in the Antrenman tab */
   function detailHTML(d) {
     var day = PROGRAM[idxOfSid(d.s)], key = keyOf(d.date, d.s);
-    var h = '<h2>' + titleCase(day.title) + '</h2><p class="muted">' + longDate(d.date) + (d.fin || day.type === 'rest' ? '' : ' · yarım kaldı') + '</p>';
+    var fl = 0; buildingData().floors.forEach(function (f, i) { if (f.key === key) { fl = i + 1; } });
+    var h = '<h2>' + titleCase(day.title) + '</h2><p class="muted">' + longDate(d.date) + (fl ? ', ' + fl + '. kat' : '') + (d.fin || day.type === 'rest' ? '' : ' · yarım kaldı') + '</p>';
     if (day.type === 'rest') {
       h += '<div class="dx"><b>Kardiyo</b><span class="skip">' + (d.cardio.m ? fmt(d.cardio.m) + ' dakika' : 'Süre yazılmadı') + '</span></div>';
     } else {
@@ -3652,14 +3585,14 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
         var k = b.getAttribute('data-k'), d = log[k];
         if (!d) { return; }
         editKey = k; sel = idxOfSid(d.s);
-        goTab('antrenman', true);
+        if (tab === 'antrenman') { todayMode = null; landGrid = false; render(); window.scrollTo(0, 0); } else { goTab('antrenman', true); }
       }
     });
   }
 
   function histSeg() {
-    return '<div class="seg" role="group" aria-label="Geçmiş görünümü">' +
-      [['seans', 'Seanslar'], ['ilerleme', 'İlerleme']].map(function (o) { return '<button type="button" data-act="hview" data-v="' + o[0] + '" aria-pressed="' + (histView === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    return '<div class="seg" role="group" aria-label="Denge görünümü">' +
+      [['ilerleme', 'İlerleme'], ['seans', 'Seanslar']].map(function (o) { return '<button type="button" data-act="hview" data-v="' + o[0] + '" aria-pressed="' + (histView === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
   function renderHistory() {
     if (histView === 'ilerleme') { view.innerHTML = histSeg() + progressHTML(); return; }
@@ -3701,7 +3634,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 
     /* session list */
     h += '<p class="sec-h"><span>Seanslar</span><b>' + docs.length + '</b></p>';
-    if (!docs.length) { h += '<p class="empty">Henüz kayıtlı antrenman yok. Antrenman sekmesinde ilk setini işaretle.</p>'; }
+    if (!docs.length) { h += '<p class="empty">Henüz kayıtlı antrenman yok. Başla’ya basıp ilk setini işaretle.</p>'; }
     docs.slice(0, 30).forEach(function (d) {
       var day = PROGRAM[idxOfSid(d.s)];
       var right;
@@ -3714,11 +3647,6 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       h += '<button type="button" class="sess" data-act="hist" data-k="' + esc(keyOf(d.date, d.s)) + '"><span class="pl" style="--c:var(--' + day.type + ')"></span><span class="ss-t"><b>' + titleCase(day.title) + '</b><span>' + longDate(d.date) + (d.fin || day.type === 'rest' ? '' : ' · yarım') + '</span></span><span class="ss-r">' + right + '</span></button>';
     });
 
-    /* backup */
-    h += '<section class="card"><span class="lbl">Yedek · Bu cihazda kayıtlı</span><p class="muted">Kayıtların bu cihazda saklanıyor. Ara ara dosya olarak yedek al.</p><p class="muted">Eski uygulamadan aldığın yedeği buradan yükle.</p>' +
-      '<div class="row2"><button type="button" class="btn ghost sm" data-act="export">Yedeği indir</button>' +
-      '<label class="btn ghost sm" style="display:grid;place-items:center" for="import-file">Yedekten yükle</label></div>' +
-      '<input class="filein" id="import-file" type="file" accept=".json,application/json"><div id="dump"></div></section>';
     view.innerHTML = h;
   }
 
@@ -4139,9 +4067,9 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     buildAllEx(); /* swaps done since the last build get their own line */
     var lifts = histDocs().filter(function (d) { return PROGRAM[idxOfSid(d.s)].type !== 'rest'; });
     if (!lifts.length) {
-      return weekCardHTML() + '<p class="empty">Henüz kayıtlı antrenman yok. Set işaretledikçe her hareketin kilo ve tekrar gelişimi burada çizilir.</p>';
+      return weekCardHTML() + balanceHTML() + '<p class="empty">Henüz kayıtlı antrenman yok. Set işaretledikçe her hareketin kilo ve tekrar gelişimi burada çizilir.</p>';
     }
-    var h = weekCardHTML();
+    var h = weekCardHTML() + balanceHTML();
     /* this week so far against last week up to the same weekday */
     var dn = dayDiff(today, weekStart);
     var cur = weekTotals(weekStart, today), prev = weekTotals(addDays(weekStart, -7), addDays(today, -7));
@@ -4223,6 +4151,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   /* landing: the Antrenman tab's first view. A running session or an edit goes straight to the workout. */
   var todayMode = null, finishKey = null, landGrid = false, landPicked = false; /* landPicked: the user chose a session on the landing */
   function wantLanding() {
+    if (todayMode === 'home') { return true; }
     if (editKey) { return false; }
     var day = PROGRAM[sel], doc = findDoc(day.sid);
     return !(day.type !== 'rest' && !doc.fin && doneCount(doc, day) > 0);
@@ -4302,15 +4231,6 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       return '<button type="button" class="wk st-' + r.st + (i === next ? ' next' : '') + '" data-i="' + i + '" aria-pressed="' + (i === sel) + '"><span class="pl" style="--c:var(--' + day.type + ')"></span><span class="dtx"><b>' + titleCase(day.title) + '</b><span>' + line + '</span></span></button>';
     }).join('') + '</div>';
   }
-  function restCardHTML() {
-    var dd = daily[today], w = dd ? dd.water : 0, wg = waterGoal(today);
-    return '<section class="card restc"><div class="rc-row"><div><span class="lbl">Su</span><b class="rc-big">' + liters(w) + ' <small>/ ' + liters(wg) + ' L</small></b></div>' +
-      '<button type="button" class="rc-water" data-act="water" data-v="250">+250 ml</button></div>' +
-      '<div class="bar2" style="--c:var(--water)"><i style="width:' + Math.min(100, Math.round(w / wg * 100)) + '%"></i></div>' +
-      '<div class="row2"><div style="display:grid;gap:4px"><label class="lbl" for="steps-in">Adım</label><label class="fld"><input id="steps-in" type="text" inputmode="numeric" autocomplete="off" aria-label="Bugünkü adım" placeholder="Adım" value="' + (dd && dd.steps ? dd.steps : '') + '"><span>adım</span></label></div>' +
-      '<p class="muted" style="align-self:end">Hafif yürüyüş toparlanmayı hızlandırır. 7.000–10.000 adım yeterli.</p></div></section>';
-  }
-  function greeting(h) { if (h === undefined) { h = new Date().getHours(); } return h >= 5 && h < 12 ? 'Günaydın' : (h >= 12 && h < 18 ? 'İyi günler' : (h >= 18 && h < 22 ? 'İyi akşamlar' : 'İyi geceler')); }
   /* beginner mode (GÖREV 12c): only for a 'yeni' plan whose automatic program is the active one */
   function beginnerOn() { return !!(profile.plan && profile.plan.level === 'yeni' && profile.activeProgram === 'auto'); }
   function alismaWeek() {
@@ -4347,21 +4267,6 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   function termsHTML() {
     return '<details class="card terms" id="terms"' + (termsOpen ? ' open' : '') + '><summary>Terimler</summary><dl>' +
       TERMS.map(function (t) { return '<div class="term" id="term-' + t[0].toLowerCase().replace(/[^a-z]/g, '') + '"><dt>' + esc(t[0]) + '</dt><dd>' + esc(t[1]) + '</dd></div>'; }).join('') + '</dl></details>';
-  }
-  /* GÖREV 15: weekly ring — seven arcs, trained days lit, today outlined */
-  function weekRingHTML() {
-    var cx = 46, cy = 46, r = 38, n = 7, gap = 9, h = '', names = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], lit = [];
-    var sm = weekSummary(weekStart);   /* the same numbers as the "Bu hafta" card */
-    function pt(a) { var rad = (a - 90) * Math.PI / 180; return (cx + r * Math.cos(rad)).toFixed(2) + ' ' + (cy + r * Math.sin(rad)).toFixed(2); }
-    for (var i = 0; i < n; i++) {
-      var d = addDays(weekStart, i), on = sm.sessions.dates.indexOf(d) >= 0, a0 = i * 360 / n + gap / 2, a1 = (i + 1) * 360 / n - gap / 2;
-      if (on) { lit.push(names[i]); }
-      h += '<path class="wr-a' + (on ? ' on' : '') + (d === today ? ' now' : '') + (d > today ? ' fut' : '') + '" d="M ' + pt(a0) + ' A ' + r + ' ' + r + ' 0 0 1 ' + pt(a1) + '"/>';
-    }
-    var dn = sm.sessions.done, tg = sm.sessions.planned;
-    return '<div class="wring wkc" data-done="' + dn + '"><svg viewBox="0 0 92 92" aria-hidden="true">' + h + '</svg>' +
-      '<span class="wr-n" aria-hidden="true"><b>' + dn + '</b><small>/' + tg + '</small></span>' +
-      '<span class="vh">Bu hafta ' + dn + '/' + tg + ' seans' + (lit.length ? ', antrenman günleri: ' + lit.join(', ') : '') + '</span></div>';
   }
   /* the day's muscles on a small figure: primary in the day colour, secondary half-tone */
   function miniMapHTML(day) {
@@ -4479,37 +4384,211 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     }
     var wc = document.querySelector('#wc-card .wc-now'); if (wc) { var dw = daily[today]; wc.textContent = liters(dw ? dw.water : 0); }
   }
+  /* ================= bina (GÖREV 21) =================
+     Read only: the building is worked out from the saved sessions every time, nothing is stored for it.
+     floor = a session with at least one done set (cardio excluded), window = a done set, width = volume, colour = type.
+     A window is lit when its set beat every earlier floor (estimated 1RM), so it never goes dark later.
+     A garden sits on the floor that completed its week; the planned day count comes from that floor's own program. */
+  var FLOOR_M = 3;
+  var GOALS = [{ f: 21, m: 63, name: 'Galata Kulesi', to: 'Galata Kulesi’ne' }, { f: 79, m: 237, name: 'Kültür ve Bilim Sarayı', to: 'Kültür ve Bilim Sarayı’na' }, { f: 110, m: 330, name: 'Eyfel Kulesi', to: 'Eyfel Kulesi’ne' }];
+  function plannedOf(sid) {
+    var n = 0;
+    Object.keys(TEMPLATES).forEach(function (k) { if (TEMPLATES[k].some(function (t) { return t.sid === sid; })) { n = TEMPLATES[k].length; } });
+    return n || OWN_DAYS.filter(function (d) { return d.type !== 'rest'; }).length;
+  }
+  function buildingData() {
+    var best = {}, week = null, inWk = 0, green = false, gardens = 0;
+    var docs = liveDocs().filter(function (d) {
+      var i = idxOfSid(d.s);
+      return i >= 0 && PROGRAM[i].type !== 'rest' && Object.keys(d.sets || {}).some(function (id) { return d.sets[id].some(function (s) { return s.d; }); });
+    });
+    function at(d) { return d.t0 || d.t1 || d.u; }
+    docs.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : (at(a) - at(b) || (a.s < b.s ? -1 : 1))); });
+    var floors = docs.map(function (d) {
+      var day = PROGRAM[idxOfSid(d.s)], n = 0, vol = 0, recs = [], seen = {}, order = [];
+      exList(day, d).forEach(function (e) { order.push([e.id, !!e.bw]); seen[e.id] = 1; });
+      Object.keys(d.sets).forEach(function (id) { if (!seen[id]) { order.push([id, true]); } });
+      order.forEach(function (o) {
+        var top = {};
+        (d.sets[o[0]] || []).forEach(function (s) {
+          if (!s.d) { return; }
+          for (var p = 0; p < s.w.length; p++) {
+            if (!s.w[p] || !s.r[p]) { continue; }
+            vol += s.w[p] * s.r[p];
+            var v = e1rm(s.w[p], s.r[p]);
+            if (!top[p] || v > top[p].v + 0.01) { top[p] = { v: v, n: n }; }
+          }
+          n++;
+        });
+        Object.keys(top).forEach(function (p) {
+          var k = o[0] + '|' + p, b = best[k] || 0;
+          if (!o[1] && b > 0 && top[p].v > b + 0.01 && recs.indexOf(top[p].n) < 0) { recs.push(top[p].n); }
+          if (top[p].v > b) { best[k] = top[p].v; }
+        });
+      });
+      var ws = mondayOf(d.date);
+      if (ws !== week) { week = ws; inWk = 0; green = false; }
+      inWk++;
+      var g = !green && inWk >= plannedOf(d.s);
+      if (g) { green = true; gardens++; }
+      var open = isOpen(d) && d.date === today;
+      return { key: keyOf(d.date, d.s), date: d.date, sid: d.s, type: day.type, title: titleCase(day.title), n: n, total: open ? Math.max(n, totalSets(day, d)) : n, vol: vol, recs: recs.sort(function (a, b) { return a - b; }), garden: g };
+    });
+    var N = floors.length, goal = null;
+    GOALS.forEach(function (x) { if (!goal && x.f > N) { goal = x; } });
+    return { floors: floors, n: N, m: N * FLOOR_M, gardens: gardens, goal: goal, left: goal ? goal.f - N : 0 };
+  }
+  function goalLine(b) {
+    if (!b.n) { return 'İlk antrenman ilk katı koyar. ' + b.goal.to + ' ' + b.left + ' kat var.'; }
+    return b.m.toLocaleString('tr-TR') + ' metre. ' + (b.goal ? b.goal.to + ' ' + b.left + ' kat kaldı.' : 'Üç hedefi de geçtin.');
+  }
+  /* local time of day: night 21-06, morning 06-11, day 11-17, evening 17-21 */
+  function skyOf(h) { return h < 6 || h >= 21 ? 'gece' : (h < 11 ? 'sabah' : (h < 17 ? 'gun' : 'aksam')); }
+  function setSky() {
+    var s = skyOf(new Date(Date.now()).getHours());
+    document.documentElement.setAttribute('data-sky', s);
+    var hm = document.querySelector('.home'); if (hm) { hm.setAttribute('data-sky', s); }
+    themeColor();
+  }
+  function themeColor() {
+    var de = document.documentElement, sc = de.getAttribute('data-screen'), el = document.getElementById('tc-now');
+    var c = sc === 'home' || sc === 'fin' ? { gece: '#111A3D', sabah: '#F59E8B', gun: '#3FA4E0', aksam: '#4B2E7F' }[de.getAttribute('data-sky')] : null;
+    if (!c) { if (el) { el.remove(); } return; }
+    if (!el) { el = document.createElement('meta'); el.id = 'tc-now'; el.name = 'theme-color'; document.head.insertBefore(el, document.head.firstChild); }
+    el.content = c;
+  }
+  setInterval(function () { if (document.visibilityState === 'visible') { setSky(); } }, 60000);
+
+  /* ---- drawing. Scene units: 390 wide; a floor is 50 high, a garden 38. y grows downwards, the newest floor is on top. */
+  var FH = 50, GH = 38, STOP = 404;
+  function rnd(n) { var x = Math.sin(n * 127.1 + 31.7) * 43758.5; return x - Math.floor(x); }
+  function paintOf(t) { return 'var(--b-' + t + ')'; }
+  function winSVG(t, x, y, w, cls) {
+    var r = (w / 2).toFixed(2), X = x.toFixed(2), W = w.toFixed(2);
+    return t === 'pull' ? '<path class="' + cls + '" d="M' + X + ' ' + (y + 28) + 'v-' + (28 - w / 2).toFixed(2) + 'a' + r + ' ' + r + ' 0 0 1 ' + W + ' 0v' + (28 - w / 2).toFixed(2) + 'z"/>'
+      : (t === 'leg' ? '<rect class="' + cls + '" x="' + (x - 1).toFixed(2) + '" y="' + (y + 3) + '" width="' + (w + 2).toFixed(2) + '" height="15"/>'
+        : '<rect class="' + cls + '" x="' + X + '" y="' + y + '" width="' + W + '" height="28"/>');
+  }
+  function floorSVG(f, i, y, hang) {
+    var n = Math.max(1, f.total), w = Math.max(158, Math.min(236, 158 + (f.vol / 1000 - 4) * 27)), x = 160 - w / 2 + (hang ? 0 : (rnd(i + 3) - .5) * 16), bw = (w - 16) / n, g = '', bal = '';
+    for (var k = 0; k < n; k++) { g += winSVG(f.type, x + 8 + k * bw + bw * .17, y + 13, bw * .66, 'w ' + (k >= f.n ? 'todo' : (f.recs.indexOf(k) >= 0 ? 'rec' : 'gl'))); }
+    f.recs.forEach(function (r) { var bx = x + 6 + r * bw; bal += 'M' + bx.toFixed(1) + ' ' + (y + 41) + 'h' + (bw + 4).toFixed(1) + 'M' + (bx + 1).toFixed(1) + ' ' + (y + 41) + 'v-8h' + (bw + 2).toFixed(1) + 'v8'; });
+    var X = x.toFixed(1), W = w.toFixed(1), base = '';
+    if (f.type === 'leg') { base = '<rect x="' + X + '" y="' + (y + 34) + '" width="' + W + '" height="16" fill="#0002"/>'; for (var c = 0; c < 7; c++) { base += '<rect x="' + (x + w * (c + .5) / 7 - 2).toFixed(1) + '" y="' + (y + 34) + '" width="4" height="16" fill="#0003"/>'; } }
+    var body = '<rect x="' + X + '" y="' + (y + 6) + '" width="' + W + '" height="44" fill="' + paintOf(f.type) + '"/>' + base + g + (bal ? '<path d="' + bal + '" fill="none" stroke="#16151A" stroke-width="1.6"/>' : '') +
+      '<rect x="' + (x + w * .86).toFixed(1) + '" y="' + (y + 6) + '" width="' + (w * .14).toFixed(1) + '" height="44" fill="#0003"/><rect x="' + X + '" y="' + (y + 6) + '" width="' + W + '" height="3.5" fill="#0003"/>' +
+      '<rect x="' + (x - 5).toFixed(1) + '" y="' + y + '" width="' + (w + 10).toFixed(1) + '" height="6" fill="var(--slab)"/><rect x="' + (x - 5).toFixed(1) + '" y="' + y + '" width="' + (w + 10).toFixed(1) + '" height="1.6" fill="#fff8"/>';
+    if (hang) { return '<g>' + body + '</g>'; }
+    return '<g class="fl" data-i="' + i + '" data-act="hist" data-k="' + esc(f.key) + '" tabindex="0" role="button" aria-label="' + (i + 1) + '. kat, ' + esc(f.title) + ', ' + longDate(f.date) + ', ' + f.n + ' set' + (f.recs.length ? ', rekor var' : '') + '">' + body +
+      '<rect class="hit" x="' + X + '" y="' + y + '" width="' + (388 - x).toFixed(1) + '" height="50" fill="transparent"/><text x="296" y="' + (y + 25) + '" font-weight="600">' + esc(f.title) + '</text><text x="296" y="' + (y + 41) + '">' + shortDate(f.date) + '</text></g>';
+  }
+  function ghostSVG(n, y) {
+    var w = 200, x = 60, bw = (w - 16) / n, h = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="50"/>';
+    for (var k = 0; k < n; k++) { h += '<rect x="' + (x + 8 + k * bw + bw * .1).toFixed(1) + '" y="' + (y + 16) + '" width="' + (bw * .8).toFixed(1) + '" height="15"/>'; }
+    return '<g class="ln" stroke-width="1.6" stroke-dasharray="4 3.5">' + h + '</g>';
+  }
+  function treeSVG(x, y, s) {
+    return '<path d="M' + x + ' ' + y + 'v-' + 9 * s + '" stroke="#5B3A2B" stroke-width="' + 2.2 * s + '"/><path d="M' + (x - 8 * s) + ' ' + (y - 8 * s) + 'a8 8 0 0 1 ' + 3 * s + '-' + 12 * s + 'a7 7 0 0 1 ' + 11 * s + ' ' + s + 'a7 7 0 0 1 ' + 2 * s + ' ' + 11 * s + 'z" fill="var(--leaf)"/><path d="M' + (x + s) + ' ' + (y - 8 * s) + 'a9 9 0 0 0 ' + 2 * s + '-' + 14 * s + 'a7 7 0 0 1 ' + 5 * s + ' ' + 14 * s + 'z" fill="#0003"/>';
+  }
+  function gardenSVG(y) {
+    return '<g class="gdn"><rect x="74" y="' + (y + 32) + '" width="172" height="6" fill="var(--slab)"/>' + [80, 120, 160, 200, 236].map(function (x) { return '<rect x="' + (x - 2) + '" y="' + y + '" width="4" height="34" fill="var(--slab)"/>'; }).join('') +
+      treeSVG(100, y + 32, 1.1) + treeSVG(140, y + 32, .9) + treeSVG(181, y + 32, 1.15) + treeSVG(219, y + 32, .95) + '<text x="296" y="' + (y + 15) + '" font-weight="600">Tam</text><text x="296" y="' + (y + 30) + '" font-weight="600">hafta</text></g>';
+  }
+  /* the scene on screen: item positions, so only the floors near the viewport are in the page */
+  var homeB = null;
+  function sceneHTML(b, o) {
+    var top = o.load ? STOP : STOP - FH, y = top, items = [];
+    for (var i = b.floors.length - 1; i >= 0; i--) {
+      if (o.hang && i === b.floors.length - 1) { continue; }
+      if (b.floors[i].garden) { items.push({ g: true, id: 'g' + i, y: y, h: GH }); y += GH; }
+      items.push({ f: i, id: 'f' + i, y: y, h: FH }); y += FH;
+    }
+    var G = y + 6, H = G + 176, cnt = b.floors.length - (o.hang ? 1 : 0);
+    homeB = { b: b, items: items, H: H, on: {} };
+    function lat(x0, x1, yy, s) { var d = ''; for (var x = x0, k = 0; x < x1; x += s, k++) { d += 'M' + x + ' ' + (yy + (k % 2 ? 0 : 12)) + 'L' + Math.min(x + s, x1) + ' ' + (yy + (k % 2 ? 12 : 0)); } return d; }
+    function nb(x, w, hh, c) { hh = Math.min(hh, G - 256); return '<rect x="' + x + '" y="' + (G - hh) + '" width="' + w + '" height="' + (hh + 4) + '" fill="var(--' + c + ')"/>'; }
+    var mast = ''; for (var yy = 246, k = 0; yy < G; yy += 16, k++) { mast += 'M' + (k % 2 ? 22 : 36) + ' ' + yy + 'L' + (k % 2 ? 36 : 22) + ' ' + Math.min(yy + 16, G); }
+    var s = [[230, 60], [262, 170], [190, 28], [300, 190], [140, 210]].map(function (p, n) { return '<circle class="star" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (n % 3 ? 1.3 : 1.9) + '"/>'; }).join('') +
+      '<path class="orb moon" transform="translate(296 74)" d="M44 14a24 24 0 1 0 14 34A20 20 0 0 1 44 14z"/><circle class="orb sun" cx="334" cy="112" r="21"/>' +
+      nb(-20, 90, 330, 'far') + nb(62, 70, 250, 'far') + nb(248, 60, 400, 'far') + nb(300, 110, 290, 'far') + nb(-10, 66, 150, 'near') + nb(262, 54, 190, 'near') + nb(330, 80, 120, 'near');
+    /* the next goal, drawn at its true height when it fits under the crane */
+    if (b.goal) {
+      var gy = top - (b.goal.f - cnt) * FH;
+      if (b.goal.f === 21) { s += gy < 90 ? '<path class="ln" transform="translate(120.3 0) scale(.7 1)" opacity=".75" stroke-width="1.4" stroke-dasharray="4 3.5" d="M351 ' + G + 'V' + Math.max(256, gy + 110) + 'M383 ' + G + 'V' + Math.max(256, gy + 110) + '"/>' : '<path class="ln" transform="translate(120.3 0) scale(.7 1)" opacity=".75" stroke-width="1.4" stroke-dasharray="4 3.5" d="M351 ' + G + 'V' + (gy + 110) + 'l5-14h22l5 14V' + G + 'M347 ' + (gy + 96) + 'h40M349 ' + (gy + 84) + 'h36v12M354 ' + (gy + 84) + 'l9-28l9 28M363 ' + (gy + 56) + 'V' + gy + '"/>'; }
+      if (gy >= 200) { s += '<line class="ln" x1="0" x2="390" y1="' + gy + '" y2="' + gy + '" stroke-width="1.4" stroke-dasharray="2 5" opacity=".8"/><text x="' + (b.goal.f === 21 ? 340 : 386) + '" y="' + (gy + 16) + '" text-anchor="end" font-weight="600">' + b.goal.name + ', ' + b.goal.m + ' m</text>'; }
+    }
+    s += '<g class="ln" stroke-width="1.7"><path d="M22 246V' + G + 'M36 246V' + G + mast + '"/><path d="M-10 234H352M-10 246H352' + lat(-10, 352, 234, 14) + 'M29 214L240 234M29 214L-10 234M22 234L29 212L36 234"/></g><rect x="20" y="248" width="18" height="17" rx="2" fill="var(--b-push)"/><rect x="23" y="251" width="8" height="7" fill="var(--rec)"/>';
+    s += '<g class="floors"></g><rect x="58" y="' + (G - 6) + '" width="204" height="10" fill="var(--slab)"/><rect x="-60" y="' + (G + 4) + '" width="520" height="' + (H - G) + '" fill="var(--dark)"/><rect x="-60" y="' + (G + 4) + '" width="520" height="7" fill="var(--slab)"/>' + treeSVG(276, G + 4, 1) + treeSVG(374, G + 4, 1.8) +
+      '<g transform="translate(350 ' + (G + 4) + ')" fill="var(--bone)"><circle cx="0" cy="-23" r="3.4"/><path d="M-4-19h8l1.500 10h-2.500l-.6 9h-1.600l-.8-8-.8 8h-1.600l-.6-9h-2.500z"/></g>';
+    s += '<text class="cap-a" x="24" y="' + (G + 48) + '">' + (cnt ? longDate(b.floors[0].date).replace(' · ', ', ') + ', ilk seansın' : 'Temel hazır') + '</text><text class="cap-b" x="24" y="' + (G + 72) + '">Her pencere bir set. Yanık pencere rekor.</text><text class="cap-b" x="24" y="' + (G + 92) + '">Kemer çekiş, dikey itiş, bant bacak.</text><text class="cap-b" x="24" y="' + (G + 112) + '">Hafta tamamlanınca bahçe katı eklenir.</text>';
+    var hangF = o.hang ? b.floors[b.floors.length - 1] : null, load = hangF ? floorSVG(hangF, 99, 316, true) : (o.load ? ghostSVG(o.load.n, 318) : '');
+    return '<div class="scene"><svg class="town" viewBox="0 0 390 ' + H + '" role="group" aria-label="Antrenmanlarından oluşan bina, ' + cnt + ' kat">' + s + '</svg>' +
+      '<svg class="crane" viewBox="0 0 390 404" aria-hidden="true"><clipPath id="cp"><rect x="-60" y="246" width="520" height="900"/></clipPath><g clip-path="url(#cp)"><g class="swing"><g id="load"><path class="ln" stroke-width="1.5" d="M160 ' + (hangF ? -120 : 246) + 'V296' + (load ? 'M160 296L78 318M160 296L242 318' : '') + '"/><path d="M154 288h12v8h-12z" fill="var(--sky-ink)"/>' + load + '</g></g></g>' +
+      (o.load ? '<text x="296" y="340" font-weight="600">' + esc(o.load.name) + '</text><text x="296" y="356">sırada</text>' : '') + '</svg></div>';
+  }
+  function drawFloors() {
+    var sc = document.querySelector('.home-s'), g = sc && sc.querySelector('.floors');
+    if (!g || !homeB) { return; }
+    var k = g.ownerSVGElement.getBoundingClientRect().width / 390 || 1, y0 = sc.scrollTop / k - 250, y1 = (sc.scrollTop + sc.clientHeight) / k + 250, want = {};
+    homeB.items.forEach(function (it, n) { if (it.y + it.h >= y0 && it.y <= y1) { want[it.id] = n; } });
+    Object.keys(homeB.on).forEach(function (id) { if (want[id] === undefined) { homeB.on[id].remove(); delete homeB.on[id]; } });
+    Object.keys(want).forEach(function (id) {
+      if (homeB.on[id]) { return; }
+      var it = homeB.items[want[id]], t = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      t.innerHTML = it.g ? gardenSVG(it.y) : floorSVG(homeB.b.floors[it.f], it.f, it.y);
+      var el = t.firstChild, next = null; el.__n = want[id];
+      for (var c = g.firstChild; c; c = c.nextSibling) { if (c.__n > el.__n) { next = c; break; } }
+      g.insertBefore(el, next); homeB.on[id] = el;
+    });
+  }
+  var drawRaf = 0;
+  view.addEventListener('scroll', function (ev) { if (ev.target.classList && ev.target.classList.contains('home-s') && !drawRaf) { drawRaf = requestAnimationFrame(function () { drawRaf = 0; drawFloors(); }); } }, true);
+  window.addEventListener('resize', drawFloors);
+  view.addEventListener('keydown', function (ev) {
+    var f = ev.target.closest && ev.target.closest('.fl');
+    if (f && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); showDetail([f.getAttribute('data-k')]); }
+  });
+  /* Denge: how the floors are shared between push, pull and legs, against the active program's own share */
+  function balanceHTML() {
+    var b = buildingData(), c = { push: 0, pull: 0, leg: 0 }, pl = { push: 0, pull: 0, leg: 0 }, T = 0, N = b.n;
+    var names = { push: 'İtiş', pull: 'Çekiş', leg: 'Bacak' }, low = null;
+    b.floors.forEach(function (f) { if (c[f.type] !== undefined) { c[f.type]++; } });
+    SESSIONS.forEach(function (i) { var t = PROGRAM[i].type; if (pl[t] !== undefined) { pl[t]++; T++; } });
+    if (N < 5) { return ''; }
+    var keys = Object.keys(c).filter(function (t) { return pl[t] || c[t]; }), max = Math.max(c.push, c.pull, c.leg);
+    if (keys.length < 2) { return ''; }
+    keys.forEach(function (t) { var want = N * pl[t] / T; if (pl[t] && c[t] < want * .6 && (!low || c[t] / want < low.k)) { low = { t: t, k: c[t] / want, want: Math.round(want) }; } });
+    var where = { push: 'itişte', pull: 'çekişte', leg: 'bacakta' };
+    return '<section class="card" id="bal-card"><h2 class="bal-t">Binan ' + (low ? where[low.t] + ' zayıf' : 'dengeli') + '</h2><p class="muted">' +
+      (low ? N + ' katın ' + c[low.t] + ' tanesi ' + names[low.t].toLocaleLowerCase('tr') + '. Programa göre ' + low.want + ' olmalıydı.' : N + ' katın dağılımı programına uygun.') + '</p>' +
+      keys.map(function (t) { return '<div class="bal"><span>' + names[t] + '</span><i style="width:' + (c[t] / max * 100).toFixed(1) + '%;background:' + paintOf(t) + '"></i><span>' + c[t] + '</span></div>'; }).join('') + '</section>';
+  }
   function landingHTML() {
-    var day = PROGRAM[sel], doc = findDoc(day.sid), next = suggest();
+    var day = PROGRAM[sel], doc = findDoc(day.sid), next = suggest(), b = buildingData();
     var doneToday = day.type !== 'rest' && doc.fin && doc.date === today && doneCount(doc, day) > 0;
     var weekDone = next < 0 && !doneToday && day.type !== 'rest' && !landPicked;
-    var restDay = day.type === 'rest' || doneToday || weekDone;
-    var st0 = weekStreak();
-    var h = '<div class="land v2"><header class="lh"><div class="lh-t"><p class="greet">' + greeting() + '</p><p class="ldate">' + longDate(today) + '</p>' +
-      (st0 ? '<p class="lstreak">' + st0 + ' hafta üst üste</p>' : '') + '</div>' + weekRingHTML() + '</header>' + alismaHTML();
-    if (!restDay) {
-      var started = !doc.fin && doneCount(doc, day) > 0;
-      h += '<section class="today today2" data-type="' + day.type + '"><div class="t2-head"><div class="t2-txt"><span class="lbl">Bugünün antrenmanı</span><h1 class="today-t">' + titleCase(day.title) + '</h1>' +
-        '<p class="today-m">' + day.ex.length + ' hareket · ~' + sessionMinutes(day, doc) + ' dk' + (started ? ' · ' + doneCount(doc, day) + '/' + totalSets(day, doc) + ' set yapıldı' : '') + '</p></div>' + miniMapHTML(day) + '</div>' +
-        '<button type="button" class="btn go t2-go" data-act="start">' + (started ? 'Devam et' : 'Antrenmana başla') + '</button></section>';
-      h += readyHTML(day, doc) + eodHTML();
-    } else if (doneToday) {
-      var st = docStats(doc, day);
-      h += '<section class="today today2" data-type="' + day.type + '"><span class="lbl">Bugün</span><h1 class="today-t">Bugün tamam</h1>' +
-        '<p class="today-m">' + titleCase(day.title) + (st.dur ? ' · ' + st.dur + ' dk' : '') + ' · ' + Math.round(st.vol).toLocaleString('tr-TR') + ' kg. Toparlanma başladı.</p>' + recoveringHTML() +
-        '<button type="button" class="btn go t2-go" data-act="fin-open">Özeti aç</button></section>' + eodHTML();
-    } else {
-      var cardio = day.sid === 'cardio' || day.kind === 'cardio';
-      h += '<section class="today today2" data-type="rest"><span class="lbl">Bugün</span><h1 class="today-t">' + (day.type === 'rest' && !weekDone ? (cardio ? titleCase(day.title) : 'Dinlenme günü') : 'Dinlenme günü') + '</h1>' +
-        (weekDone ? '<p class="today-m">Haftanın antrenmanları tamam. Kaslar bugün büyüyor.</p>' : '') + recoveringHTML() +
-        (cardio ? '<button type="button" class="btn go t2-go" data-act="start">Başla</button>' : '') + '</section>' + eodHTML();
+    var cardio = day.sid === 'cardio' || day.kind === 'cardio', off = weekDone || (day.type === 'rest' && !cardio);
+    var started = day.type !== 'rest' && !doc.fin && doneCount(doc, day) > 0;
+    var plan = day.type !== 'rest' && !doneToday && !weekDone && !started;
+    var sm = weekSummary(weekStart), st0 = weekStreak(), go, name = titleCase(day.title);
+    if (doneToday) { var st = docStats(doc, day); go = ['fin-open', 'Özeti aç', name, 'bugün tamam' + (st.dur ? ', ' + st.dur + ' dakika' : '')]; }
+    else if (off) { go = ['land-grid', 'Dinlenme günü', weekDone ? 'Hafta tamam' : name, 'kaslar bugün büyüyor']; }
+    else if (cardio) { go = ['start', 'Başla', name, 'hafif gün']; }
+    else { go = ['start', started ? 'Devam et' : 'Başla', name, started ? doneCount(doc, day) + ' / ' + totalSets(day, doc) + ' set bitti' : totalSets(day, doc) + ' set, ' + sessionMinutes(day, doc) + ' dakika']; }
+    var notes = plan || started ? dayNotes(day, doc) : { html: '' }, ready = plan ? readyHTML(day, doc) : '';
+    var hint = notes.warn ? '48 saat dolmadı' : (notes.sleep ? 'Az uyku' : (notes.deload ? 'Deload zamanı' : '')), first = (ready.match(/<p>(.*?)<\/p>/) || [])[1];
+    var h = '<div class="land home" data-sky="' + skyOf(new Date(Date.now()).getHours()) + '" data-type="' + (off ? 'rest' : day.type) + '"><div class="home-s">' +
+      sceneHTML(b, { load: plan ? { n: totalSets(day, doc), name: name } : null }) + '<div class="grnd"></div>' +
+      '<div class="head"><p>' + longDate(today).replace(' · ', ', ') + '</p><h1><span id="cnt">' + b.n + '</span> kat</h1><p class="goal-l">' + goalLine(b) + '</p><p class="wkc">Bu hafta ' + sm.sessions.done + '/' + sm.sessions.planned + (st0 ? ', ' + st0 + ' hafta üst üste' : '') + '</p></div></div>';
+    var beg = landGrid ? '' : alismaHTML() + tipsCardHTML();
+    h += '<div class="foot">' + (beg ? '<div class="foot-n">' + beg + '</div>' : '');
+    if (landGrid) {
+      var urgent = notes.warn || notes.sleep || notes.deload;
+      h += '<div class="plan">' + (urgent ? notes.html : '') + (doneToday || off ? recoveringHTML() : '<div class="t2-head"><div>' + (ready || '<p class="today-m">Hedef: geçen seferi geçmek.</p>') + '</div>' + (day.type !== 'rest' ? miniMapHTML(day) : '') + '</div>') +
+        '<span class="lbl">Başka antrenman seç</span>' + landGridHTML() + (urgent ? '' : notes.html) + '</div>';
     }
-    h += tipsCardHTML();
-    h += weekCardHTML();
-    var dd = daily[today];
-    h += waterCompactHTML(dd ? dd.water : 0, waterGoal(today));
-    h += '<button type="button" class="mini land-more" data-act="land-grid" aria-expanded="' + landGrid + '">' + (landGrid ? 'Listeyi kapat' : 'Başka antrenman seç') + '</button>' + landGridHTML();
-    return h + '</div>';
+    h += '<button type="button" class="plan-b" data-act="land-grid" aria-expanded="' + landGrid + '"><span>' + (landGrid ? 'Planı kapat' : 'Bugünün planı') + '</span>' + (landGrid ? '' : '<em' + (hint ? ' class="w"' : '') + '>' + (hint || first || 'başka antrenman seç') + '</em>') + '</button>';
+    return h + '<button type="button" class="gob" data-act="' + go[0] + '"><b>' + go[1] + '</b><span><span class="today-t">' + go[2] + '</span><span class="today-m">' + go[3] + '</span></span></button></div></div>';
   }
   /* records broken in one session: same rule as the set card's Rekor tag (estimated 1RM beats every other session) */
   function sessionRecords(doc, day) {
@@ -4544,7 +4623,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       : (pc !== null && pc > 0 ? 'Önceki seansından daha fazla iş çıkardın; sağlam ilerleme.'
         : (st.sets < total ? 'Gelmen yeterliydi; bir sonraki seansta kaldığın yerden devam.' : 'Seans tamam. Su iç, iyi uyu; kaslar dinlenirken büyür.'));
     var h = '<div class="fin2' + (fresh ? ' fresh' : '') + '" role="dialog" aria-modal="true" aria-label="Antrenman özeti"><div class="fin2-in">' +
-      '<section class="fin2-hero" id="fin-card"><span class="fin2-glow" aria-hidden="true"></span>' +
+      '<section class="fin2-hero" id="fin-card">' +
       '<svg class="fin2-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg>' +
       '<span class="lbl">' + titleCase(day.title) + ' · ' + longDate(doc.date) + '</span><h1 class="fin-t">Antrenman tamam</h1></section>' +
       '<div class="fin2-stats"><div><b' + (st.dur ? ' data-to="' + st.dur + '"' : '') + '>' + (st.dur ? st.dur : '–') + '</b><span>dakika</span></div><div><b data-to="' + Math.round(st.vol) + '">' + Math.round(st.vol).toLocaleString('tr-TR') + '</b><span>kg hacim</span></div><div><b data-to="' + st.sets + '">' + st.sets + '</b><span>set</span></div></div>' + diff;
@@ -4564,7 +4643,6 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   /* a record: a short gold glow on the set row and on the focus panel, no pop-up */
   function recordGlow(row) {
     if (wbReduce()) { return; }
-    [row, document.getElementById('focus')].forEach(function (el) { flashEl(el, 'rec-glow', 600); });
     var tag = row && row.querySelector('.pr');
     if (tag) { tag.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: M_OUT }); }
     Array.prototype.forEach.call(row ? row.querySelectorAll('.fld input') : [], function (inp) {
@@ -5023,11 +5101,24 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     for (var i = 0; i < btns.length; i++) {
       if (btns[i].getAttribute('data-tab') === tab) { btns[i].setAttribute('aria-current', 'page'); } else { btns[i].removeAttribute('aria-current'); }
     }
-    if (tab === 'beslenme') { renderNutrition(); }
-    else if (tab === 'takviye') { renderSupps(); }
-    else if (tab === 'vucut') { renderBody(); }
-    else if (tab === 'gecmis') { renderHistory(); }
-    else { renderTraining(); }
+    var due = document.querySelector('.tabbar .tb[data-tab="gunluk"]'), isDue = eodDue();
+    due.classList.toggle('due', isDue); due.setAttribute('aria-label', isDue ? 'Günlük, bugünü kapat' : 'Günlük');
+    setSky();
+    if (tab === 'antrenman') { renderTraining(); return; }
+    setScreen('page');
+    document.getElementById('ttl').textContent = { gunluk: 'Günlük', denge: 'Denge', profil: 'Profil' }[tab];
+    if (tab === 'gunluk') { renderDaily(); }
+    else if (tab === 'profil') { renderBody(); }
+    else { renderHistory(); }
+  }
+  /* which full screen is showing: home | train | fin (no page scroll) or day | page (normal pages) */
+  function setScreen(x) { document.documentElement.setAttribute('data-screen', x); if (x !== 'home' && x !== 'fin') { homeB = null; } themeColor(); }
+  function renderDaily() {
+    if (dayView === 'takviye') { renderSupps(); } else { renderNutrition(); }
+    var seg = '<div class="seg" role="group" aria-label="Günlük görünümü">' + [['beslenme', 'Beslenme'], ['takviye', 'Takviye']].map(function (o) { return '<button type="button" data-act="dview" data-v="' + o[0] + '" aria-pressed="' + (dayView === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
+    var ml = daily[vd] ? daily[vd].water : 0;
+    view.insertAdjacentHTML('afterbegin', (vd === today ? eodHTML() : '') + seg);
+    if (dayView === 'beslenme') { var nav = view.querySelector('.dnav'); if (nav) { nav.insertAdjacentHTML('afterend', waterCompactHTML(ml, waterGoal(vd))); } }
   }
   function softRender() { if (editing()) { needsRender = true; } else { render(); } }
   document.addEventListener('focusout', function () {
@@ -5036,8 +5127,8 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
 
   var tabAt = 0;
   function goTab(t, push) {
-    if (TABS.indexOf(t) < 0) { t = 'antrenman'; }
-    if (t === tab && push) { return; }
+    var dv = dayView; t = tabOf(t);
+    if (t === tab && push && dv === dayView) { return; }
     tab = t; vd = today; pickMeal = null;
     if (t !== 'antrenman') { editKey = null; }
     if (t === 'antrenman') { todayMode = null; landGrid = false; landPicked = false; }
@@ -5052,11 +5143,11 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     window.scrollTo(0, 0);
     if (t === 'antrenman') { revealNextSet(false); }
   }
-  document.querySelector('.tabbar').addEventListener('click', function (ev) {
+  document.addEventListener('click', function (ev) {
     var b = ev.target.closest('.tb');
     if (b) { goTab(b.getAttribute('data-tab'), true); }
   });
-  window.addEventListener('hashchange', function () { var t = location.hash.slice(1); if (t && t !== tab) { goTab(t, false); } });
+  window.addEventListener('hashchange', function () { var t = location.hash.slice(1); if (t && t !== tab && TABS.concat(Object.keys(OLD_TABS)).indexOf(t) >= 0) { goTab(t, false); } });
 
   /* ================= interaction ================= */
   function toggleSupp(id) {
@@ -5202,6 +5293,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       var gi = document.getElementById(b.getAttribute('data-id'));
       if (gi) { gi.scrollIntoView({ block: 'center' }); gi.focus(); }
     }
+    else if (act === 'dview') { if (dayView === b.getAttribute('data-v')) { return; } dayView = b.getAttribute('data-v'); pickMeal = null; render(); window.scrollTo(0, 0); }
     else if (act === 'hview') { if (histView === b.getAttribute('data-v')) { return; } histView = b.getAttribute('data-v'); render(); window.scrollTo(0, 0); }
     else if (act === 'prange') { if (progRange === b.getAttribute('data-v')) { return; } progRange = b.getAttribute('data-v'); render(); }
     else if (act === 'prog-pick') {
@@ -5228,7 +5320,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     else if (act === 'acct-out') { sbLogout(); acctPw = false; render(); toast('Çıkış yaptın. Kayıtların bu cihazda duruyor.'); }
     else if (act === 'acct-del') { acctDelete(); }
     else if (act === 'acct-snaps') { acctSnaps(); }
-    else if (act === 'sum-open') { sumOpen = true; sumWeek = 'this'; sumAnim = true; if (tab !== 'gecmis') { histView = 'ilerleme'; goTab('gecmis', true); } else { render(); } window.scrollTo(0, 0); }
+    else if (act === 'sum-open') { sumOpen = true; sumWeek = 'this'; sumAnim = true; if (tab !== 'denge') { histView = 'ilerleme'; goTab('denge', true); } else { render(); } window.scrollTo(0, 0); }
     else if (act === 'sum-close') { sumOpen = false; render(); window.scrollTo(0, 0); }
     else if (act === 'sum-week') { if (sumWeek === b.getAttribute('data-v')) { return; } sumWeek = b.getAttribute('data-v'); sumAnim = true; render(); }
     else if (act === 'fx-step') { focusStep(b); }
@@ -5236,7 +5328,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     else if (act === 'al-off') { profile.plan.alisma = 'off'; touchProfile(); render(); }
     else if (act === 'tips-off') { profile.firstTips = true; touchProfile(); render(); }
     else if (act === 'term-rir') {
-      termsOpen = true; goTab('vucut', true);
+      termsOpen = true; goTab('profil', true);
       var tr = document.getElementById('term-rir'); if (tr) { tr.scrollIntoView({ block: 'center' }); }
     }
     else if (act === 'prog-use') { var pv2 = b.getAttribute('data-v'); if (pv2 !== profile.activeProgram) { setActiveProgram(pv2); toast(pv2 === 'auto' ? 'Otomatik program etkin.' : 'Benim programım etkin.'); } }
@@ -5273,7 +5365,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       var pw = daily[vd] ? daily[vd].water : 0;
       var wcOld = document.querySelector('#wc-card .wc-fill'), wcFrom = wcOld ? wcOld.style.transform : '';
       addWater(+b.getAttribute('data-v'));
-      if (tab === 'antrenman') { if (document.getElementById('strip')) { renderStrip(); } else { render(); waterMotion(wcFrom, +b.getAttribute('data-v'), pw); } } else if (tab === 'takviye') { updateBottle(pw); } else { render(); }
+      if (tab === 'antrenman') { renderStrip(); } else if (document.getElementById('wb-level')) { updateBottle(pw); } else { render(); waterMotion(wcFrom, +b.getAttribute('data-v'), pw); }
     }
     else if (act === 'prot') { addProt(+b.getAttribute('data-v')); render(); }
     else if (act === 'q-water') { qWater(+b.getAttribute('data-v')); haptic(15); refreshQuick(); }
@@ -5346,7 +5438,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       toast('Kalori hedefi güncellendi: ' + (kcalGoal() || 0).toLocaleString('tr-TR') + ' kcal.');
     }
     else if (act === 'kadj-reset') { profile.kadj = 0; profile.kadjAt = ''; touchProfile(); render(); }
-    else if (act === 'deload') { profile.deloadAt = today; touchProfile(); renderDay(); renderWeek(); toast('Deload haftası kaydedildi.'); }
+    else if (act === 'deload') { profile.deloadAt = today; touchProfile(); if (document.getElementById('day')) { renderDay(); renderWeek(); } else { render(); } toast('Deload haftası kaydedildi.'); }
     else if (act === 'food-del') {
       var dfid = b.getAttribute('data-fid');
       profile.foods = profile.foods.filter(function (f) { return f.id !== dfid; });
@@ -5608,7 +5700,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
     restEl.hidden = false;
     restEl.classList.add('end');
     setRestH();
-    if (!silent) { beep(); edgeGlow(); }
+    if (!silent) { beep(); }
     var tok = ++restToken;
     setTimeout(function () { if (tok === restToken) { stopRest(); } }, Math.max(0, restEnd + END_SHOW - Date.now()));
     syncAwake();
@@ -5901,7 +5993,7 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
       '<div class="seg" role="group" aria-label="Etkin program">' +
       '<button type="button" data-act="prog-use" data-v="own" aria-pressed="' + (cur === 'own') + '">Benim programım</button>' +
       '<button type="button" data-act="prog-use" data-v="auto" aria-pressed="' + (cur === 'auto') + '"' + (auto ? '' : ' disabled') + '>Otomatik program</button></div>' +
-      '<p class="muted">' + (auto ? 'Otomatik: ' + esc(desc) + '. ' : 'Otomatik program henüz kurulmadı. ') + 'Geçişte kayıtların silinmez, iki programın seansları da Geçmiş’te kalır.</p>' +
+      '<p class="muted">' + (auto ? 'Otomatik: ' + esc(desc) + '. ' : 'Otomatik program henüz kurulmadı. ') + 'Geçişte kayıtların silinmez, iki programın seansları da Denge › Seanslar’da kalır.</p>' +
       '<button type="button" class="btn ghost" data-act="prog-redo">Programı yeniden kur</button>' + swapsCardHTML() + '</section>';
   }
 
@@ -5945,8 +6037,8 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   window.AD.guideKeys = guideKeys;
   window.AD.weekMuscle = weekMuscle;
   window.AD.weekSummary = weekSummary;
-  window.AD.greeting = greeting;
-  window.AD.bootMotion = bootMotion;
+  window.AD.building = buildingData;
+  window.AD.skyOf = skyOf;
   window.AD.landingHTML = landingHTML;
   window.AD.mondayOf = mondayOf;
   window.AD.sb = {
@@ -5968,11 +6060,10 @@ rect.fg-e { fill: color-mix(in srgb, var(--ink-2) 16%, var(--fg-bg)); stroke: va
   /* ================= start ================= */
   sel = startSel();
   var h0 = location.hash.slice(1);
-  tab = TABS.indexOf(h0) >= 0 ? h0 : 'antrenman';
+  tab = tabOf(h0);
   if (profile.plan && profile.plan.level === 'yeni' && !profile.plan.builtAt) { profile.plan.builtAt = today; touchProfile(); }
   render();
   if (tab === 'antrenman') { revealNextSet(false); }
-  bootMotion();
   obBoot();
   syncBoot();
 })();

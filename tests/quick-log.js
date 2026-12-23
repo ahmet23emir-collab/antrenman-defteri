@@ -12,7 +12,7 @@
   var errs = [], ph = window.__PHASE, AD = window.AD, out = {};
   function ok(c, m) { if (!c) { errs.push(m); } }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function tab(t) { $('.tb[data-tab="' + t + '"]').click(); return wait(250); }
+  function tab(t) { if (t === 'takviye' || t === 'beslenme') { $('.tb[data-tab="gunluk"]').click(); var v = $('[data-act="dview"][data-v="' + t + '"]'); if (v) { v.click(); } return wait(250); } $('.tb[data-tab="' + t + '"]').click(); return wait(250); }
   function dly() { return JSON.parse(localStorage.getItem('antrenman-defteri-daily-v1') || '{}'); }
   function ymd(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   var T = ymd(new Date());
@@ -21,7 +21,9 @@
   var realNow = Date.now.bind(Date);
   function clockAt(h, m) { var d = new Date(); d.setHours(h, m, 0, 0); var off = d.getTime() - realNow(); Date.now = function () { return realNow() + off; }; }
   function clockReal() { Date.now = realNow; }
-  async function landing() { await tab('gecmis'); await tab('antrenman'); }
+  async function landing() { await tab('denge'); await tab('antrenman'); }
+  /* the evening card lives on Günlük since GÖREV 21 */
+  async function daily() { await tab('denge'); await tab('beslenme'); }
   async function run() {
     if (ph === 'chips') {
       /* whey ticked earlier today on Takviye */
@@ -69,9 +71,9 @@
       await tab('antrenman');
     }
     if (ph === 'eod') {
-      clockAt(19, 59); await landing();
+      clockAt(19, 59); await daily();
       ok(!$('#eod-card'), '19:59’da kart var');
-      clockAt(20, 0); await landing();
+      clockAt(20, 0); await daily();
       var c = $('#eod-card'); ok(!!c, '20:00’de kart yok');
       ok(/Gün sonu: bugünü kapat/.test(txt(c)), 'kart başlığı');
       ok(/Protein hedefine ulaştın mı\?/.test(txt(c)) && $$('[data-act="q-prot"]', c).map(txt).join('|') === 'Evet|Kısmen|Hayır', 'protein sorusu');
@@ -90,22 +92,22 @@
       /* the chips add at most 1.5 L; the rest from the Bugün water card */
       for (var i = 0; i < 8 && $('#eod-card'); i++) { $('#wc-card [data-act="water"][data-v="1000"]').click(); await wait(120); }
       ok(!$('#eod-card'), 'gün tam kaydedilince kart kapanmadı');
-      await landing();
+      await daily();
       ok(!$('#eod-card'), 'tam günde kart yeniden çıktı');
       /* undo protein -> the card is back; "Bugün gösterme" */
       var d = JSON.parse(localStorage.getItem('antrenman-defteri-daily-v1')); delete d[T].pq; d[T].u = Date.now(); localStorage.setItem('antrenman-defteri-daily-v1', JSON.stringify(d));
       out.reload = true;
     }
     if (ph === 'eodAfter') {
-      clockAt(21, 15); await landing();
+      clockAt(21, 15); await daily();
       var c2 = $('#eod-card'); ok(!!c2, 'eksik günde kart yok');
       $('[data-act="eod-hide"]', c2).click(); await wait(150);
       ok(!$('#eod-card') && tday().eod === true, 'Bugün gösterme çalışmadı');
-      await landing(); ok(!$('#eod-card'), 'kapatılan kart geri geldi');
+      await daily(); ok(!$('#eod-card'), 'kapatılan kart geri geldi');
       clockReal();
     }
     if (ph === 'eodAfter2') {
-      clockAt(22, 30); await landing();
+      clockAt(22, 30); await daily();
       ok(!$('#eod-card'), 'yenilemeden sonra kapatılan kart geri geldi');
       clockReal();
     }
@@ -140,7 +142,7 @@
       var s2 = AD.weekSummary(AD.mondayOf(T));
       ok(s2.protein && /Protein hedefine 0\/\d gün ulaştın \(1 gün kısmen\)\./.test(s2.protein.text), 'bu hafta satırı: ' + (s2.protein && s2.protein.text));
       /* the screen */
-      await tab('gecmis');
+      await tab('denge');
       var ip = $('[data-act="hview"][data-v="ilerleme"]'); if (ip) { ip.click(); await wait(250); }
       var so = $('[data-act="sum-open"]'); if (so) { so.click(); await wait(300); }
       ok(/Protein hedefine/.test(txt($('.wsum'))), 'özet ekranında protein satırı yok');

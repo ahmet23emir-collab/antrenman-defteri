@@ -17,6 +17,7 @@
   ids.forEach(function (i) {
     if (!$('.land .wk[data-i="' + i + '"]')) { $('[data-act="land-grid"]').click(); }
     $('.land .wk[data-i="' + i + '"]').click();
+    if (!$('.foot .plan') && $('.foot')) { $('[data-act="land-grid"]').click(); }
     out.ready[i] = { title: txt($('.today-t')), meta: txt($('.today-m')), ready: $$('.ready p').map(txt) };
   });
   var start = $('[data-act="start"]');

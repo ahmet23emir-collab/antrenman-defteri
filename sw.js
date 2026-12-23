@@ -2,13 +2,14 @@
    Uygulama dosyaları önbellekte; internet yokken önbellekten açılır.
    index.html "önce ağ" ile gelir, böylece yeni sürüm internet varken hemen alınır.
    Yeni sürüm yayınlarken VERSION'ı artır. */
-var VERSION = 'v20';
+var VERSION = 'v21a';
 var CACHE = 'antrenman-' + VERSION;
-var FONT_CACHE = 'antrenman-fonts';
 var CORE = [
   './',
   'index.html',
   'manifest.webmanifest',
+  'fonts/familjen-grotesk-latin-wght-normal.woff2',
+  'fonts/familjen-grotesk-latin-ext-wght-normal.woff2',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
@@ -21,7 +22,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== FONT_CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
@@ -31,17 +32,6 @@ self.addEventListener('fetch', function (e) {
   // Hesap ve eşitleme (Supabase): her zaman ağdan, hiç önbelleğe alınmaz.
   if (/\.supabase\.co$/.test(url.hostname) || /^\/(auth|rest)\/v1\//.test(url.pathname)) { return; }
   if (req.method !== 'GET') { return; }
-
-  // Google Fonts: önbellekten ver, arkada yenile.
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(caches.open(FONT_CACHE).then(function (c) {
-      return c.match(req).then(function (hit) {
-        var net = fetch(req).then(function (res) { if (res && (res.ok || res.type === 'opaque')) { c.put(req, res.clone()); } return res; }).catch(function () { return hit; });
-        return hit || net;
-      });
-    }));
-    return;
-  }
 
   if (url.origin !== self.location.origin) { return; }
 

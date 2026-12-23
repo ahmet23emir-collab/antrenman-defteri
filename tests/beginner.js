@@ -31,7 +31,7 @@
     ok(!$('.tips-card'), 'ilk antrenman kartı çıkmamalı');
   }
   async function terms() {
-    $('.tb[data-tab="vucut"]').click(); await wait(250);
+    $('.tb[data-tab="profil"]').click(); await wait(250);
     ok(!!$('#terms') && /Terimler/.test(txt($('#terms summary'))), 'Terimler bölümü yok');
     if (!$('#terms').open) { $('#terms summary').click(); await wait(100); }
     var t = txt($('#terms'));
@@ -56,7 +56,7 @@
       var hr = $('.tips-card').getBoundingClientRect(), tops = $$('.al-strip button, .tips-card button').every(function (b) { return b.getBoundingClientRect().height >= 44; });
       ok(tops, 'şerit/kart düğmeleri 44 px altında');
       $('[data-act="term-rir"]').click(); await wait(300);
-      ok(txt($('.tb[aria-current="page"]')) === 'Vücut', 'RIR nedir? Vücut sekmesine gitmedi');
+      ok(txt($('#ttl')) === 'Profil', 'RIR nedir? Profil’e gitmedi');
       ok($('#terms').open && !!$('#term-rir'), 'RIR nedir? sözlüğü açmadı');
       var r = $('#term-rir').getBoundingClientRect(); ok(r.top >= 0 && r.bottom <= innerHeight, 'RIR girişi görünür değil');
       $('.tb[data-tab="antrenman"]').click(); await wait(200);

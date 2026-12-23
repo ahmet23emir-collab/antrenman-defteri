@@ -31,8 +31,8 @@ def summ(s, monday):
 
 def device(seed=''):
     s = 'su%d' % random.randint(10000, 99999)
-    ab(s, 'set', 'viewport', '400', '860', '2'); ab(s, 'open', APP + '#gecmis'); ab(s, 'set', 'media', TH); ab(s, 'wait', '1000')
-    ab(s, 'eval', "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('antrenman-defteri-v1', JSON.stringify({'2026-01-01_push1':{date:'2026-01-01',s:'push1',sets:{},u:1}})); %s location.hash='gecmis'; location.reload(); 1" % seed)
+    ab(s, 'set', 'viewport', '400', '860', '2'); ab(s, 'open', APP + '#profil'); ab(s, 'set', 'media', TH); ab(s, 'wait', '1000')
+    ab(s, 'eval', "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('antrenman-defteri-v1', JSON.stringify({'2026-01-01_push1':{date:'2026-01-01',s:'push1',sets:{},u:1}})); %s location.hash='profil'; location.reload(); 1" % seed)
     ab(s, 'wait', '1800')
     ab(s, 'upload', '#import-file', EMIR); ab(s, 'wait', '800')
     return s

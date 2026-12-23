@@ -96,7 +96,7 @@
     if (ph === 'emir') {
       var before = v1(), dBefore = localStorage.getItem('antrenman-defteri-daily-v1'), kBefore = JSON.stringify([prof().goal, prof().kadj, prof().gk]);
       ok(!$('.ob'), 'Emir’e karşılama çıkmadı');
-      $('.tb[data-tab="vucut"]').click(); await wait(200);
+      $('.tb[data-tab="profil"]').click(); await wait(200);
       ok(!!$('#prog-card') && /Programı yeniden kur/.test(txt($('#prog-card'))), 'Vücut’ta Program bölümü');
       ok($('#prog-card [data-v="own"]').getAttribute('aria-pressed') === 'true', 'Benim programım seçili');
       $('[data-act="prog-redo"]').click(); await wait(250);
@@ -109,14 +109,14 @@
       ok(prof().activeProgram === 'auto', 'otomatik program etkin');
       ok(JSON.stringify([prof().goal, prof().kadj, prof().gk]) === kBefore, 'kalori ayarına dokunulmadı');
       ok(/Bu hafta 0\/4/.test(txt($('.wkc'))), 'Bu hafta 0/4');
-      $('.tb[data-tab="gecmis"]').click(); await wait(200);
+      $('.tb[data-tab="denge"]').click(); await wait(200); $('[data-act="hview"][data-v="seans"]').click(); await wait(200);
       var n1 = $$('.sess').length;
-      $('.tb[data-tab="vucut"]').click(); await wait(200);
+      $('.tb[data-tab="profil"]').click(); await wait(200);
       $('#prog-card [data-v="own"]').click(); await wait(300);
       ok(prof().activeProgram === 'own', 'Benim programıma dönüldü');
       $('.tb[data-tab="antrenman"]').click(); await wait(200);
       ok(/Bu hafta \d\/5/.test(txt($('.wkc'))), 'Bu hafta x/5: ' + txt($('.wkc')));
-      $('.tb[data-tab="gecmis"]').click(); await wait(200);
+      $('.tb[data-tab="denge"]').click(); await wait(200);
       ok($$('.sess').length === n1 && n1 >= 7, 'Geçmiş seansları aynı: ' + n1);
       ok(v1() === before && localStorage.getItem('antrenman-defteri-daily-v1') === dBefore, 'kayıtlar bayt bayt aynı');
       ok(marker === window.__noReload, 'sayfa yenilenmedi');

@@ -106,7 +106,7 @@
       setVis('visible'); await wait(100);
       ok(held() === 1 && made.length === 2, 'dönünce yeniden istenmedi: made=' + made.length + ' held=' + held());
       /* setting off releases, on asks again */
-      var tb = $('.tb[data-tab="vucut"]'); tb.click(); await wait(200);
+      var tb = $('.tb[data-tab="profil"]'); tb.click(); await wait(200);
       var tg = $('[data-act="awake-toggle"]'); ok(!!tg, 'Vücut > Ekran ayarı yok');
       if (tg) { ok(tg.getBoundingClientRect().height >= 44 && tg.getBoundingClientRect().width >= 44, 'ayar düğmesi 44 px altında'); tg.click(); await wait(100); }
       ok(aw().pref === false && held() === 0, 'ayar kapalıyken kilit bırakılmadı');

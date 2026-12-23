@@ -4,7 +4,7 @@ Usage: python tests/sync-onboard.py [dark|light]"""
 import json, subprocess, sys, time, urllib.request, random, shutil
 AB = shutil.which('agent-browser') or 'agent-browser'
 APP = 'http://127.0.0.1:8765/index.html'
-MOCK = 'http://127.0.0.1:8791'
+MOCK = 'http://127.0.0.1:' + __import__('os').environ.get('MOCK_PORT', '8791')
 EMIR = r'C:\Users\Ahmet Emir\Desktop\antrenman-defteri\yedekler\antrenman-yedek-2026-11-22.json'
 TH = sys.argv[1] if len(sys.argv) > 1 else 'dark'
 SYNC_JS = open('tests/sync.js', encoding='utf-8').read()
@@ -69,7 +69,7 @@ def wait_until(s, cond_js, ms=8000):
 mock('/__reset', {})
 # ---- the account: Emir's data, own program, profile u from his backup ----
 A = device("localStorage.setItem('antrenman-defteri-v1', JSON.stringify({'2026-01-01_push1':{date:'2026-01-01',s:'push1',sets:{},u:1}}));")
-ab(A, 'eval', "location.hash='gecmis'; 1"); ab(A, 'eval', "document.querySelector('.tb[data-tab=gecmis]').click(); 1"); ab(A, 'wait', '300')
+ab(A, 'eval', "location.hash='profil'; 1"); ab(A, 'eval', "document.querySelector('.tb[data-tab=profil]').click(); 1"); ab(A, 'wait', '300')
 ab(A, 'upload', '#import-file', EMIR); ab(A, 'wait', '800')
 r = ev(A, 'login', {'email': 'a@test', 'pw': 'pass-a'})
 cp0 = cloud_profile('u-a')

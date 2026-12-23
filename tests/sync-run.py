@@ -5,7 +5,7 @@ import json, subprocess, sys, time, urllib.request, random, shutil
 AB = shutil.which('agent-browser') or 'agent-browser'
 
 APP = 'http://127.0.0.1:8765/index.html'
-MOCK = 'http://127.0.0.1:8791'
+MOCK = 'http://127.0.0.1:' + __import__('os').environ.get('MOCK_PORT', '8791')
 EMIR = r'C:\Users\Ahmet Emir\Desktop\antrenman-defteri\yedekler\antrenman-yedek-2026-11-22.json'
 TH = sys.argv[1] if len(sys.argv) > 1 else 'dark'
 SYNC_JS = open('tests/sync.js', encoding='utf-8').read()
@@ -44,13 +44,13 @@ def rows(uid):
 def device(empty_dummy=True):
     s = 'sy%d' % random.randint(10000, 99999)
     ab(s, 'set', 'viewport', '400', '860', '2')
-    ab(s, 'open', APP + '#gecmis')
+    ab(s, 'open', APP + '#profil')
     ab(s, 'set', 'media', TH)
     ab(s, 'wait', '1000')
     seed = "localStorage.clear(); sessionStorage.clear(); localStorage.setItem('antrenman-defteri-sbtest', JSON.stringify({url:'%s', key:'sb_publishable_test'}));" % MOCK
     if empty_dummy:
         seed += " localStorage.setItem('antrenman-defteri-v1', JSON.stringify({'2026-01-01_push1':{date:'2026-01-01',s:'push1',sets:{},u:1}}));"
-    ab(s, 'eval', seed + " location.hash='gecmis'; location.reload(); 1")
+    ab(s, 'eval', seed + " location.hash='profil'; location.reload(); 1")
     ab(s, 'wait', '1800')
     return s
 

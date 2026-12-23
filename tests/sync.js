@@ -26,7 +26,7 @@
     if (ph === 'local') { return out({ local: local(), sync: ls('antrenman-defteri-sync-v1') }); }
     if (ph === 'bw') {
       /* the Vücut field, as a person types it */
-      document.querySelector('.tb[data-tab="vucut"]').click(); await wait(200);
+      document.querySelector('.tb[data-tab="profil"]').click(); await wait(200);
       var i = document.getElementById('bw-in'); i.focus(); i.value = String(arg.v).replace('.', ','); i.dispatchEvent(new Event('input', { bubbles: true })); i.blur();
       await wait(arg.wait || 0);
       return out({ today: ymd(new Date()), local: { bw: (ls('antrenman-defteri-daily-v1') || {})[ymd(new Date())] } });
